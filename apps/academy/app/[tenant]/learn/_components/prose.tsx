@@ -23,7 +23,7 @@ export function Prose({ text, v11 = false }: { text: string; v11?: boolean }) {
     )
   }
   return (
-    <div className="max-w-[44em] text-[18.5px] leading-[1.7] text-[#2C3736]">
+    <div className="max-w-[44em] text-[18.5px] leading-[1.7] text-[#333A50]">
       <Markdown
         remarkPlugins={[remarkGfm]}
         disallowedElements={['img']}
@@ -37,7 +37,7 @@ export function Prose({ text, v11 = false }: { text: string; v11?: boolean }) {
           a: (p) => <a className="font-medium text-primary underline underline-offset-2" target="_blank" rel="noopener noreferrer" {...p} />,
           blockquote: (p) => <blockquote className="my-5 rounded-[14px] border-l-4 border-accent bg-tint-2 px-5 py-4 text-[17px] leading-snug text-fg" {...p} />,
           code: (p) => <code className="rounded bg-tint-1 px-1.5 py-0.5 text-[0.9em]" {...p} />,
-          pre: (p) => <pre className="my-5 overflow-x-auto rounded-[14px] bg-deep px-5 py-[18px] font-mono text-[15px] font-medium leading-[1.6] text-[#E6F2EE] [&_code]:bg-transparent [&_code]:p-0" {...p} />,
+          pre: (p) => <pre className="my-5 overflow-x-auto rounded-[14px] bg-deep px-5 py-[18px] font-mono text-[15px] font-medium leading-[1.6] text-[#E8EEFF] [&_code]:bg-transparent [&_code]:p-0" {...p} />,
           table: (p) => <div className="my-5 overflow-x-auto rounded-[14px] border border-border"><table className="w-full border-collapse text-left text-[16.5px] leading-snug" {...p} /></div>,
           th: (p) => <th className="border-b-2 border-fg bg-muted px-4 py-3 font-bold text-fg" {...p} />,
           td: (p) => <td className="border-t border-border px-4 py-3 align-top" {...p} />,

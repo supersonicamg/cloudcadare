@@ -17,7 +17,7 @@ export function BrandMark({ brand, width = 22 }: { brand: BrandInfo; width?: num
   return brand.logoUrl
     // eslint-disable-next-line @next/next/no-img-element
     ? <img src={brand.logoUrl} alt="" style={{ width: 'auto', height: Math.round(width * 0.77) }} />
-    : <svg viewBox="0 0 799 612" width={width} height={Math.round(width * 612 / 799)} aria-hidden="true" focusable="false"><use href="#logo" /></svg>
+    : <svg viewBox="0 0 384 298" width={width} height={Math.round(width * 298 / 384)} aria-hidden="true" focusable="false"><use href="#logo" /></svg>
 }
 
 /** A small certificate drawn in code: how the name will be printed (guide §17). `dim` greys it before it is earned. */

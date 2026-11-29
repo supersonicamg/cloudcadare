@@ -9,7 +9,6 @@ import type { HomeContent, NavItem, SiteContent } from '@educore/ui/theme'
 // replace or delete each of them before the site goes live:
 //   - the batch: date "12 Jan", seats (30). Class times (Sat and Sun 11 am to 2 pm), weekday practice (10 am to 5 pm) and the first instalment (Rs 80,000) came from the owner
 //   - the program: month split, topics and lab counts (12 / 8 / 14 / "34 labs"), and the syllabus PDF
-//   - people: the counsellor's name, photo and reply time
 //   - images: every photo except the placements is a stock photo (Unsplash) that stands in for CloudCadre's own
 // A section left out of this object is simply not rendered. The WhatsApp number and phone are never written here:
 // they come from the academy's contact settings, and every WhatsApp control disappears when there is none.
@@ -169,12 +168,7 @@ export const auroraHome: HomeContent = {
 
   talk: {
     faqTitle: 'Questions before you join',
-    // INVENTED: the counsellor's name, portrait and reply time. The number comes from the academy's contact settings.
-    counsellor: {
-      name: 'Ananya Rao', role: 'Admissions counsellor · replies in about 15 min',
-      photo: photo('1573497019940-1c28c88b4f3e', 800),
-      message: 'Hi! I have a question about CEAP.',
-    },
+    whatsappMessage: 'Hi! I have a question about CEAP.',
     // Check each answer against CloudCadre's real policies before launch (hours, recordings, exam fees).
     faq: [
       { question: 'Do I need an IT background?', answer: 'No. Month 1 starts from cloud basics. If you are completely new to IT, a counsellor will suggest a short warm-up first.' },

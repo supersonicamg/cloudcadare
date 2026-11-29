@@ -6,7 +6,7 @@ import { HomePage } from './home'
 import { CatalogPage } from './catalog'
 import { NotFoundPage } from './not-found'
 
-// CloudCadre's theme: warm off-white, deep teal, one yellow accent, Schibsted Grotesk.
+// CloudCadre's theme (FinOps Trainings logo): ink navy and white surfaces, one logo-blue accent, Hanken Grotesk.
 // It restyles the shell (announcement bar, header, footer, WhatsApp button, sign-in) the home page and the course page.
 // The catalogue is a card grid with platform filters; the pages not listed here use the default theme, which reads the same colour tokens and, inside this shell,
 // the same font.

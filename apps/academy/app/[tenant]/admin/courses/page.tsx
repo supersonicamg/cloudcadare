@@ -25,8 +25,8 @@ export default async function AdminCourses({ searchParams }: PageProps<'/[tenant
         <ul className="grid gap-4">
           {courses.map((c) => (
             <li key={c.id}>
-              <Link href={`/admin/courses/${c.id}`} className="group flex flex-wrap items-center gap-4 rounded-[20px] bg-white p-5 ring-1 ring-border hover:shadow-[0_8px_24px_rgba(20,32,31,.10)] sm:p-6">
-                <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[#E4EFEB] text-primary"><Icon name="book" className="h-7 w-7" /></span>
+              <Link href={`/admin/courses/${c.id}`} className="group flex flex-wrap items-center gap-4 rounded-[20px] bg-white p-5 ring-1 ring-border hover:shadow-[0_8px_24px_rgba(12,18,38,.10)] sm:p-6">
+                <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary"><Icon name="book" className="h-7 w-7" /></span>
                 <span className="min-w-0 flex-1 basis-56">
                   <span className="block t-card group-hover:!text-primary">{c.title}</span>
                   <span className="mt-1.5 flex flex-wrap items-center gap-3">

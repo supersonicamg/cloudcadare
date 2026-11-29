@@ -28,12 +28,12 @@
 .v11 .player > video { object-fit: contain; }
 .v11 .player iframe { display: block; width: 100%; height: 100%; border: 0; }
 
-/* ---------- your notes and bookmarks on the timeline: saffron ticks, each one a 44px target ---------- */
+/* ---------- your notes and bookmarks on the timeline: cyan ticks, each one a 44px target ---------- */
 .v11 .marks { margin-top: 8px; display: grid; gap: 0; }
 .v11 .marks-track { position: relative; height: 28px; }
 .v11 .marks-track .line { position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; background: var(--tile); }
 .v11 .marks-track button { position: absolute; top: -8px; width: 44px; height: 44px; padding: 0; transform: translateX(-50%); background: none; border: 0; cursor: pointer; }
-.v11 .marks-track button::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 18px; margin: -9px 0 0 -2px; border-radius: 1px; background: var(--acc); box-shadow: 0 0 0 1px var(--ink); }
+.v11 .marks-track button::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 18px; margin: -9px 0 0 -2px; border-radius: 1px; background: var(--cyan); box-shadow: 0 0 0 1px var(--ink); }
 
 /* ---------- under the video ---------- */
 .v11 .vtools label { display: inline-flex; }
@@ -56,7 +56,7 @@
 .v11 .side .snotes .at.plain { text-decoration: none; cursor: default; }
 .v11 .side .snotes p { padding-top: 10px; white-space: pre-line; overflow-wrap: anywhere; }
 .v11 .side .snotes .x { width: 44px; height: 44px; }
-.v11 .side .snotes mark { background: var(--acc); color: var(--ink); padding: 0 3px; border-radius: 1px; }
+.v11 .side .snotes mark { background: #BDEEFF; color: var(--ink); padding: 0 3px; border-radius: 1px; }
 .v11 .snotes-empty { display: grid; justify-items: start; gap: 2px; padding: 16px 16px 8px; }
 .v11 .snotes-empty b { color: var(--ink); font-weight: 600; }
 
@@ -93,7 +93,7 @@
 .v11 .textLayer { --min-font-size: 1; --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size)); --min-font-size-inv: calc(1 / var(--min-font-size)); }
 .v11 .textLayer > :not(.markedContent), .v11 .textLayer .markedContent span:not(.markedContent) { z-index: 1; --font-height: 0; font-size: calc(var(--text-scale-factor) * var(--font-height)); --scale-x: 1; --rotate: 0deg; transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv)); }
 .v11 .textLayer .markedContent { display: contents; }
-.v11 .textLayer ::selection { background: color-mix(in srgb, var(--acc) 60%, transparent); color: transparent; }
+.v11 .textLayer ::selection { background: color-mix(in srgb, var(--acc) 28%, transparent); color: transparent; }
 .v11 .textLayer .endOfContent { display: block; position: absolute; inset: 100% 0 0; z-index: 0; cursor: default; -webkit-user-select: none; user-select: none; }
 .v11 .textLayer.selecting .endOfContent { top: 0; }
 

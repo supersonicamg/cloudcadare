@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { ComponentProps } from 'react'
 import type { BrandInfo } from '@educore/ui/theme'
-import { Logo, Sprite } from '@educore/ui/marks'
+import { Logo, LogoLockup, Sprite, Wordmark } from '@educore/ui/marks'
 
 /** Internal paths use the router; everything else is a plain link. */
 export function A({ href, ...rest }: Omit<ComponentProps<'a'>, 'href'> & { href: string }) {
@@ -32,22 +32,17 @@ export function Stars({ n }: { n: number }) {
   )
 }
 
-/**
- * The wordmark is typed text, never an image (plan/15 §7.3): "Cloud" in ink, "Cadre" in the brand colour.
- * Only a name made of two capitalised words is split; any other name stays whole.
- */
-function Wordmark({ name }: { name: string }) {
-  const m = /^([A-Z][a-z]+)([A-Z][a-z]+)$/.exec(name)
-  return m ? <span>{m[1]}<span className="c2">{m[2]}</span></span> : <span>{name}</span>
-}
-
-export function Brand({ brand, href }: { brand: BrandInfo; href?: string }) {
+/** Mark and typed name in the bars; `full` shows the whole logo artwork (dark surfaces only). An uploaded logo replaces both. */
+export function Brand({ brand, href, full }: { brand: BrandInfo; href?: string; full?: boolean }) {
+  const name = `FinOps Trainings by ${brand.name}`
   return (
-    <Link className="brand" href={href ?? '/'} aria-label={href ? `${brand.name}: your dashboard` : `${brand.name} home`}>
+    <Link className="brand" href={href ?? '/'} aria-label={href ? `${name}: your dashboard` : `${name} home`}>
       {brand.logoUrl
         // eslint-disable-next-line @next/next/no-img-element
         ? <img className="brand-img" src={brand.logoUrl} alt={brand.name} />
-        : <><svg className="logo" viewBox="0 0 799 612" aria-hidden="true"><use href="#logo" /></svg><Wordmark name={brand.name} /></>}
+        : full
+          ? <LogoLockup academy={brand.name} className="brand-full" />
+          : <><svg className="logo" viewBox="0 0 384 298" aria-hidden="true"><use href="#logo" /></svg><Wordmark academy={brand.name} /></>}
     </Link>
   )
 }

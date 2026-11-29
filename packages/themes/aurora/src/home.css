@@ -1,7 +1,7 @@
 /* CloudCadre home, design guide version 11 (plan/15; reference build plan/mockups/home-v11.html).
    Tokens, type roles, buttons, header and footer are in site.css. Every section is its own container and changes its
    layout from its own width (plan/15 §8). The phone layout is its own design, in phone.css; type and space are fluid (clamp with cqi), so nothing jumps.
-   Surfaces: dark #0C1312, white, paper #F5F4F0. Two touching sections never share one. */
+   Surfaces: dark #080D1F, white, paper #F3F5FA. Two touching sections never share one. */
 
 .cc-home { container: stage / inline-size; overflow: clip; background: #fff; }
 .cc-home section { container-type: inline-size; }
@@ -38,7 +38,7 @@
   .logos .heavy img { height: 15px; }
   .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
   .pc { overflow: hidden; border-radius: 3px; background: #fff; }
-  .pc img.f { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: #E7E6E1; }
+  .pc img.f { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: #E3E7F2; }
   .pc-b { padding: 14px 16px 16px; }
   .pc .t-h3 small { margin-left: 4px; font-size: var(--t-label); font-weight: 400; letter-spacing: 0; color: var(--muted); }
   .pc-n { margin-top: 6px; font-size: var(--t-small); font-weight: 600; line-height: 1.4; }
@@ -82,7 +82,7 @@
   .week .dn { font-size: var(--t-label); color: var(--muted); }
   .week .cell { display: grid; place-items: center; width: 100%; height: 56px; border-radius: 3px; background: var(--tile); font-size: 12px; line-height: 1.2; color: var(--muted); }
   .week .on .cell { background: var(--ink); color: #fff; font-weight: 600; }
-  .week .lab .cell { background: var(--acc); color: var(--dark); font-weight: 600; }
+  .week .lab .cell { background: var(--acc); color: var(--acc-ink); font-weight: 600; }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 14px; font-size: var(--t-label); color: var(--muted); }
   .legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; vertical-align: -1px; }
   .legend .k-class { background: var(--ink); }
@@ -95,16 +95,11 @@
 
   .slots { display: none; }
 
-  /* ============ 6. questions before you join: a real person, then the FAQ ============ */
-  .faq-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); align-items: start; gap: 32px 64px; }
-  /* No counsellor (no WhatsApp number yet): the heading takes the left column, so the page is not half empty. */
-  .faq-grid.solo { grid-template-columns: minmax(0, 1fr); }
-  .solo > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); align-items: start; gap: 0 64px; }
-  .person { display: grid; gap: 14px; }
-  .person .ph { aspect-ratio: 4 / 3; overflow: hidden; border-radius: 3px; background: var(--tile); }
-  .person .ph img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
-  .person .btn { width: 100%; }
-  .faq { border-top: 1px solid var(--ink); }
+  /* ============ 6. questions before you join: the heading and WhatsApp on the left, the FAQ on the right ============ */
+  .faq-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); grid-template-rows: auto 1fr; grid-template-areas: "head faq" "wa faq"; align-items: start; column-gap: 64px; }
+  .faq-grid .sh { grid-area: head; }
+  .faq-wa { grid-area: wa; justify-self: start; }
+  .faq { grid-area: faq; border-top: 1px solid var(--ink); }
   .faq details { border-bottom: 1px solid var(--rule); }
   .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 12px 0; font-weight: 600; cursor: pointer; list-style: none; }
   .faq summary::-webkit-details-marker { display: none; }
@@ -120,10 +115,8 @@
     .months, .nums { grid-template-columns: 1fr 1fr; }
     .ticket { grid-template-columns: auto minmax(0, 1fr); }
     .ticket .fee { grid-column: 1 / -1; border-top: 1px dashed var(--rule); border-left: 0; }
-    .faq-grid { grid-template-columns: 1fr; }
-    .solo > div { grid-template-columns: minmax(0, 1fr); }
-    .person { order: 2; grid-template-columns: 200px 1fr; align-items: center; gap: 16px 24px; }
-    .person .ph { grid-row: span 3; }
+    .faq-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "head" "faq" "wa"; }
+    .faq-wa { margin-top: 24px; }
   }
   @container stage (max-width: 600px) {
     .ticket { grid-template-columns: 1fr; }
@@ -133,7 +126,6 @@
     .cal .mo, .cal .t-label { grid-column: 2; }
     .week { gap: 4px; }
     .week .cell { height: 48px; font-size: 11px; }
-    .person { grid-template-columns: 1fr; }
-    .person .ph { grid-row: auto; aspect-ratio: 16 / 10; }
+    .faq-wa { justify-self: stretch; }
   }
 }

@@ -3,10 +3,10 @@
 // with the official FinOps Foundation logo before launch. Static markup, never built from user input.
 export const SPRITE = `<clipPath id="slant" clipPathUnits="objectBoundingBox"><path d="M0.175,0 L0.955,0 Q1,0 1,0.055 L1,0.945 Q1,1 0.955,1 L0.045,1 Q0,1 0.00715,0.945 L0.1229,0.055 Q0.13,0 0.175,0 Z"/></clipPath>
 <symbol id="star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></symbol>
-<symbol id="logo" viewBox="0 0 799 612">
-<path fill="var(--color-accent, #FFC845)" transform="translate(58 64)" d="M58.0 548.0Q0.0 548.0 18.2 492.9L162.8 55.1Q181.0 0.0 239.0 0.0L683.0 0.0Q741.0 0.0 722.8 55.1L578.2 492.9Q560.0 548.0 502.0 548.0Z"/>
-<path fill="var(--color-primary, #0F5C56)" d="M58.0 548.0Q0.0 548.0 18.2 492.9L162.8 55.1Q181.0 0.0 239.0 0.0L683.0 0.0Q741.0 0.0 722.8 55.1L578.2 492.9Q560.0 548.0 502.0 548.0Z"/>
-<path fill="#FFFFFF" d="M372 96A178 178 0 0 0 372 452H468.4L500.1 356H372A82 82 0 0 1 372 192H554.3L586 96Z"/>
+<symbol id="logo" viewBox="0 0 384 298">
+<image href="/cloudcadre/brand/finops-mark.webp" width="384" height="298"/>
+<mask id="logo-dollar" maskUnits="userSpaceOnUse" x="0" y="0" width="384" height="298"><image href="/cloudcadre/brand/finops-mark-dollar.png" width="384" height="298"/></mask>
+<rect width="384" height="298" fill="currentColor" mask="url(#logo-dollar)"/>
 </symbol>
 <symbol id="lg-finops" viewBox="0 0 128 128">
 <circle cx="64" cy="64" r="56" fill="var(--brand)"/>

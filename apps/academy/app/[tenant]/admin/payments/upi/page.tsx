@@ -240,7 +240,7 @@ export default async function UpiQueue(props: PageProps<'/[tenant]/admin/payment
                       <tr key={r.id} className={on ? 'bg-muted' : ''}>
                         <td className={`${td} pl-3!`}>
                           <Link href={`${href({ p: r.id })}#review`} aria-current={on ? 'true' : undefined} className="flex items-center gap-3">
-                            <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#E4EFEB] t-label !text-deep font-bold">{initials(m?.display_name ?? '?')}</span>
+                            <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 t-label !text-deep font-bold">{initials(m?.display_name ?? '?')}</span>
                             <span className="grid min-w-0">
                               <b className="truncate font-bold text-fg">{m?.display_name}</b>
                               <span className="t-small tnum">{o?.order_no}</span>

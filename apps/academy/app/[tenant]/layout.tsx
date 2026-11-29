@@ -23,6 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: b.branding.displayName, template: `%s · ${b.branding.displayName}` },
     description: b.branding.tagline ?? undefined,
+    // One academy per deployment (plan/14), so the icons are plain files in public/.
+    icons: { icon: '/cloudcadre/brand/icon-192.png', apple: '/cloudcadre/brand/apple-icon.png' },
   }
 }
 

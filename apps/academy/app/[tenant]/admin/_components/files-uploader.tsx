@@ -100,7 +100,7 @@ export function FilesUploader({ courseId, sectionId }: { courseId: string; secti
       <div
         onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); choose(e.dataTransfer.files) }}
-        className={`grid justify-items-center gap-3 rounded-2xl border-2 border-dashed px-5 py-8 text-center ${over ? 'border-primary bg-[#E4EFEB]' : 'border-field bg-white'}`}
+        className={`grid justify-items-center gap-3 rounded-2xl border-2 border-dashed px-5 py-8 text-center ${over ? 'border-primary bg-primary/10' : 'border-field bg-white'}`}
       >
         <Icon name="doc" className="h-9 w-9 text-primary" />
         <p className="t-card">Drop PDFs and files here</p>

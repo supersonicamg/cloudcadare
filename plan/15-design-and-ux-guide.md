@@ -1,18 +1,18 @@
-# 15 · Design and UX guide (CloudCadre) — version 11
+# 15 · Design and UX guide (CloudCadre) — version 12
 
 > **Who this is for:** any AI agent or developer building a CloudCadre screen, marketing or app.
 > Read it fully before any UI work. It is the single source of truth for how CloudCadre looks, reads and behaves.
 >
 > | | |
 > |---|---|
-> | **Guide version** | **11.1**, 2026-11-26 (11 plus the owner's phone changes: hiding navbar, sliding rows) |
-> | **Reference build** | [`plan/mockups/home-v11.html`](mockups/home-v11.html). Open it in a browser. Toolbar: **Desktop / Tablet 820 / Phone 390** and **Design notes**. **Its phone view is out of date:** for phones follow §8 and `packages/themes/aurora/src/phone.css` |
-> | **Replaces** | Version 9 (teal + Schibsted Grotesk, rounded inset panels, slanted frame). Archived at [`plan/archive/15-design-and-ux-guide-v9.md`](archive/15-design-and-ux-guide-v9.md) |
+> | **Guide version** | **12**, 2026-11-29: new logo (FinOps Trainings by CloudCadre) and the ink navy + logo blue palette. Layout, type, spacing and components are unchanged from 11.1 |
+> | **Reference build** | The app. [`plan/mockups/home-v11.html`](mockups/home-v11.html) is still right for **layout** (toolbar: **Desktop / Tablet 820 / Phone 390**), but its colours and logo are the old ones. For phones follow §8 and `packages/themes/aurora/src/phone.css` |
+> | **Replaces** | Version 11 (ink + saffron, slanted "C" mark). Archived at [`plan/archive/15-design-and-ux-guide-v11.md`](archive/15-design-and-ux-guide-v11.md) |
 > | **History** | §19 lists every version and the mockup file behind it |
 >
-> When a rule here is unclear, copy what `home-v11.html` does. Where any older mockup (`homepage-v9.html`, `plan/mockups-learner-flows/`, files in git history) disagrees on **visuals**, this guide wins. Older mockups are still valid for **structure**: which screens exist, what is on them, which states they need.
+> When a rule here is unclear, copy what the app does (for layout, `home-v11.html`). Where any older mockup (`homepage-v9.html`, `plan/mockups-learner-flows/`, files in git history) disagrees on **visuals**, this guide wins. Older mockups are still valid for **structure**: which screens exist, what is on them, which states they need.
 >
-> **The app is partly on v11.** The home page, header, footer and font were ported on 2026-11-26 (§16 steps 1, 3, 4). The catalog and course pages, tenant branding tokens and the learner area are still open (§16).
+> **Colours and logo are applied everywhere (2026-11-29). The layout port is partial.** The home page, header, footer and font were ported on 2026-11-26 (§16 steps 1, 3, 4). The catalog and course pages, tenant branding tokens and the learner area are still open (§16).
 
 ---
 
@@ -73,7 +73,7 @@
 | AI-generated photos of people | Real CloudCadre people; stock only as a marked placeholder |
 | Grey "image goes here" boxes in mockups | A real stand-in photo, marked as placeholder |
 
-**The opposite also fails.** A plain white, text-heavy "editorial minimal" page was rejected twice (v10 included). Warmth comes from real faces, photos, big numbers and the saffron button, not from decoration.
+**The opposite also fails.** A plain white, text-heavy "editorial minimal" page was rejected twice (v10 included). Warmth comes from real faces, photos, big numbers and the blue button, not from decoration. The logo has a cyan-to-violet gradient; **it stays inside the logo artwork**. Interface colours are flat.
 
 ---
 
@@ -112,9 +112,9 @@ Sections are **full-width bands**. No inset panels, no rounded section blocks.
 
 | Surface | Colour | Use |
 |---|---|---|
-| **Dark** | `#0C1312` | Header, hero, one mid-page band ("How classes work"), footer |
+| **Dark** | `#080D1F` | Header, hero, one mid-page band ("How classes work"), footer |
 | **White** | `#FFFFFF` | Content sections |
-| **Paper** | `#F5F4F0` | Collections of white cards (placements), the batch ticket |
+| **Paper** | `#F3F5FA` | Collections of white cards (placements), the batch ticket |
 
 **Rhythm:** two touching sections never share a surface. Alternate dark / paper / white. Header and hero are both dark and read as one unit; that is the only allowed touch.
 
@@ -128,7 +128,7 @@ Sections are **full-width bands**. No inset panels, no rounded section blocks.
 | 3 | What you build in 4 months (4 month cards) | white | Show the program |
 | 4 | How classes work (4 number tiles) | dark | Show how it's taught |
 | 5 | Next batch (ticket: date, week, fee, Join) | paper | When and how much; join |
-| 6 | Questions before you join (FAQ + counsellor) | white | Remove doubts; talk to a person |
+| 6 | Questions before you join (FAQ + WhatsApp) | white | Remove doubts; ask on WhatsApp |
 | — | Footer | dark | |
 
 Section order on any marketing page follows the visitor's questions: **what is it → does it work → what will I learn → how → when and how much → my doubts.**
@@ -137,29 +137,33 @@ Section order on any marketing page follows the visitor's questions: **what is i
 
 ## 5. Colour
 
-Palette name: **Ink + saffron**.
+Palette name: **Ink navy + logo blue** (taken from the logo, §10.12).
 
 | Token | Hex | Use |
 |---|---|---|
-| `--dark` | `#0C1312` | Dark surfaces, the text on a saffron button |
-| `--dark-2` | `#16201E` | Image placeholders on dark |
-| `--ink` | `#0F1716` | Headings and strong text on light surfaces, 1px strong rules |
-| `--body` | `#3A4240` | Body text and lead lines |
-| `--muted` | `#5F6764` | Labels, meta, small print (the lightest text allowed) |
-| `--paper` | `#F5F4F0` | Paper surface |
-| `--tile` | `#EEEDE8` | Diagram backgrounds, empty timetable cells |
-| `--rule` | `#DCDAD3` | Hairlines, card and tile borders |
-| `--acc` (saffron) | `#F2B33D` | **The one filled button**, the one highlighted element in a diagram, the lab cell in the timetable, the focus ring |
-| `--acc-h` | `#FFC25A` | Saffron button hover |
+| `--dark` | `#080D1F` | Dark surfaces |
+| `--dark-2` | `#131A33` | Image placeholders on dark |
+| `--ink` | `#0C1226` | Headings and strong text on light surfaces, 1px strong rules |
+| `--body` | `#3B4257` | Body text and lead lines |
+| `--muted` | `#596077` | Labels, meta, small print (the lightest text allowed) |
+| `--paper` | `#F3F5FA` | Paper surface |
+| `--tile` | `#E9EDF7` | Diagram backgrounds, empty timetable cells |
+| `--rule` | `#D9DEEB` | Hairlines, card and tile borders |
+| `--acc` (blue) | `#0057FB` | **The one filled button**, the one highlighted element in a diagram, the lab cell in the timetable, the focus ring on light surfaces |
+| `--acc-h` | `#0047D1` | Blue button hover |
+| `--acc-ink` | `#FFFFFF` | Text on a blue button or cell |
+| `--cyan` | `#00C8FF` | On dark only: the focus ring, "Ops" in the typed name, small ticks on the video timeline |
+| `--violet` | `#6F2CFB` | Part of the logo. Not used in the interface |
 | on-dark text | `rgba(255,255,255,.82)` / `.64` | Secondary / tertiary text on dark |
 | on-dark rule | `rgba(255,255,255,.16)` | Hairlines on dark |
 | WhatsApp green | `#128C4A` | The WhatsApp glyph in the phone action bar only |
 
 **Rules:**
-- Neutrals carry about 95% of every screen. Saffron appears on the one filled button and at most one more spot per view.
-- Saffron is never text colour and never a section background.
-- Text contrast at least 4.5:1. Saffron with ink text passes; white text on saffron does not, so never use it.
-- **Platform tokens:** set CloudCadre's tenant branding to primary `#0C1312`, accent `#F2B33D`, bg `#FFFFFF`, muted `#F5F4F0`, border `#DCDAD3`, through `tenant_branding.tokens`. Don't edit the platform defaults in `packages/ui/src/tokens.ts`.
+- Neutrals carry about 95% of every screen. Blue appears on the one filled button and at most one more spot per view.
+- Blue is never a section background. Cyan is never text on a light surface (it fails contrast).
+- Text contrast at least 4.5:1. White on blue passes.
+- `--focus` is blue on light surfaces and cyan on dark ones (`site.css`, `v11.css`).
+- **Platform tokens:** set CloudCadre's tenant branding to primary `#0057FB`, primaryFg `#FFFFFF`, accent `#00C8FF`, bg `#FFFFFF`, fg `#0C1226`, muted `#F3F5FA`, border `#D9DEEB`, through `tenant_branding.tokens` (the admin screens read them). Don't edit the platform defaults in `packages/ui/src/tokens.ts`.
 
 ---
 
@@ -262,11 +266,11 @@ No reveal-on-scroll, no hover lift, no photo zoom, no marquee on wide screens. *
 
 | Type | Look | When |
 |---|---|---|
-| **Filled** (`.btn`) | Saffron, ink text, 600, 52px tall (48px in the phone bar), radius 3 | The one main action of the view |
-| **Outline** (`.btn.btn-line`) | 1px ink border, ink text; fills ink on hover | The second action ("Message Ananya", "Show all 15 learners") |
+| **Filled** (`.btn`) | Blue, white text, 600, 52px tall (48px in the phone bar), radius 3 | The one main action of the view |
+| **Outline** (`.btn.btn-line`) | 1px ink border, ink text; fills ink on hover | The second action ("Ask on WhatsApp", "Show all 15 learners") |
 | **Text link** (`.link`) | 600, underlined (offset 5px), optional WhatsApp glyph before | "Ask on WhatsApp", "Full syllabus (PDF)" |
 
-Labels are a verb plus an object: "Join the 12 Jan batch", "Ask on WhatsApp", "Message Ananya". No arrows, no "Click here", no "Submit".
+Labels are a verb plus an object: "Join the 12 Jan batch", "Ask on WhatsApp". No arrows, no "Click here", no "Submit".
 
 ### 10.2 Header
 - Dark, sticky, 64px (56px on phones), 1px on-dark rule at the bottom.
@@ -300,12 +304,12 @@ A value is always H3/600 ink with a Label/400 muted above it. Use for the hero f
 ### 10.8 Batch ticket ("Next batch")
 One white block on paper with three parts separated by dashed rules:
 1. **Calendar:** month and year (Small, 600) → the day as a huge numeral → "4 months, live online" (Label).
-2. **Your week:** a 7-day row (Mon–Sun). Class days are ink cells ("11 am / 2 pm"), practice days are saffron cells ("10 am / 5 pm"), free days are `--tile` with "–". A legend under it, plus "Every class is recorded".
+2. **Your week:** a 7-day row (Mon–Sun). Class days are ink cells ("11 am / 2 pm"), practice days are blue cells ("10 am / 5 pm"), free days are `--tile` with "–". A legend under it, plus "Every class is recorded".
 3. **Fee:** "Start with" → "₹80,000" (Number) + "first instalment" (Label) → "UPI, card, net banking" → the filled Join button → WhatsApp text link.
 This is where the price lives on the home page. Never hide the price behind "ask us".
 
-### 10.9 FAQ and counsellor
-- **Person:** a real photo (4:3, radius 3), name (600), "Admissions counsellor · replies in about 15 min" (Small), one **outline** "Message {name}" WhatsApp button. Nothing else (no chips, no example chat).
+### 10.9 FAQ and WhatsApp
+- **WhatsApp:** one **outline** "Ask on WhatsApp" button, under the heading on wide screens and after the questions on narrow ones. No counsellor name, photo or reply time (owner, 26 Nov 2026).
 - **FAQ:** native `<details>`, all closed, 1px ink top rule, 1px hairlines, question in Body/600, "+" / "–" on the right. 5–6 questions, answers of at most 2 sentences. Must include "Do you guarantee a job?" answered honestly (no).
 
 ### 10.10 Phone action bar
@@ -315,8 +319,16 @@ See §8. White, 1px top rule, soft shadow. Left: "Start with ₹80,000" (Small, 
 Dark. Logo + one line ("Live online training in cloud, DevOps and FinOps.") · Program · Help · Contact columns · bottom rule with the trademark line and Privacy · Terms · Refunds.
 
 ### 10.12 Logo
-- **Mark:** [`plan/mockups/assets/cloudcadre-mark.svg`](mockups/assets/cloudcadre-mark.svg) (the slanted panel "C"). **Wordmark:** "CloudCadre" typed in the site font, 600.
-- **Open question:** the mark is still teal + yellow from the v9 palette. Ask the owner whether to recolour it to ink + saffron (§17).
+**FinOps Trainings by CloudCadre.** Files are in `apps/academy/public/cloudcadre/brand/`. Use the artwork as supplied: never recolour, redraw or restretch the gradient parts.
+
+| Form | Where | How |
+|---|---|---|
+| **Mark + typed name** ("FinOps Trainings" 600 17px over "by CloudCadre" 12px) | Headers, sign-in, checkout | `Brand` in `parts.tsx` (marketing) and `v11-bars.tsx` (app); `Wordmark` in `@educore/ui/marks` |
+| **Full artwork** | Dark surfaces with room for it, at least 220px wide: the footer, the program poster | `LogoLockup` (`finops-lockup.webp`). Its lettering is white, so never on a light surface |
+| **Mark alone** | Certificates | `<use href="#logo">`. The $ takes the text colour: white on dark, ink on light |
+| **Browser tab and phone icon** | White-$ mark on `--dark` | `icon-192.png`, `apple-icon.png`, `public/favicon.ico` |
+
+An academy logo uploaded in tenant branding still replaces all of these.
 
 ---
 
@@ -325,8 +337,8 @@ Dark. Logo + one line ("Live online training in cloud, DevOps and FinOps.") · P
 Diagrams are **built in code (inline SVG), never generated images**: generated images can't show an exact claim, don't match each other and garble labels.
 
 - `viewBox="0 0 320 200"`, shown at 8:5 on a `--tile` background.
-- Lines `#0F1716`, stroke 1.5. Tiles white with a `--rule` border, radius 3. Arrows use one shared marker.
-- **Exactly one saffron element** per drawing: the thing that matters (the "After" bar, the capstone block).
+- Lines `#0C1226`, stroke 1.5. Tiles white with a `--rule` border, radius 3. Arrows use one shared marker.
+- **Exactly one blue element** per drawing: the thing that matters (the "After" bar, the capstone block).
 - **Real tool logos** inside white tiles (Devicon via the shared sprite `packages/ui/src/sprite.ts` in the app; jsDelivr in mockups).
 - Labels in the site font, 12–13px, ink or muted. Each label is also in the card's text or the SVG's `aria-label`.
 - Each drawing shows its claim literally: "One app on three clouds" = one app box wired to AWS, Azure and Google Cloud; "A smaller cloud bill" = Before and After bars; "Code to Kubernetes" = Code → Terraform → Docker → Kubernetes; "Design it, defend it" = your architecture → panel review → 2 mock interviews.
@@ -360,7 +372,7 @@ Diagrams are **built in code (inline SVG), never generated images**: generated i
 
 ## 14. Accessibility (must pass)
 
-- **Focus ring:** `outline: 3px solid #F2B33D; outline-offset: 3px` on every interactive element.
+- **Focus ring:** `outline: 3px solid var(--focus); outline-offset: 3px` on every interactive element.
 - **Targets:** at least 44×44px.
 - **Contrast:** at least 4.5:1 for text. `--muted` is the lightest text on white or paper.
 - **Semantics:** one H1, headings in order, sections labelled by their H2 (`aria-labelledby`), lists as `ul`/`ol`, FAQ as `<details>`, toggles with `aria-expanded`.
@@ -410,10 +422,10 @@ Diagrams are **built in code (inline SVG), never generated images**: generated i
 
 - **Batch and price:** the date "12 Jan", seats (30). Class times (Sat–Sun 11 am–2 pm), practice (Mon–Fri 10 am–5 pm) and the first instalment (₹80,000) came from the owner on 26 Nov 2026; the total fee and later instalments are not given yet. `courseInstalments` in `aurora-content.ts` makes the course page and checkout call CEAP's database price the first instalment and hides its struck ₹95,000. Paying it opens the whole course: collecting the rest is manual.
 - **Program:** the month split, topics, lab counts (12 / 8 / 14 / "34 labs"), and a real syllabus PDF.
-- **People:** the counsellor's name, photo and hours; the WhatsApp number, phone and email.
+- **Contact:** the WhatsApp number is +91 70305 31189 (owner, 26 Nov 2026), saved in the academy's contact settings; phone and email are not given yet.
 - **Consent:** every placement learner, and Monika Singh for the hero photo.
 - **Photos:** all class photos are stock; clean versions of the placement photos (no sparkle mark, one person each).
-- **Logo:** recolour the mark to ink + saffron, or keep teal + yellow? (owner)
+- **Brand name:** the logo reads "FinOps Trainings by CloudCadre". Page titles, the footer line and the program name still say CloudCadre / "Elite Architect Program". Confirm whether copy should change (owner).
 - **Logos:** official vector logos for NICE, Cencora, Truetech, Fabutech and SA Technologies.
 - **Certificate:** the existing image prints "CloudEdufy" and must be redrawn.
 
@@ -431,7 +443,7 @@ Diagrams are **built in code (inline SVG), never generated images**: generated i
 - [ ] Checked at 1440, 820 and 390 wide: no sideways overflow, no orphan card, 44px targets, H1 + facts + Join in the phone's first screen.
 - [ ] Focus ring visible, reduced motion respected, contrast at least 4.5:1.
 - [ ] Placeholders marked in code and listed in §17.
-- [ ] Side by side with `plan/mockups/home-v11.html`, it looks like the same product.
+- [ ] Side by side with the live home page, it looks like the same product.
 
 ---
 
@@ -444,7 +456,8 @@ Diagrams are **built in code (inline SVG), never generated images**: generated i
 | — | 2026-11-26 | [`mockups/home-photo-led.html`](mockups/home-photo-led.html) | Full photo-led page with options: 4 heroes, climb/rows, wall/featured, ink/teal | Exploration. Picked **Split hero, Rows, Wall, Ink + saffron** |
 | 10 | 2026-11-26 | [`mockups/home-v10.html`](mockups/home-v10.html) | Research-backed refinement: clarity-first hero, strict type scale, AI tropes removed, container-query layout, visible phone nav, sticky phone bar | **Superseded.** Owner loved only the placement wall; the rest was "too text heavy" |
 | **11** | **2026-11-26** | [`mockups/home-v11.html`](mockups/home-v11.html) | Every section rebuilt as picture + number + line units, modelled on the placement wall; real learner in the hero; month cards with code diagrams; number tiles; batch ticket | Current for wide screens and tablet |
-| **11.1** | **2026-11-26** | No new mockup; the app (`phone.css`) | Phone redesign after owner feedback: hiding navbar, sliding rows, photo-first hero, money row, "Start with" fee wording | **Current** |
+| **11.1** | **2026-11-26** | No new mockup; the app (`phone.css`) | Phone redesign after owner feedback: hiding navbar, sliding rows, photo-first hero, money row, "Start with" fee wording | Superseded on colour and logo |
+| **12** | **2026-11-29** | No new mockup; the app | New logo (FinOps Trainings by CloudCadre) and the ink navy + logo blue palette; program poster redrawn from `mockups/assets/ceap-poster.html` | **Current** |
 
 **How to version from now on:** a new mockup gets the next number (`home-v12.html`). When the owner approves it, update this guide, bump its version in the header, add a row here and to §20, and archive the previous guide under `plan/archive/`.
 
@@ -474,4 +487,5 @@ Rows marked *superseded* are kept for history.
 | 2026-11-26 | The price is shown on the home page in the batch ticket | When and how much are the two questions every visitor has |
 | 2026-11-26 | *Supersedes "grids instead of swipe rows" for phones:* sliding rows on phones (placements and number tiles slide by themselves, months are swiped) | Owner: "in phone sliding (marquee) sections look better instead of squeezing it all in" |
 | 2026-11-26 | The navbar hides on scroll down on phones and returns on scroll up | Owner request |
+| 2026-11-29 | *Supersedes "Ink + saffron":* the theme follows the new logo: ink navy + logo blue, flat colours, gradient only inside the logo | Owner supplied the logo and asked for the theme to follow it |
 | 2026-11-26 | ₹80,000 is always worded as the first instalment, what you start with, never as the whole fee | Owner request |

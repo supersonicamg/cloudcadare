@@ -34,7 +34,7 @@ export function SiteLayout({ brand, nav, account, site, children }: SiteLayoutPr
         <div className="ft dark"><div className="wrap">
           <div className="ft-top" style={{ '--cols': columns.length + 1 } as CSSProperties}>
             <div>
-              <Brand brand={brand} />
+              <Brand brand={brand} full />
               {brand.tagline && <p>{brand.tagline}</p>}
             </div>
             {columns.map((c, i) => (

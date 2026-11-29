@@ -158,8 +158,8 @@ export interface HomeContent {
   }
   talk?: {
     faqTitle: string
-    /** The person behind the WhatsApp number. The number itself comes from the academy's contact settings. */
-    counsellor?: { name: string; role: string; photo: string; message: string }
+    /** The text WhatsApp opens with. The number itself comes from the academy's contact settings. */
+    whatsappMessage?: string
     faq: Array<{ question: string; answer: string }>
   }
 }

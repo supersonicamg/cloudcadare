@@ -8,7 +8,7 @@ export const button =
   'rounded-[10px] bg-primary px-5 py-2.5 text-[15px] font-semibold text-primary-fg hover:bg-deep disabled:opacity-60'
 /** The one filled action on a learner page. */
 export const buttonLg =
-  'inline-flex h-14 items-center justify-center gap-2.5 rounded-xl bg-primary px-7 text-[17px] font-semibold text-primary-fg hover:bg-deep disabled:cursor-not-allowed disabled:bg-[#D9D6CC] disabled:text-[#6A726F]'
+  'inline-flex h-14 items-center justify-center gap-2.5 rounded-xl bg-primary px-7 text-[17px] font-semibold text-primary-fg hover:bg-deep disabled:cursor-not-allowed disabled:bg-border disabled:text-[#6A726F]'
 export const buttonQuiet =
   'rounded-[10px] border-2 border-fg px-3.5 py-1.5 text-[15px] font-semibold hover:bg-muted disabled:opacity-60'
 export const buttonLine =
@@ -28,7 +28,7 @@ export const backLink = 'inline-flex items-center gap-2 text-base font-semibold 
 /** Status chip. Pick one tone. */
 export const chip = {
   base: 'inline-block whitespace-nowrap rounded-lg px-[11px] py-1 text-sm font-semibold',
-  ok: 'bg-ok-bg text-ok-ink', warn: 'bg-tint-2 text-fg', bad: 'bg-danger-bg text-danger-ink', quiet: 'bg-[#ECE8DD] text-grey', info: 'bg-tint-1 text-fg',
+  ok: 'bg-ok-bg text-ok-ink', warn: 'bg-tint-2 text-fg', bad: 'bg-danger-bg text-danger-ink', quiet: 'bg-muted text-grey', info: 'bg-tint-1 text-fg',
 }
 export const chipClass = (tone: keyof typeof chip) => `${chip.base} ${chip[tone as 'ok']}`
 /** Inline notice box. */

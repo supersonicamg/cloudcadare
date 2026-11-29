@@ -81,7 +81,7 @@ export function FileDrop({ courseId, lessonId, type, current }: {
       {at ? (
         <div className="grid gap-3 rounded-2xl border-2 border-border bg-white p-5">
           <div className="flex items-center gap-3">
-            <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#E4EFEB] text-primary"><Icon name="doc" className="h-6 w-6" /></span>
+            <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Icon name="doc" className="h-6 w-6" /></span>
             <div className="min-w-0 flex-1">
               <p className="break-all t-label !text-[16px] !text-fg">{at.file.name}</p>
               <p className="t-small tnum">{at.state === 'failed' ? 'Stopped' : at.percent >= 99 ? 'Almost done…' : `${at.percent}% of ${humanSize(at.file.size)}`}</p>
@@ -98,8 +98,8 @@ export function FileDrop({ courseId, lessonId, type, current }: {
           </div>
         </div>
       ) : current ? (
-        <div className={`flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border-2 p-4 sm:p-5 ${over ? 'border-primary bg-[#E4EFEB]' : 'border-border bg-white'}`}>
-          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#E4EFEB] text-primary"><Icon name="doc" className="h-6 w-6" /></span>
+        <div className={`flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border-2 p-4 sm:p-5 ${over ? 'border-primary bg-primary/10' : 'border-border bg-white'}`}>
+          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Icon name="doc" className="h-6 w-6" /></span>
           <div className="min-w-0 flex-1 basis-48">
             <p className="break-all t-label !text-[16px] !text-fg" data-testid="current-file">{current.name}</p>
             <p className="t-small">{current.size ? `${humanSize(current.size)} · ` : ''}Students can open it now.</p>
@@ -112,8 +112,8 @@ export function FileDrop({ courseId, lessonId, type, current }: {
           </div>
         </div>
       ) : (
-        <div className={`grid justify-items-center gap-3 rounded-2xl border-2 border-dashed px-5 py-10 text-center ${over ? 'border-primary bg-[#E4EFEB]' : 'border-field bg-white'}`}>
-          <span className="grid size-14 place-items-center rounded-2xl bg-[#E4EFEB] text-primary"><Icon name={type === 'recording' ? 'video' : 'doc'} className="h-7 w-7" /></span>
+        <div className={`grid justify-items-center gap-3 rounded-2xl border-2 border-dashed px-5 py-10 text-center ${over ? 'border-primary bg-primary/10' : 'border-field bg-white'}`}>
+          <span className="grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary"><Icon name={type === 'recording' ? 'video' : 'doc'} className="h-7 w-7" /></span>
           <p className="t-card">{w.drop}</p>
           <button type="button" className={buttonSm} onClick={() => input.current?.click()}>{w.choose}</button>
           <p className="t-small">{limits}</p>

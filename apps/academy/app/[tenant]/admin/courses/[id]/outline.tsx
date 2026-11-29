@@ -95,9 +95,9 @@ export function Outline({ courseId, a, sections, lessons, manage, canUpload, onl
         ]
         return (
           <section key={s.id} id={`month-${s.id}`} aria-labelledby={`month-title-${s.id}`}
-            className="scroll-mt-6 rounded-[20px] bg-white shadow-[0_1px_2px_rgba(20,32,31,.06)] ring-1 ring-border">
+            className="scroll-mt-6 rounded-[20px] bg-white shadow-[0_1px_2px_rgba(12,18,38,.06)] ring-1 ring-border">
             <div className="flex items-center gap-4 p-4 sm:px-6 sm:py-5">
-              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#E4EFEB] text-[20px] font-extrabold tracking-tight text-primary tnum" aria-hidden="true">{si + 1}</span>
+              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-[20px] font-extrabold tracking-tight text-primary tnum" aria-hidden="true">{si + 1}</span>
               <div className="min-w-0 flex-1">
                 {s.label && <p className="t-small !text-primary">{s.label}</p>}
                 <h2 id={`month-title-${s.id}`} className="t-card">{s.title}</h2>
@@ -155,7 +155,7 @@ function Row({ courseId, l, manage, first, last, showMenu }: { courseId: string;
   const empty = lacksContent(l)
   const href = l.type === 'quiz' ? `/admin/courses/${courseId}/quiz/${l.id}` : `/admin/courses/${courseId}/lessons/${l.id}`
   return (
-    <li className="relative flex items-center gap-3 px-4 py-2.5 hover:bg-[#FAFAF8] sm:px-6">
+    <li className="relative flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 sm:px-6">
       <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-primary"><Icon name={t.icon} className="h-5 w-5" /></span>
       <div className="min-w-0 flex-1">
         {manage
@@ -168,7 +168,7 @@ function Row({ courseId, l, manage, first, last, showMenu }: { courseId: string;
           <Icon name="clock" className="h-4 w-4" /> {t.none}
         </span>
       ) : (
-        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#E4EFEB] text-deep"><Icon name="check" className="h-4 w-4" /><span className="sr-only">Ready</span></span>
+        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary/10 text-deep"><Icon name="check" className="h-4 w-4" /><span className="sr-only">Ready</span></span>
       )}
       {showMenu && (
         <div className="relative z-10 shrink-0">

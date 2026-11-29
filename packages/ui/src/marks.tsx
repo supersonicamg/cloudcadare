@@ -14,6 +14,22 @@ export function Sprite() {
   )
 }
 
+/** The full logo artwork. Its lettering is white, so it only goes on dark surfaces. */
+export function LogoLockup({ academy, className }: { academy: string; className?: string }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img className={className} src="/cloudcadre/brand/finops-lockup.webp" width={720} height={237} alt={`FinOps Trainings by ${academy}`} />
+}
+
+/** The name typed beside the mark, for bars too slim for the full artwork. "Ops" takes the logo's blue (--logo-ops). */
+export function Wordmark({ academy }: { academy: string }) {
+  return (
+    <span className="wm">
+      <span>Fin<span className="wm-ops">Ops</span> Trainings</span>
+      <span className="wm-by">by {academy}</span>
+    </span>
+  )
+}
+
 export function Logo({ name, label, className }: { name: LogoKey; label?: string; className?: string }) {
   return (
     <svg className={className} viewBox="0 0 128 128" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>

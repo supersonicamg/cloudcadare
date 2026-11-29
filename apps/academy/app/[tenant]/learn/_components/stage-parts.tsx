@@ -4,7 +4,7 @@ import { clock } from '@/lib/clock'
 import { useStage } from './stage'
 
 /**
- * A strip under the video with one saffron tick for every note and bookmark (guide §9: the player's one saffron element;
+ * A strip under the video with one cyan tick for every note and bookmark (guide §9: the player's one accent element;
  * plan/16 §6.4). Ticks are buttons: pressing one jumps there. The video keeps its own controls.
  */
 export function ScrubMarks({ fallbackSeconds }: { fallbackSeconds: number | null }) {

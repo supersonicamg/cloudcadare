@@ -17,7 +17,7 @@ export function AddPanel({ id, empty, panes }: { id: string; empty: boolean; pan
       <div className="flex flex-wrap gap-2">
         {panes.map((p) => (
           <button key={p.key} type="button" aria-expanded={open === p.key} aria-controls={`${id}-${p.key}`} onClick={() => setOpen((now) => (now === p.key ? null : p.key))}
-            className={`inline-flex h-11 items-center gap-2 rounded-[10px] border-2 px-4 text-[15px] font-semibold ${open === p.key ? 'border-primary bg-[#E4EFEB] text-deep' : 'border-border text-fg hover:border-fg'}`}>
+            className={`inline-flex h-11 items-center gap-2 rounded-[10px] border-2 px-4 text-[15px] font-semibold ${open === p.key ? 'border-primary bg-primary/10 text-deep' : 'border-border text-fg hover:border-fg'}`}>
             <Icon name={p.icon} className="h-5 w-5 text-primary" /> {p.label}
           </button>
         ))}

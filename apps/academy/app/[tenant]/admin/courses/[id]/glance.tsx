@@ -25,7 +25,7 @@ export function Glance({ id, slug, published, canPublish, manage, stats, months,
 
   return (
     <aside aria-label="Course summary" className="grid content-start gap-4 lg:sticky lg:top-6">
-      <section className="rounded-[20px] bg-white p-5 shadow-[0_1px_2px_rgba(20,32,31,.06)] ring-1 ring-border">
+      <section className="rounded-[20px] bg-white p-5 shadow-[0_1px_2px_rgba(12,18,38,.06)] ring-1 ring-border">
         <p className="t-label !text-fg">{stats.lessons ? (need ? 'Lessons with content' : 'Every lesson has its content') : 'No lessons yet'}</p>
         {stats.lessons > 0 && (
           <>
@@ -79,7 +79,7 @@ export function Glance({ id, slug, published, canPublish, manage, stats, months,
             {months.map((m, i) => (
               <li key={m.id}>
                 <a href={`#month-${m.id}`} className="flex min-h-11 items-center gap-3 rounded-[10px] px-3 t-label hover:bg-muted hover:!text-fg">
-                  <span className="grid size-6 place-items-center rounded-md bg-[#E4EFEB] text-[13px] font-bold text-primary tnum">{i + 1}</span>
+                  <span className="grid size-6 place-items-center rounded-md bg-primary/10 text-[13px] font-bold text-primary tnum">{i + 1}</span>
                   <span className="min-w-0 flex-1 truncate">{m.title}</span>
                   {m.need > 0 && <span className="rounded-full bg-accent px-2 text-[13px] font-bold tabular-nums text-fg">{m.need}<span className="sr-only"> need content</span></span>}
                 </a>

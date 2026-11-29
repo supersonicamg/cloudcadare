@@ -14,7 +14,7 @@ import { Icon, type IconName } from '@educore/ui/marks'
 export type StatusTone = 'ok' | 'wait' | 'action' | 'locked' | 'new' | 'quiet'
 
 const TONE: Record<StatusTone, { cls: string; icon?: IconName }> = {
-  ok: { cls: 'bg-[#E4EFEB] text-deep!', icon: 'check' },
+  ok: { cls: 'bg-primary/10 text-deep!', icon: 'check' },
   wait: { cls: 'bg-tint-2 text-fg!', icon: 'clock' },
   action: { cls: 'bg-muted text-fg! shadow-[inset_3px_0_0_var(--color-fg)] pl-3', icon: 'info' },
   locked: { cls: 'bg-muted text-grey!', icon: 'lock' },

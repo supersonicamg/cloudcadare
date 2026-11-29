@@ -79,7 +79,7 @@ export function LessonForm({ courseId, lessonId, v, children }: { courseId: stri
       </div>
 
       <aside className="grid gap-4 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1">
-        <section aria-label="Lesson settings" className="grid gap-5 rounded-[20px] bg-white p-5 shadow-[0_1px_2px_rgba(20,32,31,.06)] ring-1 ring-border">
+        <section aria-label="Lesson settings" className="grid gap-5 rounded-[20px] bg-white p-5 shadow-[0_1px_2px_rgba(12,18,38,.06)] ring-1 ring-border">
           <Field id="title" label="Lesson name"><input id="title" name="title" defaultValue={v.title} required className={input} /></Field>
           <Field id="summary" label="Short description" hint="Shown under the name." optional><textarea id="summary" name="summary" rows={3} defaultValue={v.summary ?? ''} className={input} /></Field>
           <Check name="is_preview" defaultChecked={v.isPreview} title="Free for everyone" hint="Anyone can open this lesson from the course page, without joining." />

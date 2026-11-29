@@ -86,7 +86,7 @@ export function ReviewForm(p: {
       )}
 
       {error && <p role="alert" className="t-label flex items-start gap-3 rounded-2xl bg-muted p-3.5 !text-fg shadow-[inset_3px_0_0_var(--color-fg)]"><Icon name="info" className="mt-0.5 h-5 w-5 shrink-0" />{error}</p>}
-      {result && <p role="status" className="t-label flex items-start gap-3 rounded-2xl bg-[#E4EFEB] p-3.5 !text-deep"><Icon name="check" className="mt-0.5 h-5 w-5 shrink-0" />{result.message}</p>}
+      {result && <p role="status" className="t-label flex items-start gap-3 rounded-2xl bg-primary/10 p-3.5 !text-deep"><Icon name="check" className="mt-0.5 h-5 w-5 shrink-0" />{result.message}</p>}
 
       <div className="grid gap-2 border-t border-border pt-4">
         <p className="t-label !text-fg">Message for the learner</p>

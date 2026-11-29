@@ -26,7 +26,7 @@ export function PageHeader({ title, lead, back, children }: { title: string; lea
 
 export function Card({ title, lead, children, className = '', id }: { title?: ReactNode; lead?: ReactNode; children: ReactNode; className?: string; id?: string }) {
   return (
-    <section id={id} className={`rounded-[20px] bg-white p-5 shadow-[0_1px_2px_rgba(20,32,31,.06)] ring-1 ring-border sm:p-6 ${className}`}>
+    <section id={id} className={`rounded-[20px] bg-white p-5 shadow-[0_1px_2px_rgba(12,18,38,.06)] ring-1 ring-border sm:p-6 ${className}`}>
       {title && <h2 className="t-section">{title}</h2>}
       {lead && <p className="mt-1 t-body">{lead}</p>}
       <div className={title || lead ? 'mt-5' : ''}>{children}</div>
@@ -66,8 +66,8 @@ export function Empty({ icon = 'info', title, children }: { icon?: IconName; tit
 /** A big "what do you want to do?" link. */
 export function Task({ href, icon, title, text, badge }: { href: string; icon: IconName; title: string; text: string; badge?: number }) {
   return (
-    <Link href={href} className="group flex items-start gap-4 rounded-[20px] bg-white p-5 ring-1 ring-border transition hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(20,32,31,.10)]">
-      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#E4EFEB] text-primary"><Icon name={icon} className="h-6 w-6" /></span>
+    <Link href={href} className="group flex items-start gap-4 rounded-[20px] bg-white p-5 ring-1 ring-border transition hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(12,18,38,.10)]">
+      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary"><Icon name={icon} className="h-6 w-6" /></span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2 t-card group-hover:!text-primary">
           {title}
@@ -92,7 +92,7 @@ export function Field({ id, label, hint, optional, children }: { id: string; lab
 /** A yes/no setting with its explanation. */
 export function Check({ name, defaultChecked, title, hint }: { name: string; defaultChecked?: boolean; title: string; hint?: string }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3 rounded-2xl p-3.5 ring-1 ring-border has-checked:bg-[#F2F7F5] has-checked:ring-primary">
+    <label className="flex cursor-pointer items-start gap-3 rounded-2xl p-3.5 ring-1 ring-border has-checked:bg-primary/5 has-checked:ring-primary">
       <input type="checkbox" name={name} defaultChecked={defaultChecked} className="mt-0.5 h-6 w-6 shrink-0 accent-[var(--color-primary)]" />
       <span><span className="block t-label !text-fg">{title}</span>{hint && <span className="mt-0.5 block t-small">{hint}</span>}</span>
     </label>

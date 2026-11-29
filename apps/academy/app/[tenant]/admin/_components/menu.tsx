@@ -39,7 +39,7 @@ export function Menu({ label, children, wide = false }: { label: string; childre
       </summary>
       {/* Closed a tick later so the browser still sends the form that was just pressed. */}
       <div onSubmit={() => setTimeout(() => { if (box.current) box.current.open = false }, 0)}
-        className={`absolute right-0 z-30 mt-1 rounded-2xl bg-white p-2 shadow-[0_8px_24px_rgba(20,32,31,.18)] ring-1 ring-border ${wide ? 'w-[min(22rem,calc(100vw-2rem))]' : 'w-64'}`}>
+        className={`absolute right-0 z-30 mt-1 rounded-2xl bg-white p-2 shadow-[0_8px_24px_rgba(12,18,38,.18)] ring-1 ring-border ${wide ? 'w-[min(22rem,calc(100vw-2rem))]' : 'w-64'}`}>
         {children}
       </div>
     </details>

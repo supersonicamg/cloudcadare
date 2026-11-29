@@ -101,7 +101,7 @@ export function VideoUploader({ courseId, to, hasVideo = false }: { courseId: st
         <fieldset className="flex flex-wrap gap-3">
           <legend className="t-label mb-2 !text-fg">What are you uploading?</legend>
           {([['live', 'Live class recordings'], ['video', 'Course videos']] as const).map(([value, text]) => (
-            <label key={value} className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border-2 border-border bg-white px-4 t-label !text-fg has-checked:border-primary has-checked:bg-[#E4EFEB]">
+            <label key={value} className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border-2 border-border bg-white px-4 t-label !text-fg has-checked:border-primary has-checked:bg-primary/10">
               <input type="radio" name={`kind-${'sectionId' in to ? to.sectionId : ''}`} checked={type === value} onChange={() => setType(value)} className="h-5 w-5 accent-[var(--color-primary)]" />
               {text}
             </label>
@@ -113,7 +113,7 @@ export function VideoUploader({ courseId, to, hasVideo = false }: { courseId: st
         onDragOver={(e) => { e.preventDefault(); setOver(true) }}
         onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); choose(e.dataTransfer.files) }}
-        className={`grid justify-items-center gap-3 rounded-2xl border-2 border-dashed px-5 py-8 text-center ${over ? 'border-primary bg-[#E4EFEB]' : 'border-field bg-white'}`}
+        className={`grid justify-items-center gap-3 rounded-2xl border-2 border-dashed px-5 py-8 text-center ${over ? 'border-primary bg-primary/10' : 'border-field bg-white'}`}
       >
         <Icon name="video" className="h-9 w-9 text-primary" />
         <p className="t-card">{single ? (hasVideo ? 'Replace the video' : 'Add the video') : 'Drop your videos here'}</p>

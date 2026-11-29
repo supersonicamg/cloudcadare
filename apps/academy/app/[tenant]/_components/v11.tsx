@@ -6,7 +6,7 @@ import './v11.css'
 /*
  * The shared parts of the learner app on design guide v11 (plan/15). Every learner, account, sign-in and checkout screen
  * is built from these plus the classes in v11.css (which are the classes of plan/mockups/app-v11.html, scoped under .v11).
- * Nothing here is themed per academy: like the home page, the app uses the fixed v11 ink + saffron values.
+ * Nothing here is themed per academy: like the home page, the app uses the fixed v11 ink navy + logo blue values.
  */
 
 export type IconName =

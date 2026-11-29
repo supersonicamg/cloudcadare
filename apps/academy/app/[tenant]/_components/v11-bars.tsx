@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { Wordmark } from '@educore/ui/marks'
 import type { BrandInfo } from '@educore/ui/theme'
 import { Ic, Wa } from './v11'
 
@@ -8,14 +9,14 @@ export function waHref(brand: BrandInfo, message: string): string | null {
   return digits.length >= 8 ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}` : null
 }
 
-/** Logo mark and typed wordmark (guide §10.12). An uploaded logo replaces both. */
+/** Logo mark and typed name (guide §10.12). An uploaded logo replaces both. */
 export function Brand({ brand, href = '/' }: { brand: BrandInfo; href?: string }) {
   return (
-    <Link href={href} className="logo" aria-label={`${brand.name}${href === '/' ? ' home' : ': Home'}`}>
+    <Link href={href} className="logo" aria-label={`FinOps Trainings by ${brand.name}${href === '/' ? ' home' : ': Home'}`}>
       {brand.logoUrl
         // eslint-disable-next-line @next/next/no-img-element
         ? <img src={brand.logoUrl} alt={brand.name} style={{ width: 'auto', height: 32 }} />
-        : <><svg viewBox="0 0 799 612" width="32" height="25" aria-hidden="true"><use href="#logo" /></svg>{brand.name}</>}
+        : <><svg viewBox="0 0 384 298" width="40" height="31" aria-hidden="true"><use href="#logo" /></svg><Wordmark academy={brand.name} /></>}
     </Link>
   )
 }

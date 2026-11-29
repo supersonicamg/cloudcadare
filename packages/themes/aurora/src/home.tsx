@@ -9,7 +9,7 @@ type Content = HomeContent
 // CloudCadre home, design guide version 11 (plan/15; reference build plan/mockups/home-v11.html).
 //
 // Brief. One job: say what this is, who it is for, when it starts and what it costs, then let the visitor join or talk to a
-// person. One filled button per view (saffron "Join"); WhatsApp is an outline button or a text link. The visitor's
+// person. One filled button per view (blue "Join"); WhatsApp is an outline button or a text link. The visitor's
 // questions, in order: what is it -> does it work -> what will I learn -> how is it taught -> when and how much -> my doubts.
 // Every unit is a picture, one big value and one short line (plan/15 §3). No paragraphs, no arrows in buttons.
 //
@@ -210,30 +210,18 @@ function Batch({ c, wa }: { c: NonNullable<Content['batch']>; wa: string | null 
   )
 }
 
-/** 6. Questions before you join: a real person first, then five closed questions. */
+/** 6. Questions before you join: closed questions, and WhatsApp for everything else. */
 function Talk({ c, brand }: { c: NonNullable<Content['talk']>; brand: BrandInfo }) {
-  const p = c.counsellor
-  const wa = p ? waLink(brand, p.message) : null
+  const wa = waLink(brand, c.whatsappMessage)
   return (
     <section className="sec" id="faq" aria-labelledby="faq-h">
       <div className="wrap">
-        <div className={`faq-grid${p && wa ? '' : ' solo'}`}>
-          {p && wa && (
-            <aside className="person" aria-label="Talk to an admissions counsellor">
-              <div className="ph">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.photo} alt="" loading="lazy" />
-              </div>
-              <p><b>{p.name}</b><br /><span className="t-small">{p.role}</span></p>
-              <a className="btn btn-line" href={wa} target="_blank" rel="noopener noreferrer"><WhatsAppIcon />Message {p.name.split(' ')[0]}</a>
-            </aside>
-          )}
-          <div>
-            <div className="sh"><h2 className="t-h2" id="faq-h">{c.faqTitle}</h2></div>
-            <div className="faq">
-              {c.faq.map((q) => <details key={q.question}><summary>{q.question}</summary><p>{q.answer}</p></details>)}
-            </div>
+        <div className="faq-grid">
+          <div className="sh"><h2 className="t-h2" id="faq-h">{c.faqTitle}</h2></div>
+          <div className="faq">
+            {c.faq.map((q) => <details key={q.question}><summary>{q.question}</summary><p>{q.answer}</p></details>)}
           </div>
+          {wa && <a className="btn btn-line faq-wa" href={wa} target="_blank" rel="noopener noreferrer"><WhatsAppIcon />Ask on WhatsApp</a>}
         </div>
       </div>
     </section>

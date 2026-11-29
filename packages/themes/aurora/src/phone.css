@@ -15,7 +15,7 @@
 .cc a, .cc button, .cc summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .cc .btn:active { transform: translateY(1px); }
 .cc .btn:not(.btn-line):active { background: var(--acc-h); }
-.cc .btn-line:active { background: rgba(15,23,22,.08); }
+.cc .btn-line:active { background: rgba(12,18,38,.08); }
 
 .cc-home {
   .rail-ctl { display: none; }
@@ -72,10 +72,7 @@
     .legend { margin-top: 12px; }
     .legend span:not(:last-child) { display: none; }
 
-    /* ---------- The counsellor: a face, a name, one button ---------- */
-    .person { grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 14px; padding-top: 24px; border-top: 1px solid var(--rule); }
-    .person .ph { grid-row: auto; width: 64px; height: 64px; aspect-ratio: 1; border-radius: 50%; }
-    .person .btn { grid-column: 1 / -1; }
+    /* ---------- Questions ---------- */
     .faq details p { padding-right: 0; }
   }
 }

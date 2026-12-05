@@ -318,9 +318,7 @@
   .stats span { font-size: 14px; color: var(--muted); }
   .mq-wrap { position: relative; }
   .mq { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
-  .mq + .mq { margin-top: 16px; }
-  .mq-track { display: flex; gap: 16px; width: max-content; animation: mk-mq 70s linear infinite; }
-  .mq-track.rev { animation-direction: reverse; }
+  .mq-track { display: flex; gap: 16px; width: max-content; animation: mk-mq 120s linear infinite; }
   .mq:hover .mq-track, .mq:focus-within .mq-track, .mq-wrap.paused .mq-track { animation-play-state: paused; }
   .mq-ctl { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 20px; }
   .lc { flex: none; width: var(--lc-w, 200px); overflow: hidden; border: 1px solid var(--rule); border-radius: var(--r); background: #fff; }

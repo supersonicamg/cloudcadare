@@ -333,21 +333,17 @@ function Learner({ p, again }: { p: Placement; again?: boolean }) {
   )
 }
 
-/** Two rows of real learners sliding in opposite directions (owner, 5 Dec 2026). Pauses on hover and focus, and has a button. */
+/** One row of real learners sliding left (owner, 5 Dec 2026). Pauses on hover and focus, and has a button. The list is repeated once so the loop has no gap. */
 export function Marquee({ items, footnote }: { items: Placement[]; footnote: string }) {
   const [paused, setPaused] = useState(false)
-  const half = Math.ceil(items.length / 2)
-  const rows = [items.slice(0, half), items.slice(half)]
   return (
     <div className={`mq-wrap${paused ? ' paused' : ''}`}>
-      {rows.map((row, r) => (
-        <div key={r} className="mq" tabIndex={0} role="group" aria-label={`Learners, row ${r + 1} of 2`}>
-          <ul className={`mq-track${r ? ' rev' : ''}`}>
-            {row.map((p) => <Learner key={p.name} p={p} />)}
-            {row.map((p) => <Learner key={`again-${p.name}`} p={p} again />)}
-          </ul>
-        </div>
-      ))}
+      <div className="mq" tabIndex={0} role="group" aria-label="Learners">
+        <ul className="mq-track">
+          {items.map((p) => <Learner key={p.name} p={p} />)}
+          {items.map((p) => <Learner key={`again-${p.name}`} p={p} again />)}
+        </ul>
+      </div>
       <div className="wrap mq-ctl">
         <span className="label">{footnote}</span>
         <button type="button" className="link mq-btn" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>{paused ? 'Play sliding' : 'Pause sliding'}</button>

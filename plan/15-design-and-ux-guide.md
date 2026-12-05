@@ -117,7 +117,7 @@ Sections are full-width bands. Content sits in a `1360px` wrapper (§7).
 | 3 | The program, month by month (`#program`): month tabs + timeline panel (§10.5) | paper | What you learn and build |
 | 4 | How you learn: 4 steps that light up in turn (§10.6) | white | How it is taught (never when) |
 | 5 | Practise in real cloud labs (`#labs`): 4 lab cards with typing terminals (§10.7) | paper | Prove it is hands-on |
-| 6 | Where our learners work now (`#learners`): counted stats + two-row marquee (§10.8) | sky | Prove it works |
+| 6 | Where our learners work now (`#learners`): counted stats + single-row marquee (§10.8) | sky | Prove it works |
 | 7 | Questions before you join (`#faq`): FAQ + "Ask on WhatsApp" (§10.9) | white | Remove doubts |
 | 8 | Closing band: "Ready for the four months?" + "Join the program" (§10.10) | blue | Last call to act |
 | — | Footer (§10.11) | paper | |
@@ -229,7 +229,7 @@ Motion is part of the design now, with rules. The page must still read completel
 | Program timeline | Vertical line draws, items rise one by one | Line 0.9s; items 0.45s, 0.18s apart | First time visible, and on every tab change | Plays once per change |
 | How you learn | Active step has a 3px bar filling; when full, the next step lights | 2.8s per step, loops | Only while the section is on screen | Hover pauses it |
 | Lab terminals | Commands type letter by letter, output lines appear | 34ms a letter, 190ms a line, cards 250ms apart | First time visible | Plays once |
-| Learners | Two rows slide in opposite directions, endless | 70s a loop | On load | Hover, focus, the "Pause sliding" button |
+| Learners | One row of all 15 learners slides left, endless (the list is repeated once for the seam) | 120s a loop | On load | Hover, focus, the "Pause sliding" button |
 | Buttons, tabs, cards | Colour change; lab cards lift 4px; month tabs nudge 4px right | 0.15–0.2s | Hover | — |
 
 **Never:** parallax, fade-up of whole sections, bouncing on loop, motion that hides content until it plays (content must be in the HTML and readable if JavaScript fails).
@@ -296,7 +296,7 @@ White, radius 14, 1px rule; hover lifts 4px with a soft shadow. Top: a terminal 
 
 ### 10.8 Learners marquee
 - H2 "Where our learners work now" with stats under it counted from the list: **15** learners placed · **12** companies · **₹29 LPA** highest package (blue, 30px/700, count up). Never an average.
-- Two rows (learners 1–8 and 9–15) sliding in opposite directions, edges faded with a mask. Card: white, radius 14, 1px rule, 200px wide: square photo (`c_fill,g_face`) → "₹27" (22px/700) + "LPA" (14px muted) → name (15px/600) → role (14px muted, 2 lines reserved) → company logo (17px tall, max 92px) or the name in 600.
+- **One row** of all 15 learners sliding left (a second row repeated people on wide screens; owner, 5 Dec 2026), edges faded with a mask. Card: white, radius 14, 1px rule, 200px wide: square photo (`c_fill,g_face`) → "₹27" (22px/700) + "LPA" (14px muted) → name (15px/600) → role (14px muted, 2 lines reserved) → company logo (17px tall, max 92px) or the name in 600.
 - Under it: "Packages are CTC per year, as shared by each learner." and a "Pause sliding" / "Play sliding" text button (`aria-pressed`). Each row is focusable and pauses on focus. Duplicated cards are `aria-hidden`.
 
 ### 10.9 FAQ and WhatsApp
@@ -432,7 +432,7 @@ Built in code (inline SVG or HTML/CSS), never generated images.
 | 11 | 2026-11-26 | [`mockups/home-v11.html`](mockups/home-v11.html) | Picture + number + line units, dark hero with a real learner, month cards, number tiles, batch ticket | Superseded. Archived |
 | 11.1 | 2026-11-26 | The app (`phone.css`) | Phone redesign: hiding navbar, sliding rows | Superseded |
 | 12 | 2026-11-29 | The app | New logo, ink navy + logo blue; 5 Dec: fee and batch date moved to `/pricing` | **Superseded for marketing pages; still governs the learner area, checkout, sign-in and admin.** [Archived](archive/15-design-and-ux-guide-v12.md) |
-| — | 2026-12-05 | [`mockups/home-v12-learners-options.html`](mockups/home-v12-learners-options.html) | Seven moving designs for the learners section | Exploration. Two opposite rows used in v15 |
+| — | 2026-12-05 | [`mockups/home-v12-learners-options.html`](mockups/home-v12-learners-options.html) | Seven moving designs for the learners section | Exploration. One sliding row used in the app (v15 mocked two) |
 | — | 2026-12-05 | [`mockups/home-v12.html`](mockups/home-v12.html) | "Study platform" directions: course page, weekly classroom, study guide | Rejected: "need completely new approach" |
 | — | 2026-12-05 | [`mockups/home-v13.html`](mockups/home-v13.html) | From scratch: Library, Learn by doing, Roadmap, Class library | **A · Library** picked |
 | — | 2026-12-05 | [`mockups/home-v14.html`](mockups/home-v14.html) | Four livelier Libraries: Colour blocks, Campus, Sticker, In motion | **4 · In motion** picked |
@@ -461,7 +461,7 @@ Rows marked *superseded* are kept for history.
 | 2026-12-05 | No fee, no batch date and no "Next batch" section on the home page; both live on `/pricing` | Owner request |
 | 2026-12-05 | No "your week" timetable on the home page | Owner request (v13 round) |
 | 2026-12-05 | The home page should feel like a **study platform**, not a corporate site | Owner: "the overall website looks like a corporate" |
-| 2026-12-05 | The learners section is a **marquee** at every width (two rows, opposite directions, pausable) | Owner request. *Supersedes* "no marquee on wide screens" |
+| 2026-12-05 | The learners section is a **marquee** at every width (one row, pausable; two rows showed the same people twice on wide screens) | Owner request. *Supersedes* "no marquee on wide screens" |
 | 2026-12-05 | **In motion** style: motion that shows the work, Figtree, rounded shapes, light sky and paper surfaces | Owner picked v14 · 4 |
 | 2026-12-05 | **One program on the home page:** no search, topics or paths while CEAP is the only program | Owner: "for initial few months we are gonna serve only one MVP course" |
 | 2026-12-05 | Hero = the **"Four months" story card** (v15 hero 1), not the terminal or the learner deck | Owner pick |

@@ -8,6 +8,7 @@ import { startCheckout } from '../checkout/actions'
 import { Dg, Ic, Wa, diagramOfMonth } from '../_components/v11'
 import { joinListedBatch } from './actions'
 import { Cal, MonthCards, Week, type MonthCardData } from './parts'
+import { SubmitButton } from '@educore/ui/submit-button'
 
 export interface JoinProps { s: JoinState; first: string; whatsapp: string | null; checkout: boolean; syllabusHref?: string }
 
@@ -22,7 +23,7 @@ function Buy({ p, filled, label }: { p: JoinProps; filled: boolean; label: strin
   const cls = `btn${filled ? '' : ' btn-line'}`
   if (!course) return p.whatsapp ? <a href={p.whatsapp} target="_blank" rel="noopener noreferrer" className={cls}>Ask us on WhatsApp</a> : null
   if (course.offer && p.checkout) {
-    return <form action={startCheckout.bind(null, course.offer.productId, course.offer.priceId, course.slug)}><button type="submit" className={cls}>{label}</button></form>
+    return <form action={startCheckout.bind(null, course.offer.productId, course.offer.priceId, course.slug)}><SubmitButton className={cls}>{label}</SubmitButton></form>
   }
   return <Link href={`/courses/${course.slug}`} className={cls}>See the program</Link>
 }
@@ -111,7 +112,7 @@ function Listed(p: JoinProps) {
         <p className="t-label"><b>Matches your email</b></p>
         <span className="t-card">{listed.running ? 'You seem to be in the current batch' : 'Your email is on our learner list'}</span>
         <p className="t-small"><b>{listed.email}</b> is on the list for {abbr}. No payment, you&apos;re already registered.{listed.running ? ' Class recordings open as soon as you join.' : ''}</p>
-        <form action={joinListedBatch}><button type="submit" className="btn">Join my batch now</button></form>
+        <form action={joinListedBatch}><SubmitButton className="btn" busyLabel="Joining…">Join my batch now</SubmitButton></form>
         {wa && <a className="link" href={wa} target="_blank" rel="noopener noreferrer"><Wa />Not you? Tell us on WhatsApp</a>}
       </Ticket>
       {next && (

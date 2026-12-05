@@ -13,6 +13,7 @@ import { ProofUpload } from './proof-upload'
 import { Watcher } from './watcher'
 import '../../../login/auth.css'
 import '../../checkout.css'
+import { SubmitButton } from '@educore/ui/submit-button'
 
 export const metadata = { title: 'Your payment' }
 
@@ -96,7 +97,7 @@ export default async function Pending({ params }: PageProps<'/[tenant]/checkout/
               {main ? (
                 <Link href={main.href} className="btn">{main.label}</Link>
               ) : (
-                <form action={submitUpiPayment.bind(null, orderId)}><button className="btn">Send the screenshot again</button></form>
+                <form action={submitUpiPayment.bind(null, orderId)}><SubmitButton className="btn" busyLabel="Opening…">Send the screenshot again</SubmitButton></form>
               )}
               {helpHref && <a className="link" href={helpHref} target="_blank" rel="noopener noreferrer"><Wa />Ask on WhatsApp</a>}
             </div>

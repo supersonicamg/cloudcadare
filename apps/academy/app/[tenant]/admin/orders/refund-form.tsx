@@ -14,7 +14,7 @@ export function RefundForm({ orderId, left }: { orderId: string; left: string })
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="revoke" defaultChecked /> Take away the learner&rsquo;s access to the course</label>
       {s.error && <p role="alert" className="text-sm text-danger">{s.error}</p>}
       {s.saved && <p className="text-sm text-success">Refund sent.</p>}
-      <div><button className={button} disabled={pending}>{pending ? 'Refunding…' : 'Refund'}</button></div>
+      <div><button className={button} disabled={pending} aria-busy={pending}>{pending ? 'Refunding…' : 'Refund'}</button></div>
     </form>
   )
 }

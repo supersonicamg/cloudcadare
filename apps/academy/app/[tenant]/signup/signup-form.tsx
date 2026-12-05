@@ -28,7 +28,7 @@ export function SignUpForm({ next, context, facts }: { next: string; context?: L
       <Field state={state} name="password" label="Password" type="password" autoComplete="new-password"
         hint="At least 8 characters." />
       <FormError state={state} />
-      <button className="btn btn-full" disabled={pending}>{pending ? 'Creating your account…' : 'Create account'}</button>
+      <button className="btn btn-full" disabled={pending} aria-busy={pending}>{pending ? 'Creating your account…' : 'Create account'}</button>
     </form>
   )
 }

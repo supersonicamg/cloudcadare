@@ -26,7 +26,7 @@ export function CouponCreateForm() {
       </details>
       {s.error && <p role="alert" className="rounded-xl bg-danger-bg px-4 py-3 t-label !text-danger-ink">{s.error}</p>}
       {s.saved && <p role="status" className="rounded-xl bg-ok-bg px-4 py-3 t-label !text-ok-ink">Coupon created.</p>}
-      <div><button className={buttonSm} disabled={pending}>{pending ? 'Creating…' : 'Create coupon'}</button></div>
+      <div><button className={buttonSm} disabled={pending} aria-busy={pending}>{pending ? 'Creating…' : 'Create coupon'}</button></div>
     </form>
   )
 }

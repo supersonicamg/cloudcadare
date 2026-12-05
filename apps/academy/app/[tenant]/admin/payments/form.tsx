@@ -30,7 +30,7 @@ export function GatewayForm({ mode, keyId, hasSecret, hasWebhookSecret }: { mode
       </div>
       {s.error && <p role="alert" className="text-sm text-danger">{s.error}</p>}
       {s.saved && <p className="text-sm text-success">{s.message}</p>}
-      <div><button className={button} disabled={pending}>{pending ? 'Saving…' : 'Save payment account'}</button></div>
+      <div><button className={button} disabled={pending} aria-busy={pending}>{pending ? 'Saving…' : 'Save payment account'}</button></div>
     </form>
   )
 }

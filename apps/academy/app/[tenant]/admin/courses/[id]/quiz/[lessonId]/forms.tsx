@@ -28,7 +28,7 @@ export function QuizSettingsForm({ courseId, lessonId, testId, v }: {
       </div>
       {s.error && <p role="alert" className="text-sm text-danger">{s.error}</p>}
       {s.saved && <p className="text-sm text-success">Saved.</p>}
-      <div><button className={button} disabled={pending}>{pending ? 'Saving…' : 'Save settings'}</button></div>
+      <div><button className={button} disabled={pending} aria-busy={pending}>{pending ? 'Saving…' : 'Save settings'}</button></div>
     </form>
   )
 }
@@ -71,7 +71,7 @@ export function QuestionForm({ courseId, lessonId, testId, v }: { courseId: stri
         <p className={hint}>Shown to the learner with the right answer after they submit. Optional.</p></div>
       {s.error && <p role="alert" className="text-sm text-danger">{s.error}</p>}
       {s.saved && <p className="text-sm text-success">Saved.</p>}
-      <div><button className={button} disabled={pending}>{pending ? 'Saving…' : v ? 'Save question' : 'Add question'}</button></div>
+      <div><button className={button} disabled={pending} aria-busy={pending}>{pending ? 'Saving…' : v ? 'Save question' : 'Add question'}</button></div>
     </form>
   )
 }

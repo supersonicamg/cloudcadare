@@ -90,13 +90,13 @@ export function ConfirmForm({ next, helpHref }: { next: string; helpHref: string
           </div>
         </fieldset>
         {error && <p id="code-err" role="alert" className="ferr"><Ic n="info" s />{error}</p>}
-        <button className="btn btn-full" disabled={verifying || Boolean(done)}>{verifying || done ? 'Checking…' : 'Confirm email'}</button>
+        <button className="btn btn-full" disabled={verifying || Boolean(done)} aria-busy={verifying || Boolean(done)}>{verifying || done ? 'Checking…' : 'Confirm email'}</button>
       </form>
 
       <form action={resend}>
         <p className="t-small" role="status">
           {again.resent ? 'A new code is on its way. ' : 'No email after 2 minutes? Look in spam first, or '}
-          <button type="submit" disabled={wait > 0 || resending} className="link link-s">
+          <button type="submit" disabled={wait > 0 || resending} aria-busy={resending} className="link link-s">
             {wait > 0 ? <>Send again in <span className="tnum">{Math.floor(wait / 60)}:{String(wait % 60).padStart(2, '0')}</span></> : resending ? 'Sending…' : 'send a new code'}
           </button>
         </p>

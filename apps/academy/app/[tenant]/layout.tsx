@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
 import { notFound } from 'next/navigation'
 import { FeatureProvider } from '@educore/features/react'
 import { PLACEHOLDER_SLUG } from '@educore/tenancy'
 import { Sprite } from '@educore/ui/marks'
 import { tokensToCss } from '@educore/ui/tokens'
 import { getTenantBundle } from '@/lib/tenant'
+import { NavFeedback } from './_components/nav-feedback'
 import '../globals.css'
 
 // The set of academies is unbounded and only known at request time, so the first render of each academy
@@ -39,6 +41,8 @@ export default async function RootLayout({ children }: LayoutProps<'/[tenant]'>)
         <style dangerouslySetInnerHTML={{ __html: tokensToCss(bundle.branding.tokens) }} />
       </head>
       <body className="min-h-full">
+        {/* useSearchParams has no value while prerendering. */}
+        <Suspense fallback={null}><NavFeedback /></Suspense>
         <Sprite />
         <FeatureProvider snapshot={bundle.features}>{children}</FeatureProvider>
       </body>

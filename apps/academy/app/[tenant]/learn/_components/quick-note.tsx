@@ -56,7 +56,7 @@ export function QuickNote() {
         onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit() } }} />
       <div className="qn-act">
-        <button type="button" onClick={submit} disabled={busy} className="btn btn-line btn-sm">Save note</button>
+        <button type="button" onClick={submit} disabled={busy} aria-busy={busy} className="btn btn-line btn-sm">Save note</button>
         {mode === 'page' && (
           <button type="button" onClick={() => void save('bookmark', text.trim())} disabled={busy} className="link link-s"><Ic n="bookmark" s />Bookmark this page</button>
         )}

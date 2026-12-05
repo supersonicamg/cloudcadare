@@ -129,7 +129,7 @@ export function QuizRunner({ paper, resultHref }: { paper: Paper; resultHref: st
           <div className="qconfirm" role="alertdialog" aria-label="Finish the quiz">
             <p className="t-card">{unanswered > 0 ? `${unanswered} unanswered. ` : ''}Submit your answers?</p>
             <div>
-              <button type="button" className="btn" onClick={() => void finish()} disabled={submitting}>{submitting ? 'Submitting…' : 'Yes, submit'}</button>
+              <button type="button" className="btn" onClick={() => void finish()} disabled={submitting} aria-busy={submitting}>{submitting ? 'Submitting…' : 'Yes, submit'}</button>
               <button type="button" className="link link-s" onClick={() => setConfirming(false)} disabled={submitting}>Keep going</button>
             </div>
           </div>

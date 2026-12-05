@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Ic } from '../../_components/v11'
 import { startQuiz } from '../quiz-actions'
+import { SubmitButton } from '@educore/ui/submit-button'
 
 export interface QuizOverviewData {
   test_id: string; title: string; instructions: string | null; question_count: number; duration_seconds: number | null
@@ -32,7 +33,7 @@ export function QuizOverview({ slug, lessonId, o, notice }: { slug: string; less
       <div>
         {canStart ? (
           <form action={startQuiz.bind(null, slug, lessonId, o.test_id)}>
-            <button className="btn">{o.open_attempt_id ? 'Resume the quiz' : used > 0 ? (passed ? 'Take it again' : 'Try again') : 'Start the quiz'}</button>
+            <SubmitButton className="btn" busyLabel="Opening the quiz…">{o.open_attempt_id ? 'Resume the quiz' : used > 0 ? (passed ? 'Take it again' : 'Try again') : 'Start the quiz'}</SubmitButton>
           </form>
         ) : o.question_count === 0 ? <p className="t-body">This quiz has no questions yet.</p> : <p className="t-body">You have used all your attempts.</p>}
       </div>

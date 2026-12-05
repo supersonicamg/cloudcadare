@@ -1,15 +1,21 @@
 import { Schibsted_Grotesk } from 'next/font/google'
+import { Suspense, type ReactNode } from 'react'
 import { isEnabled } from '@educore/features'
 import { can, requireAccess } from '@/lib/dal'
 import { AdminNav, type NavItem } from './admin-nav'
 import { canTeach, paymentPages, studentPages, waitingPayments } from './_components/sections'
+import { AdminShellSkeleton } from './_components/skeleton'
 
 export const metadata = { title: { default: 'Admin', template: '%s · Admin' } }
 
 // Same family as the CloudCadre site, so staff and learners see one product.
 const font = Schibsted_Grotesk({ subsets: ['latin'], display: 'swap', variable: '--font-admin' })
 
-export default async function AdminLayout({ children }: LayoutProps<'/[tenant]/admin'>) {
+export default function AdminLayout({ children }: LayoutProps<'/[tenant]/admin'>) {
+  return <Suspense fallback={<AdminShellSkeleton />}><Frame>{children}</Frame></Suspense>
+}
+
+async function Frame({ children }: { children: ReactNode }) {
   // Any staff member may enter; each page then checks its own permission.
   const a = await requireAccess({ permission: 'member.view' }, '/admin')
   const waiting = await waitingPayments(a)

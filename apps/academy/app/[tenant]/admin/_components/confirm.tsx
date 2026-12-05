@@ -7,7 +7,7 @@ import { buttonOutline } from '@/lib/ui'
 function Yes({ text }: { text: string }) {
   const { pending } = useFormStatus()
   return (
-    <button disabled={pending} className="inline-flex h-11 items-center rounded-[10px] bg-danger-ink px-4 text-[15px] font-semibold text-white disabled:opacity-60">
+    <button disabled={pending} aria-busy={pending} className="inline-flex h-11 items-center rounded-[10px] bg-danger-ink px-4 text-[15px] font-semibold text-white disabled:opacity-60">
       {pending ? 'Working…' : text}
     </button>
   )

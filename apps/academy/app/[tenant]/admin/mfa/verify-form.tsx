@@ -13,7 +13,7 @@ export function VerifyForm({ next }: { next: string }) {
         <input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" required autoFocus className={input} />
       </div>
       {state?.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}
-      <div><button className={button} disabled={pending}>{pending ? 'Checking…' : 'Verify'}</button></div>
+      <div><button className={button} disabled={pending} aria-busy={pending}>{pending ? 'Checking…' : 'Verify'}</button></div>
     </form>
   )
 }

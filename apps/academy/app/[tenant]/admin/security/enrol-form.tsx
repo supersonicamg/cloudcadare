@@ -12,7 +12,7 @@ export function EnrolForm({ next }: { next: string }) {
   if (!setup) {
     return (
       <div>
-        <button className={button} disabled={starting} onClick={() => begin(async () => {
+        <button className={button} disabled={starting} aria-busy={starting} onClick={() => begin(async () => {
           const r = await startEnrol()
           if ('error' in r) setStartError(r.error); else setSetup(r)
         })}>{starting ? 'Starting…' : 'Set up authenticator app'}</button>
@@ -42,7 +42,7 @@ function Verify({ setup, next }: { setup: Extract<EnrolStart, { factorId: string
           <p className={hint}>Keep the app: you will need it each time you sign in to change prices, payment settings or learners&rsquo; access.</p>
         </div>
         {state?.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}
-        <div><button className={button} disabled={pending}>{pending ? 'Checking…' : 'Turn on two-step check'}</button></div>
+        <div><button className={button} disabled={pending} aria-busy={pending}>{pending ? 'Checking…' : 'Turn on two-step check'}</button></div>
       </form>
     </div>
   )

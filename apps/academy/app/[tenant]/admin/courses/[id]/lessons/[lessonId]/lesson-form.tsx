@@ -95,7 +95,7 @@ export function LessonForm({ courseId, lessonId, v, children }: { courseId: stri
           {s.error && <p role="alert" className="rounded-xl bg-danger-bg px-4 py-3 t-label !text-danger-ink">{s.error}</p>}
           {s.saved && <p role="status" className="rounded-xl bg-ok-bg px-4 py-3 t-label !text-ok-ink">Saved.</p>}
           <div className="grid gap-2">
-            <button className={`${buttonSm} w-full`} disabled={pending}>{pending ? 'Saving…' : 'Save lesson'}</button>
+            <button className={`${buttonSm} w-full`} disabled={pending} aria-busy={pending}>{pending ? 'Saving…' : 'Save lesson'}</button>
             {v.uploadsItself && <p className="t-small">The file or video above is saved as soon as it is uploaded. Save lesson is for these settings.</p>}
           </div>
         </section>

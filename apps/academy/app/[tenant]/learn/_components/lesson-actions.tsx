@@ -52,7 +52,7 @@ export function LessonActions({ lessonId, rule, completed, tracked, autoOnOpen, 
         </span>
       </div>
       {needsClick ? (
-        <button type="button" disabled={pending} className={cls} onClick={() => start(async () => {
+        <button type="button" disabled={pending} aria-busy={pending} className={cls} onClick={() => start(async () => {
           const r = await postProgress({ lessonId, complete: true })
           if (r?.completed) { setDone(true); router.refresh(); router.push(target) }
         })}>

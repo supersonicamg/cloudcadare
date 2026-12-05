@@ -14,7 +14,7 @@ export function GrantForm({ courses }: { courses: { id: string; title: string }[
         <Field id="course_id" label="Course">
           <select id="course_id" name="course_id" required className={inputSm}>{courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select>
         </Field>
-        <button className={buttonSm} disabled={pending}>{pending ? 'Giving access…' : 'Give access'}</button>
+        <button className={buttonSm} disabled={pending} aria-busy={pending}>{pending ? 'Giving access…' : 'Give access'}</button>
       </div>
       <p className="t-small">Emails are not checked automatically. Confirm who they are first, for example on WhatsApp.</p>
       {s.error && <p role="alert" className="rounded-xl bg-danger-bg px-4 py-3 t-label !text-danger-ink">{s.error}</p>}

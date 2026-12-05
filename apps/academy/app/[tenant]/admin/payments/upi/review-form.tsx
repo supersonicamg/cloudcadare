@@ -57,7 +57,7 @@ export function ReviewForm(p: {
                 <span><b className="font-bold !text-fg">I saw the screenshot</b> the learner sent on WhatsApp.</span>
               </label>
             )}
-            <button disabled={!ready || approving} className={`${buttonSm} !h-14 w-full !text-base`}>
+            <button disabled={!ready || approving} aria-busy={approving} className={`${buttonSm} !h-14 w-full !text-base`}>
               {approving ? 'Verifying…' : `Verify and unlock ${p.courseTitle}`}
             </button>
           </form>
@@ -79,7 +79,7 @@ export function ReviewForm(p: {
                 <textarea id="rj-note" name="note" rows={3} maxLength={500} placeholder="Your screenshot shows ₹40,000. ₹9,999 is still due."
                   className="w-full rounded-[10px] border-2 border-field bg-white px-3.5 py-2.5 t-label !text-fg outline-none focus:border-primary focus:ring-4 focus:ring-accent/55" />
               </div>
-              <button disabled={rejecting} className={`${buttonOutline} w-full`}>{rejecting ? 'Sending…' : 'Send rejection'}</button>
+              <button disabled={rejecting} aria-busy={rejecting} className={`${buttonOutline} w-full`}>{rejecting ? 'Sending…' : 'Send rejection'}</button>
             </form>
           </details>
         </>

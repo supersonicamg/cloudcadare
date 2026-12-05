@@ -2,6 +2,7 @@ import type { CoursePageProps, LessonDto, SectionDto } from '@educore/ui/theme'
 import { Icon, type IconName } from '@educore/ui/marks'
 import { PhoneBar } from './client'
 import { A, WhatsAppIcon, waLink } from './parts'
+import { SubmitButton } from '@educore/ui/submit-button'
 
 // The program page in the home page's look (plan/15 version 11): dark hero with the facts and the fee, then white and
 // paper bands. One filled button per view: the hero's, then the one beside the outline (wide screens) or in the bottom
@@ -84,7 +85,7 @@ export function CoursePage({ brand, site, course, cta, terms, catalogHref }: Cou
   const action = cta.href
     ? <A className="btn" href={cta.href}>{cta.label}</A>
     : cta.action
-      ? <form action={cta.action}><button className="btn">{cta.label}</button></form>
+      ? <form action={cta.action}><SubmitButton className="btn">{cta.label}</SubmitButton></form>
       : <button type="button" className="btn" disabled>{cta.label}</button>
   const canJoin = Boolean(cta.href || cta.action)
 

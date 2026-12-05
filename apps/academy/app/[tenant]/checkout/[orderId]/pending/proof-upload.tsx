@@ -57,7 +57,7 @@ export function ProofUpload({ orderId, hasFile, utr, open }: { orderId: string; 
         <p id="utr-hint" className="hint">12 numbers, in the payment details of your UPI app.</p>
       </div>
       <div className="form-act">
-        <button type="button" className="btn btn-line btn-sm" disabled={state.busy} onClick={send}>{state.busy ? 'Sending…' : 'Upload'}</button>
+        <button type="button" className="btn btn-line btn-sm" disabled={state.busy} aria-busy={state.busy} onClick={send}>{state.busy ? 'Sending…' : 'Upload'}</button>
         {(state.done || hasFile) && <p role="status" className="ok-line"><Ic n="check" s />{state.done ? 'Received. We will check it.' : 'We have your upload.'}</p>}
       </div>
       {state.error && <p role="alert" className="ferr"><Ic n="info" s />{state.error}</p>}

@@ -8,6 +8,7 @@ import { studentPages } from '../_components/sections'
 import { StatusChip, type StatusTone } from '../../_components/parts'
 import { AddForm } from './add-form'
 import { extendEntry, removeFromList } from './actions'
+import { SubmitButton } from '@educore/ui/submit-button'
 
 export const metadata = { title: 'Students' }
 
@@ -102,7 +103,7 @@ export default async function LearnerList(props: PageProps<'/[tenant]/admin/lear
                         <form action={extendEntry.bind(null, r.id)} className="flex flex-wrap items-center justify-end gap-2">
                           <label className="sr-only" htmlFor={`x-${r.id}`}>New end date for {r.email_norm}</label>
                           <input id={`x-${r.id}`} name="until" type="date" required className={`${inputSm} !w-40`} />
-                          <button className="inline-flex min-h-11 items-center t-label !text-primary underline underline-offset-4">Extend</button>
+                          <SubmitButton className="inline-flex min-h-11 items-center t-label !text-primary underline underline-offset-4">Extend</SubmitButton>
                         </form>
                       )}
                     </div>

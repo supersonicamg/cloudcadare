@@ -710,3 +710,16 @@
 .v11 .acct-pan .wa{color:var(--muted)}
 .v11 .acct-pan form{margin:0}
 .v11 .fbar .acct{margin-left:0}
+/* ---------- loading skeletons (_components/skeleton.tsx) ---------- */
+.v11 .sk{display:block;flex:none;max-width:100%;background:var(--rule);border-radius:3px;animation:sk-breathe 1.4s ease-in-out infinite}
+.v11 .ah .sk{background:rgba(255,255,255,.16)}
+.v11 .sk-dot{border-radius:50%}
+.v11 .fbar .sk{display:inline-block;vertical-align:middle}
+.v11 .sk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.v11 .sk-two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:start}
+.v11 .scr > .pg.sk-focus{max-width:960px}
+@keyframes sk-breathe{50%{opacity:.5}}
+@container stage (max-width:760px){
+.v11 .sk-two{grid-template-columns:1fr}
+.v11 .home-top .sk-wide{display:none}
+}

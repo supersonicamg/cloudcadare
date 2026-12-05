@@ -24,7 +24,7 @@ export function CreateCourseForm() {
       <Field id="title" label="Course name"><input id="title" name="title" required className={inputSm} /></Field>
       <Field id="kind" label="Type"><select id="kind" name="kind" className={inputSm}>{KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
       <Status s={s} />
-      <div><button className={buttonSm} disabled={pending}>{pending ? 'Creating…' : 'Create course'}</button></div>
+      <div><button className={buttonSm} disabled={pending} aria-busy={pending}>{pending ? 'Creating…' : 'Create course'}</button></div>
     </form>
   )
 }
@@ -82,7 +82,7 @@ export function EditCourseForm({ id, v }: { id: string; v: CourseFormValues }) {
       </Group>
 
       <Status s={s} />
-      <div><button className={buttonSm} disabled={pending}>{pending ? 'Saving…' : 'Save details'}</button></div>
+      <div><button className={buttonSm} disabled={pending} aria-busy={pending}>{pending ? 'Saving…' : 'Save details'}</button></div>
     </form>
   )
 }
@@ -93,7 +93,7 @@ export function AddSectionForm({ courseId }: { courseId: string }) {
     <form action={action} className="grid gap-3">
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-56 flex-1"><Field id="stitle" label="Add a month or topic"><input id="stitle" name="title" required placeholder="Month 2: Azure networking" className={inputSm} /></Field></div>
-        <button className={buttonOutline} disabled={pending}>{pending ? 'Adding…' : 'Add month'}</button>
+        <button className={buttonOutline} disabled={pending} aria-busy={pending}>{pending ? 'Adding…' : 'Add month'}</button>
       </div>
       <Status s={s} done="Added." />
     </form>
@@ -107,7 +107,7 @@ export function RenameSectionForm({ courseId, sectionId, label, title, stacked =
       <div className={`grid gap-3 ${stacked ? '' : 'sm:grid-cols-[10rem_1fr_auto] sm:items-end'}`}>
         <Field id={`label-${sectionId}`} label="Small heading" optional><input id={`label-${sectionId}`} name="label" defaultValue={label} placeholder="Month 1" className={inputSm} /></Field>
         <Field id={`title-${sectionId}`} label="Name"><input id={`title-${sectionId}`} name="title" defaultValue={title} required className={inputSm} /></Field>
-        <button className={buttonOutline} disabled={pending}>{pending ? 'Saving…' : 'Save name'}</button>
+        <button className={buttonOutline} disabled={pending} aria-busy={pending}>{pending ? 'Saving…' : 'Save name'}</button>
       </div>
       <Status s={s} />
     </form>
@@ -125,7 +125,7 @@ export function AddLessonForm({ courseId, sectionId, quizzes = false }: { course
             {[['article', 'Reading page'], ['external_link', 'Web link'], ...(quizzes ? [['quiz', 'Quiz']] : []), ['video', 'Video from a link (YouTube, Teams…)'], ['live', 'Class recording']].map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
         </Field>
-        <button className={buttonOutline} disabled={pending}>{pending ? 'Adding…' : 'Add lesson'}</button>
+        <button className={buttonOutline} disabled={pending} aria-busy={pending}>{pending ? 'Adding…' : 'Add lesson'}</button>
       </div>
       <Status s={s} done="Added. Open it in the list above to put its content in." />
     </form>
@@ -143,7 +143,7 @@ export function PriceForm({ courseId, price, compareAt, gst, selling }: { course
       </div>
       <Check name="gst_included" defaultChecked={gst} title="The price includes 18% GST" />
       <Status s={s} />
-      <div><button className={buttonSm} disabled={pending}>{pending ? 'Saving…' : selling ? 'Update price' : 'Start selling'}</button></div>
+      <div><button className={buttonSm} disabled={pending} aria-busy={pending}>{pending ? 'Saving…' : selling ? 'Update price' : 'Start selling'}</button></div>
     </form>
   )
 }

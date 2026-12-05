@@ -10,6 +10,7 @@ import { VideoUploader } from '../../_components/video-uploader'
 import { deleteLesson, deleteSection, moveLesson, moveSection } from '../actions'
 import { AddLessonForm, AddSectionForm, RenameSectionForm } from '../forms'
 import { Card, Empty } from '../../_components/ui'
+import { SubmitButton } from '@educore/ui/submit-button'
 
 export interface SectionRow { id: string; label: string | null; title: string; position: number }
 export interface LessonRow {
@@ -46,7 +47,7 @@ const item = 'flex min-h-11 w-full items-center gap-3 rounded-[10px] px-3 text-l
 function Act({ action, label, name, icon, rotate, disabled }: { action: (f: FormData) => Promise<void>; label: string; name: string; icon: IconName; rotate: string; disabled: boolean }) {
   return (
     <form action={action}>
-      <button className={item} aria-label={name} disabled={disabled}><Icon name={icon} className={`h-5 w-5 text-mute ${rotate}`} /> {label}</button>
+      <SubmitButton className={item} aria-label={name} disabled={disabled}><Icon name={icon} className={`h-5 w-5 text-mute ${rotate}`} /> {label}</SubmitButton>
     </form>
   )
 }

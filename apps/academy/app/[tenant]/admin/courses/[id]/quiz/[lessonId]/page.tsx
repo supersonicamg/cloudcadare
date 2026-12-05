@@ -6,6 +6,7 @@ import { requireAccess } from '@/lib/dal'
 import { removeQuestion } from '../actions'
 import { QuestionForm, QuizSettingsForm, type QuestionValues } from './forms'
 import { sectionTitle } from '@/lib/ui'
+import { SubmitButton } from '@educore/ui/submit-button'
 
 export const metadata = { title: 'Quiz' }
 
@@ -79,7 +80,7 @@ export default async function QuizEditor({ params, searchParams }: PageProps<'/[
                 </div>
                 <span className="flex items-baseline gap-4 text-sm">
                   <Link href={`/admin/courses/${id}/quiz/${lessonId}?q=${q.id}#question-form`} className="text-primary hover:underline">Edit</Link>
-                  <form action={removeQuestion.bind(null, id, lessonId, testId, q.id)}><button className="text-mute hover:text-danger hover:underline">Remove</button></form>
+                  <form action={removeQuestion.bind(null, id, lessonId, testId, q.id)}><SubmitButton className="text-mute hover:text-danger hover:underline" busyLabel="Removing…">Remove</SubmitButton></form>
                 </span>
               </li>
             ))}

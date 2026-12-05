@@ -57,7 +57,7 @@ export function PayButton(p: {
   return (
     <>
       <div className="form-act pay-act" data-gateway-order={p.gatewayOrderId}>
-        <button className="btn" onClick={pay} disabled={busy}>{busy ? 'Processing…' : `Pay ${p.amountLabel}`}</button>
+        <button className="btn" onClick={pay} disabled={busy} aria-busy={busy}>{busy ? 'Processing…' : `Pay ${p.amountLabel}`}</button>
       </div>
       {p.fake && <p className="t-label">Test gateway: no real money moves.</p>}
       {error && <p role="alert" className="ferr"><Ic n="info" s />{error}</p>}

@@ -5,6 +5,7 @@ import { Card, Empty, PageHeader, Tabs } from '../_components/ui'
 import { paymentPages, waitingPayments } from '../_components/sections'
 import { setCouponActive } from './actions'
 import { CouponCreateForm } from './form'
+import { SubmitButton } from '@educore/ui/submit-button'
 
 export const metadata = { title: 'Discount codes' }
 
@@ -41,7 +42,7 @@ export default async function Coupons() {
                     </div>
                     <form action={setCouponActive.bind(null, c.id, !c.is_active)} className="flex items-center gap-3">
                       <span className={chipClass(c.is_active && !expired ? 'ok' : 'quiet')}>{c.is_active ? (expired ? 'Expired' : 'Working') : 'Off'}</span>
-                      <button className={buttonOutline}>{c.is_active ? 'Turn off' : 'Turn on'}</button>
+                      <SubmitButton className={buttonOutline}>{c.is_active ? 'Turn off' : 'Turn on'}</SubmitButton>
                     </form>
                   </li>
                 )

@@ -21,6 +21,7 @@ import { MethodPicker, type Method } from './method-picker'
 import { PayButton } from './pay-button'
 import '../../login/auth.css'
 import '../checkout.css'
+import { SubmitButton } from '@educore/ui/submit-button'
 
 export const metadata = { title: 'Checkout' }
 
@@ -108,7 +109,7 @@ export default async function Checkout({ params }: PageProps<'/[tenant]/checkout
         <CopyRow label="Note" value={o.order_no} tnum />
       </dl>
       <form action={submitUpiPayment.bind(null, o.id)} className="form-act pay-act">
-        <button className="btn">I have paid</button>
+        <SubmitButton className="btn" busyLabel="Sending…">I have paid</SubmitButton>
         <span className="t-label">Next, you send us the screenshot.</span>
       </form>
     </>
@@ -142,7 +143,7 @@ export default async function Checkout({ params }: PageProps<'/[tenant]/checkout
           </div>
 
           {free ? (
-            <form action={completeFree.bind(null, o.id)} className="form-act"><button className="btn">Enrol for free</button></form>
+            <form action={completeFree.bind(null, o.id)} className="form-act"><SubmitButton className="btn" busyLabel="Enrolling…">Enrol for free</SubmitButton></form>
           ) : couponOnly ? (
             <>
               {couponsOn ? (

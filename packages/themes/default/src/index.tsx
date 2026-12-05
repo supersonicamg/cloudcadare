@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { SubmitButton } from '@educore/ui/submit-button'
 import type {
   AuthLayoutProps, CatalogPageProps, FocusLayoutProps, CourseCardDto, CoursePageProps, HomePageProps, SectionDto, SiteLayoutProps, ThemeContract,
 } from '@educore/ui/theme'
@@ -222,7 +223,7 @@ function CoursePage({ course, cta, terms, catalogHref }: CoursePageProps) {
             {cta.href ? (
               <Link href={cta.href} className={`${CTA} hover:opacity-90`}>{cta.label}</Link>
             ) : cta.action ? (
-              <form action={cta.action}><button className={`${CTA} hover:opacity-90`}>{cta.label}</button></form>
+              <form action={cta.action}><SubmitButton className={`${CTA} hover:opacity-90`}>{cta.label}</SubmitButton></form>
             ) : (
               <button disabled className={`${CTA} opacity-60`}>{cta.label}</button>
             )}

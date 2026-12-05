@@ -15,3 +15,5 @@
 .v11 .auth-box{margin:0 auto;padding-top:24px}
 }
 @container stage (max-width:420px){.v11 .auth-top .ask{display:none}}
+/* The form's place while it is on its way: two fields and the button. */
+.v11 .auth-box[aria-busy]:empty::before{content:"";display:block;height:52px;margin-bottom:144px;border-radius:3px;background:var(--rule);box-shadow:0 72px 0 var(--rule),0 144px 0 var(--rule);animation:sk-breathe 1.4s ease-in-out infinite}

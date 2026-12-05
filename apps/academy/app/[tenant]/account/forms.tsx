@@ -55,7 +55,7 @@ export function ProfileForm({ name, whatsapp, email, city, certificateName, cert
         <CertMini mark={mark} name={cert || ' '} program={program} />
       </div>
       <div className="full form-act">
-        <button className="btn" disabled={pending}>{pending ? 'Saving…' : 'Save changes'}</button>
+        <button className="btn" disabled={pending} aria-busy={pending}>{pending ? 'Saving…' : 'Save changes'}</button>
         <Result state={state} />
       </div>
     </form>
@@ -96,7 +96,7 @@ export function PasswordForm() {
       <Field name="next" label="New password" state={state} type="password" autoComplete="new-password" hint="At least 8 characters." required />
       <Field name="again" label="Type it again" state={state} type="password" autoComplete="new-password" required />
       <div className="full form-act">
-        <button className="btn" disabled={pending}>{pending ? 'Updating…' : 'Update password'}</button>
+        <button className="btn" disabled={pending} aria-busy={pending}>{pending ? 'Updating…' : 'Update password'}</button>
         <Result state={state} />
       </div>
     </form>
@@ -108,7 +108,7 @@ export function EndSessionButton({ id, label }: { id: string; label: string }) {
   const [err, setErr] = useState<string | null>(null)
   return (
     <span style={{ display: 'grid', justifyItems: 'end', gap: 4 }}>
-      <button type="button" disabled={pending} aria-label={label} className="btn btn-line btn-sm"
+      <button type="button" disabled={pending} aria-busy={pending} aria-label={label} className="btn btn-line btn-sm"
         onClick={() => start(async () => { const r = await endSession(id); if (r.error) setErr(r.error) })}>
         {pending ? 'Logging out…' : 'Log out'}
       </button>
@@ -122,7 +122,7 @@ export function EndOthersButton() {
   const [msg, setMsg] = useState<string | null>(null)
   return (
     <p style={{ marginTop: 16, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 20px' }}>
-      <button type="button" disabled={pending} className="link link-s"
+      <button type="button" disabled={pending} aria-busy={pending} className="link link-s"
         onClick={() => start(async () => { const r = await endOtherSessions(); setMsg(r.error ?? r.ok ?? null) })}>
         {pending ? 'Logging out…' : 'Log out of all other devices'}
       </button>

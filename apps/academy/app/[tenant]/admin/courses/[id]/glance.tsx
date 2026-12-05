@@ -5,6 +5,7 @@ import { money } from '@/lib/money'
 import { ConfirmButton } from '../../_components/confirm'
 import { setCourseStatus } from '../actions'
 import { minutesText } from './outline'
+import { SubmitButton } from '@educore/ui/submit-button'
 
 export interface Sale { status: string; price: number | null; compareAt: number | null; gst: boolean }
 
@@ -66,7 +67,7 @@ export function Glance({ id, slug, published, canPublish, manage, stats, months,
           ) : (
             <>
               <p className="t-small">Only your team can see this course. Nobody can join until you publish it.</p>
-              {canPublish && <form action={setCourseStatus.bind(null, id, 'published')}><button className={`${buttonSm} w-full`}>Publish</button></form>}
+              {canPublish && <form action={setCourseStatus.bind(null, id, 'published')}><SubmitButton className={`${buttonSm} w-full`} busyLabel="Publishing…">Publish</SubmitButton></form>}
             </>
           )}
         </div>

@@ -135,7 +135,8 @@ test.describe.serial('free enrolment and learning', () => {
 
   test('a learner cannot reach a course they are not enrolled in', async ({ page }) => {
     await signIn(page, `learner-${stamp}@example.com`, '/dashboard')
-    expect((await page.goto(`/learn/${closedSlug}`))?.status()).toBe(404)
+    await page.goto(`/learn/${closedSlug}`)
+    await expect(page.getByRole('heading', { name: 'We could not find that page' })).toBeVisible()
   })
 
   test('progress cannot be posted cross-site or signed out', async ({ browser, baseURL }) => {

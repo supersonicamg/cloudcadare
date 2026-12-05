@@ -135,8 +135,11 @@ test.describe.serial('quizzes', () => {
 
   test('another learner cannot read that attempt, and a learner cannot open the quiz editor', async ({ page }) => {
     await signIn(page, `quiz-other-${stamp}@example.com`, '/courses')
-    expect((await page.goto(`${lessonHref}/result/00000000-0000-4000-8000-000000000000`))?.status()).toBe(404)
-    expect((await page.goto(courseUrl.replace('/admin/courses/', '/admin/courses/')))?.status()).toBe(404)
+    // These pages stream behind a loading skeleton, so the answer is the not-found page rather than a 404 status.
+    await page.goto(`${lessonHref}/result/00000000-0000-4000-8000-000000000000`)
+    await expect(page.getByRole('heading', { name: 'We could not find that page' })).toBeVisible()
+    await page.goto(courseUrl)
+    await expect(page.getByRole('heading', { name: 'We could not find that page' })).toBeVisible()
   })
 
   test('the owner sees the result', async ({ page }) => {

@@ -9,7 +9,8 @@
     "./theme": "./src/theme.ts",
     "./styles.css": "./src/styles.css",
     "./marks": "./src/marks.tsx",
-    "./auto-hide": "./src/auto-hide.tsx"
+    "./auto-hide": "./src/auto-hide.tsx",
+    "./submit-button": "./src/submit-button.tsx"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -17,11 +18,13 @@
   },
   "dependencies": {
     "react": "19.3.0",
+    "react-dom": "19.3.0",
     "zod": "^4"
   },
   "devDependencies": {
     "@educore/config": "workspace:*",
     "@types/react": "^19",
+    "@types/react-dom": "^19",
     "typescript": "^5",
     "vitest": "^3"
   }

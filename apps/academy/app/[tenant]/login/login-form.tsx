@@ -17,7 +17,7 @@ export function LoginForm({ next, context, forgotHref }: { next: string; context
       <Field state={state} name="email" label="Email" type="email" autoComplete="email" placeholder="you@example.com" />
       <Field state={state} name="password" label="Password" type="password" autoComplete="current-password" />
       <FormError state={state} />
-      <button className="btn btn-full" disabled={pending}>{pending ? 'Logging in…' : 'Log in'}</button>
+      <button className="btn btn-full" disabled={pending} aria-busy={pending}>{pending ? 'Logging in…' : 'Log in'}</button>
       <p className="t-small">
         Forgot your password?{' '}
         {forgotHref

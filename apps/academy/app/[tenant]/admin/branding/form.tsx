@@ -37,7 +37,7 @@ export function BrandingForm(props: { displayName: string; tagline: string; prim
       </div>
       {s.error && <p role="alert" className="text-sm text-danger">{s.error}</p>}
       {s.saved && <p className="text-sm text-success">Saved. Your site updates within a moment.</p>}
-      <div><button className={button} disabled={pending}>{pending ? 'Saving…' : 'Save branding'}</button></div>
+      <div><button className={button} disabled={pending} aria-busy={pending}>{pending ? 'Saving…' : 'Save branding'}</button></div>
     </form>
   )
 }

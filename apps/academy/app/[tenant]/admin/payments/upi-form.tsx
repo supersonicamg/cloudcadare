@@ -49,7 +49,7 @@ export function UpiForm({ s }: { s: UpiSettings }) {
       </label>
       {state.error && <p role="alert" className="t-label !text-fg">{state.error}</p>}
       {state.saved && <p role="status" className="t-label !text-deep">{state.message}</p>}
-      <div><button className={buttonSm} disabled={pending}>{pending ? 'Saving…' : 'Save settings'}</button></div>
+      <div><button className={buttonSm} disabled={pending} aria-busy={pending}>{pending ? 'Saving…' : 'Save settings'}</button></div>
     </form>
   )
 }

@@ -121,3 +121,26 @@ body {
   .autohide > * { position: static !important; }
   .autohide[data-hidden]:not(:has(:focus-visible, [aria-expanded="true"])) { transform: translateY(calc(-100% - var(--tbh, 0px))); }
 }
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Feedback while the app is working: every click answers at once.
+   .nav-bar          a thin line across the top while the next page is on its way (nav-feedback.tsx)
+   [aria-busy]       a button whose action is running: spinner after its label
+   [data-pending]    the link or button that started a page change: buttons spin, other links pulse
+   --------------------------------------------------------------------------------------------------------------- */
+.nav-bar { position: fixed; inset: 0 0 auto; height: 3px; z-index: 100; pointer-events: none; opacity: 0; }
+.nav-bar::before { content: ''; position: absolute; inset: 0; background: #1E90FF; box-shadow: 0 0 8px rgb(30 144 255 / .6); transform: scaleX(0); transform-origin: left; }
+/* The short delay keeps an instant page change from flashing the line. */
+html[data-navigating] .nav-bar { opacity: 1; transition: opacity 0s .1s; }
+html[data-navigating] .nav-bar::before { animation: nav-grow 10s cubic-bezier(.05, .8, .2, 1) .1s forwards; }
+@keyframes nav-grow { from { transform: scaleX(.08); } to { transform: scaleX(.94); } }
+
+button[aria-busy="true"], [data-pending] { cursor: progress; }
+button[aria-busy="true"]::after, button[data-pending]::after, a.btn[data-pending]::after {
+  content: ''; display: inline-block; flex: none; width: 1em; height: 1em; margin-inline-start: .5em; vertical-align: -.15em;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: busy-spin .7s linear infinite;
+}
+@keyframes busy-spin { to { transform: rotate(360deg); } }
+/* Opacity only, so a pulsing link never moves its neighbours. */
+a[data-pending]:not(.btn) { animation: busy-pulse .9s ease-in-out .1s infinite; }
+@keyframes busy-pulse { 50% { opacity: .45; } }

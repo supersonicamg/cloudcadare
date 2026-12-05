@@ -71,6 +71,6 @@ test.describe.serial('academy owner publishes a course', () => {
 
 test('a learner cannot see the admin area', async ({ page }) => {
   await signIn(page, `learner-${Date.now()}@example.com`, '/')
-  const res = await page.goto('/admin')
-  expect(res?.status()).toBe(404)
+  await page.goto('/admin')
+  await expect(page.getByRole('heading', { name: 'We could not find that page' })).toBeVisible()
 })

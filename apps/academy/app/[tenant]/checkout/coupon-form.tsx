@@ -3,6 +3,7 @@
 import { useActionState } from 'react'
 import { Ic } from '../_components/v11'
 import { applyCoupon, removeCoupon, type CouponState } from './actions'
+import { SubmitButton } from '@educore/ui/submit-button'
 
 /** `main`: the coupon is the only way to join, so the field is always open and its button is the filled one. */
 export function CouponForm({ orderId, applied, main }: { orderId: string; applied: boolean; main?: boolean }) {
@@ -11,7 +12,7 @@ export function CouponForm({ orderId, applied, main }: { orderId: string; applie
     return (
       <form action={removeCoupon.bind(null, orderId)} className="coup-on">
         <span className="ok-line"><Ic n="check" s />Coupon applied</span>
-        <button className="link link-s">Remove</button>
+        <SubmitButton className="link link-s" busyLabel="Removing…">Remove</SubmitButton>
       </form>
     )
   }
@@ -22,7 +23,7 @@ export function CouponForm({ orderId, applied, main }: { orderId: string; applie
         <label htmlFor="code">Coupon code</label>
         <div className="coup coup-big">
           <input id="code" name="code" className="in" autoComplete="off" required placeholder="Type your code" />
-          <button className="btn" disabled={pending}>{pending ? 'Checking…' : 'Apply code'}</button>
+          <button className="btn" disabled={pending} aria-busy={pending}>{pending ? 'Checking…' : 'Apply code'}</button>
         </div>
         <p className="hint">A code that covers the full price gives you “Enrol for free”.</p>
         {error}
@@ -36,7 +37,7 @@ export function CouponForm({ orderId, applied, main }: { orderId: string; applie
         <div className="coup">
           <label className="sr" htmlFor="code">Coupon code</label>
           <input id="code" name="code" className="in" autoComplete="off" placeholder="Code" />
-          <button className="btn btn-line btn-sm" disabled={pending}>{pending ? 'Checking…' : 'Apply'}</button>
+          <button className="btn btn-line btn-sm" disabled={pending} aria-busy={pending}>{pending ? 'Checking…' : 'Apply'}</button>
         </div>
         {error}
       </form>

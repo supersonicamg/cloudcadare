@@ -437,6 +437,7 @@ Built in code (inline SVG or HTML/CSS), never generated images.
 | — | 2026-12-05 | [`mockups/home-v13.html`](mockups/home-v13.html) | From scratch: Library, Learn by doing, Roadmap, Class library | **A · Library** picked |
 | — | 2026-12-05 | [`mockups/home-v14.html`](mockups/home-v14.html) | Four livelier Libraries: Colour blocks, Campus, Sticker, In motion | **4 · In motion** picked |
 | **13** | **2026-12-05** | [`mockups/home-v15.html`](mockups/home-v15.html) **hero 1** | In motion reshaped for one program; hero 1 "Four months" story card; owner asked for months that grab attention and no still pause | **Current** |
+| — | 2026-12-05 | [`mockups/app-v16.html`](mockups/app-v16.html) | The learner area after log in (flow map, log in, dashboard in 5 states, course material, live classes, lesson with notes, my notes, progress, account) in the version 13 look. Four tidy rules: one filled button per screen, a fixed 4-link bar, one avatar menu, one lesson page | **Proposal, awaiting owner review.** Until approved the learner area keeps version 12 |
 
 **How to version:** a new mockup gets the next number (`home-v16.html`). When the owner approves it, archive this guide under `plan/archive/`, update it, bump the version, add a row here and to §20, and update the pointers in `AGENTS.md` and `plan/README.md`.
 

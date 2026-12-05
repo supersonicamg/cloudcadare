@@ -1,13 +1,10 @@
 import type { CSSProperties } from 'react'
 import type { AuthLayoutProps, FocusLayoutProps, SiteLayoutProps } from '@educore/ui/theme'
 import { SiteHeader } from './header'
-import { hanken } from './font'
+import { figtree, hanken } from './font'
 import { A, Brand, WhatsAppIcon, waLink } from './parts'
 import './aurora.css'
-import './site.css'
-import './home.css'
-import './course.css'
-import './phone.css'
+import './mk.css'
 
 export function SiteLayout({ brand, nav, account, site, children }: SiteLayoutProps) {
   const wa = waLink(brand)
@@ -15,7 +12,7 @@ export function SiteLayout({ brand, nav, account, site, children }: SiteLayoutPr
   const columns = [...(site?.footerColumns ?? [])]
 
   return (
-    <div className={`${hanken.variable} au-shell flex min-h-screen flex-col`}>
+    <div className={`${figtree.variable} ${hanken.variable} au-shell flex min-h-screen flex-col bg-white`}>
       {site?.announcement && wa && (
         <div className="au">
           <div className="ann">
@@ -30,11 +27,11 @@ export function SiteLayout({ brand, nav, account, site, children }: SiteLayoutPr
 
       {/* Footer (plan/15 §10.11): logo and one line, the content's columns, then Contact. The account link ends the last
           content column, so "Log in" sits under Help. */}
-      <footer className="cc">
-        <div className="ft dark"><div className="wrap">
+      <footer className="mk">
+        <div className="ft"><div className="wrap">
           <div className="ft-top" style={{ '--cols': columns.length + 1 } as CSSProperties}>
             <div>
-              <Brand brand={brand} full />
+              <Brand brand={brand} />
               {brand.tagline && <p>{brand.tagline}</p>}
             </div>
             {columns.map((c, i) => (

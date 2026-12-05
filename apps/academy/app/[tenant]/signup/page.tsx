@@ -23,8 +23,13 @@ async function Content({ searchParams, tenantId, brand, facts }: {
 
 export default async function SignUpPage(props: PageProps<'/[tenant]/signup'>) {
   const { brand, home, bundle } = await getShell()
-  const fee = home?.batch?.fee
-  const facts = home && [...home.hero.facts, ...(fee ? [{ label: fee.title, value: fee.amount, note: fee.per }] : [])]
+  // The home page shows neither the batch date nor the fee, so both come from the batch here.
+  const batch = home?.batch
+  const facts = home && [
+    ...(batch ? [{ label: 'Next batch', value: batch.date }] : []),
+    ...home.hero.facts,
+    ...(batch ? [{ label: batch.fee.title, value: batch.fee.amount, note: batch.fee.per }] : []),
+  ]
   return (
     <AuthFrame brand={brand} photo={home?.authPhoto}>
       <Suspense fallback={<><AuthTop brand={brand} /><div className="auth-box" aria-busy /></>}>

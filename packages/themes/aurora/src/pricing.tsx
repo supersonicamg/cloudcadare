@@ -1,11 +1,11 @@
 import { defaultTheme } from '@educore/theme-default'
 import type { HomeContent, HomePageProps } from '@educore/ui/theme'
-import { Talk } from './home'
+import { Faq } from './home'
 import { A, WhatsAppIcon, waLink } from './parts'
 
 // CloudCadre pricing page (/pricing). One job: what it costs and when it starts, then join or ask a person.
-// Surfaces: header dark -> batch ticket paper -> questions about paying white -> footer dark.
-// It shares the home page's wrapper class, so the ticket and FAQ styles in home.css and phone.css apply as they are.
+// Design guide version 13 (plan/15 §4, §15). Surfaces: header white -> batch ticket on paper -> questions about paying white -> footer paper.
+// It shares the home page's wrapper class (`mk-home`), so the ticket, FAQ and button styles in mk.css apply.
 
 /**
  * The week as two lines ("Live class · Sat–Sun, 11 am to 2 pm"). Phones show these instead of times squeezed into seven
@@ -27,15 +27,15 @@ function Batch({ c, wa }: { c: NonNullable<HomeContent['batch']>; wa: string | n
   return (
     <section className="sec batch" id="batch" aria-labelledby="bt-h">
       <div className="wrap">
-        <div className="sh"><h1 className="t-h2" id="bt-h">{c.title}</h1></div>
+        <div className="head"><h1 className="h2" id="bt-h">{c.title}</h1></div>
         <div className="ticket">
           <div className="cal">
             <span className="mo">{c.month}</span>
             <span className="d">{c.day}</span>
-            <span className="t-label">{c.length}</span>
+            <span className="label">{c.length}</span>
           </div>
           <div>
-            <p className="t-label tk-h">Your week</p>
+            <p className="label tk-h">Your week</p>
             <ul className="week" aria-label="Weekly schedule">
               {c.week.map((d) => (
                 <li key={d.day} className={d.kind === 'class' ? 'on' : d.kind === 'lab' ? 'lab' : undefined}>
@@ -52,9 +52,9 @@ function Batch({ c, wa }: { c: NonNullable<HomeContent['batch']>; wa: string | n
             <p className="legend"><span><i className="k-class" />Live class</span><span><i className="k-lab" />Practice</span><span>Every class is recorded</span></p>
           </div>
           <div className="fee">
-            <p className="t-label tk-h">{c.fee.title}</p>
-            <span className="t-num">{c.fee.amount}<small>{c.fee.per}</small></span>
-            <p className="t-small">{c.fee.alt}</p>
+            <p className="label tk-h">{c.fee.title}</p>
+            <span className="num">{c.fee.amount}<small>{c.fee.per}</small></span>
+            <p className="small">{c.fee.alt}</p>
             <A className="btn" href={c.join.href}>{c.join.label}</A>
             {wa && <a className="link" href={wa} target="_blank" rel="noopener noreferrer"><WhatsAppIcon />Ask on WhatsApp</a>}
           </div>
@@ -69,9 +69,9 @@ export function PricingPage({ brand, content }: HomePageProps) {
   if (!content?.batch) return <defaultTheme.HomePage brand={brand} />
   const { batch, talk } = content
   return (
-    <div className="cc cc-home">
+    <div className="mk mk-home">
       <Batch c={batch} wa={waLink(brand)} />
-      {talk && batch.faq.length > 0 && <Talk c={{ ...talk, faqTitle: batch.faqTitle, faq: batch.faq }} brand={brand} />}
+      {talk && batch.faq.length > 0 && <Faq c={{ ...talk, faqTitle: batch.faqTitle, faq: batch.faq }} brand={brand} />}
     </div>
   )
 }

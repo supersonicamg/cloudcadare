@@ -23,7 +23,7 @@ This folder is the planning package. No application code has been written yet; t
 | 12 | [Roadmap](12-roadmap.md) | Phased delivery with exit criteria, CloudCadre MVP first |
 | 13 | [Decisions & open questions](13-decisions-and-open-questions.md) | ADR log + questions to ask the client |
 | 14 | [Delivery and hosting](14-delivery-and-hosting.md) | One Supabase project per client, Vercel then the owner's VPS, per-client checklist |
-| 15 | [Design and UX guide](15-design-and-ux-guide.md) | **Read before any UI work.** CloudCadre look and feel (version 11): the picture + number + line pattern, banned tropes, colour, type, responsive patterns, components, page recipes, version history. Reference build: `mockups/home-v11.html` |
+| 15 | [Design and UX guide](15-design-and-ux-guide.md) | **Read before any UI work.** CloudCadre look and feel (version 13, "In motion", one program): the show-the-work pattern, banned tropes, colour, type, motion rules, responsive patterns, components, page recipes, version history. Reference build: `mockups/home-v15.html` (hero 1). Learner area, checkout and admin still follow version 12 (`archive/`) |
 | 16 | [Learner flows: logic and rules](16-learner-flows-logic.md) | Join, UPI payment, whitelist, course material with notes, account, admin verification. Mockups: `mockups-learner-flows/flows-index.html` (open this one) |
 | DB | [database/](database/README.md) | **Executable SQL** (15 migrations, ~5k lines), smoke tests, lints |
 

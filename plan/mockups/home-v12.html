@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudCadre home v12 · study platform directions</title>
+<!--
+  home-v12: three directions that make the home page read as a place to STUDY, not a corporate site.
+  Owner feedback, 2026-12-05: "the overall website looks like a corporate, can we make it more towards study platform?"
+
+  Pick one with the toolbar:
+    A · Course page     (learning-platform course listing: free class, syllabus, "on this page" sidebar)
+    B · Weekly classroom (the hero is a sample study week; a 16-week learning path; trainers)
+    C · Study guide     (warm paper, serif headings, a table of contents and one chapter per month)
+
+  Kept from plan/15 v12: logo, ink + logo blue, Hanken Grotesk, one filled button per view, no AI-slop list (§2),
+  real placements, code-drawn diagrams. NO PRICE on the home page (owner, 5 Dec 2026): the fee lives on /pricing.
+  Reopened on purpose (see the notes panel): dark hero and header, 3px radius, trainers section, serif headings (C only).
+
+  PLACEHOLDERS: the syllabus split, week topics, lab and class counts, the 12 Jan date, the sample week, the free-class video,
+  trainer names and photos (stock), every class photo (stock). The 15 placements are real (aurora-content.ts); consent pending.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0C1226; --body:#3B4257; --muted:#596077; --acc:#0057FB; --acc-h:#0047D1;
+  --rule:#D9DEEB; --tile:#E9EDF7; --paper:#F3F5FA; --tb:52px;
+  --bf:'Hanken Grotesk', system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#DCDFE6;font-family:var(--bf);color:var(--body);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+
+/* ---------- Review toolbar (not part of the design) ---------- */
+.tb{position:fixed;inset:0 0 auto;height:var(--tb);z-index:100;background:#17191E;color:#fff;display:flex;align-items:center;gap:22px;padding:0 14px;font:14px/1 system-ui,sans-serif;overflow-x:auto;white-space:nowrap}
+.tb .grp{display:flex;gap:2px;align-items:center}
+.tb .lbl{color:#8D93A0;margin-right:6px}
+.tb button{font:inherit;color:#C9CDD5;background:transparent;border:0;padding:9px 11px;border-radius:4px;cursor:pointer}
+.tb button:hover{color:#fff}
+.tb button[aria-pressed="true"]{background:#fff;color:#111}
+.tb .sp{margin-left:auto}
+.stage{padding:calc(var(--tb) + 20px) 12px 48px}
+.frame{margin:0 auto;width:100%;max-width:var(--w,1440px);container:page / inline-size;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.07);overflow:clip}
+.site{display:none}
+body[data-dir="a"] .dA, body[data-dir="b"] .dB, body[data-dir="c"] .dC{display:block}
+
+.notes{position:fixed;top:var(--tb);right:0;bottom:0;width:min(420px,100vw);background:#fff;z-index:90;box-shadow:-8px 0 30px rgba(0,0,0,.18);padding:24px 24px 40px;overflow:auto;font:15px/1.55 system-ui,sans-serif;color:#2b2f38;transform:translateX(105%);transition:transform .25s}
+body.show-notes .notes{transform:none}
+.notes h2{font-size:19px;margin:0 0 6px;color:#111}
+.notes h3{font-size:15px;margin:20px 0 6px;color:#111}
+.notes ul{list-style:disc;padding-left:18px}
+.notes li{margin:4px 0}
+.notes .nd{display:none}
+body[data-dir="a"] .notes .nA, body[data-dir="b"] .notes .nB, body[data-dir="c"] .notes .nC{display:block}
+.notes .ph{background:#FFF6DB;border-radius:4px;padding:10px 12px;margin-top:18px}
+
+/* ---------- Shared pieces ---------- */
+.site{--r:6px; --rb:6px; --rs:4px; --hf:var(--bf); --bg:#fff; background:var(--bg)}
+.wrap{max-width:1440px;margin:0 auto;padding:0 clamp(16px,4cqi,56px)}
+.sec{padding:clamp(56px,7cqi,104px) 0}
+.t-display{font-family:var(--hf);font-weight:600;font-size:clamp(38px,4.6cqi,64px);line-height:1.04;letter-spacing:-.032em;color:var(--ink);text-wrap:balance}
+.t-h2{font-family:var(--hf);font-weight:600;font-size:clamp(28px,2.9cqi,40px);line-height:1.12;letter-spacing:-.022em;color:var(--ink);text-wrap:balance}
+.t-h3{font-family:var(--hf);font-weight:600;font-size:clamp(19px,1.5cqi,21px);line-height:1.3;letter-spacing:-.01em;color:var(--ink)}
+.t-lead{font-size:clamp(17px,1.4cqi,19px);line-height:1.5;max-width:46ch}
+.t-small{font-size:15px;line-height:1.45;color:var(--muted)}
+.t-label{font-size:14px;line-height:1.4;color:var(--muted)}
+.t-label b{font-weight:600;color:var(--ink)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:clamp(24px,3cqi,40px)}
+.head .t-lead{margin-top:10px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 24px;background:var(--acc);color:#fff;font:600 17px var(--bf);border-radius:var(--rb);text-decoration:none;border:0;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--acc-h)}
+.btn-line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.btn-line:hover{background:var(--ink);color:#fff}
+.btn.sm{height:44px;font-size:15px;padding:0 16px}
+.link{font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;display:inline-flex;gap:8px;align-items:center;background:none;border:0;font-size:16px;font-family:var(--bf);cursor:pointer;padding:0}
+.ico{width:18px;height:18px;fill:currentColor;flex:none}
+.ico-l{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Header */
+.hd{position:sticky;top:var(--tb);z-index:20;background:var(--hd-bg,#fff);border-bottom:1px solid var(--rule)}
+.hd .in{height:64px;display:flex;align-items:center;gap:28px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex:none}
+.brand img{width:42px;height:auto}
+.brand b{display:block;font-weight:600;font-size:17px;color:var(--ink);line-height:1.1}
+.brand small{display:block;font-size:12px;color:var(--muted);line-height:1.3}
+.nav{display:flex;gap:26px;margin-left:12px}
+.nav a{text-decoration:none;color:var(--body);font-size:16px}
+.nav a:hover{color:var(--ink)}
+.hd .r{margin-left:auto;display:flex;gap:18px;align-items:center}
+.hd .login{text-decoration:none;font-weight:600;color:var(--ink);font-size:16px}
+.hd .wab{height:40px;padding:0 14px;font-size:15px;border-radius:var(--rb)}
+.linkrow{display:none}
+
+/* Placement card (the model unit, kept from v11) */
+.wall{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.wall:not(.open) > [data-extra]{display:none}
+.pc{background:#fff;border-radius:var(--r);overflow:hidden;border:1px solid var(--pc-b,transparent)}
+.pc img{aspect-ratio:1;object-fit:cover;width:100%;background:var(--tile)}
+.pc .b{padding:12px 14px 16px}
+.pc .v{font-family:var(--hf);font-weight:600;font-size:22px;color:var(--ink);letter-spacing:-.01em}
+.pc .v small{font:400 14px var(--bf);color:var(--muted);margin-left:3px}
+.pc .n{font-weight:600;font-size:15px;color:var(--ink);margin-top:4px}
+.pc .role{font-size:14px;color:var(--muted);line-height:1.4;min-height:2.8em}
+.pc .co{height:17px;width:92px;margin-top:10px;object-fit:contain;object-position:left}
+.pc .cot{font-weight:600;font-size:14px;color:var(--ink);margin-top:10px;line-height:17px}
+.wall-more{margin-top:24px}
+.foot-note{margin-top:16px}
+
+/* Month card + diagrams */
+.dg{display:block;width:100%;aspect-ratio:8/5;background:var(--tile)}
+.mcs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.mc{background:var(--mc-bg,var(--paper));border-radius:var(--r);overflow:hidden;border:1px solid var(--mc-b,transparent)}
+.mc .b{padding:16px 18px 20px;display:grid;gap:4px}
+
+/* Week strip */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wd{border-radius:var(--rs);padding:10px 10px 12px;min-height:88px;font-size:13px;line-height:1.35}
+.wd b{display:block;font-weight:600;font-size:14px;margin-bottom:8px}
+.wd.class{background:var(--ink);color:#fff}
+.wd.lab{background:var(--acc);color:#fff}
+.legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:12px;height:12px;border-radius:2px;display:inline-block}
+
+/* Trainers */
+.trs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.tr img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r);background:var(--tile)}
+.tr .n{font-weight:600;color:var(--ink);font-size:17px;margin-top:12px}
+.tr .tl{display:flex;gap:10px;margin-top:8px;align-items:center}
+.tr .tl img{width:22px;height:22px;aspect-ratio:auto;border-radius:0;background:none;object-fit:contain}
+
+/* FAQ */
+.faq-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(32px,6cqi,96px)}
+.faq-side .t-lead{margin:12px 0 24px}
+.faq{border-top:1px solid var(--ink)}
+.faq details{border-bottom:1px solid var(--rule)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;padding:18px 0;font-weight:600;font-size:17px;color:var(--ink)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-weight:400;font-size:22px;line-height:1;color:var(--muted)}
+.faq details[open] summary::after{content:"–"}
+.faq p{padding:0 0 20px;font-size:17px;line-height:1.55;max-width:60ch}
+
+/* Footer */
+.ft{background:var(--ft-bg,var(--paper));color:var(--ft-c,var(--body));padding:48px 0 28px}
+.ft .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px}
+.ft h4{margin:0 0 12px;font-size:15px;font-weight:600;color:var(--ft-h,var(--ink))}
+.ft li{margin:8px 0}
+.ft a{text-decoration:none;font-size:15px}
+.ft .bot{border-top:1px solid var(--ft-r,var(--rule));margin-top:40px;padding-top:20px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px;opacity:.9}
+.ft .lock{width:220px}
+
+/* Responsive (shared) */
+@container page (max-width: 1100px){
+  .mcs{grid-template-columns:repeat(2,1fr)}
+}
+@container page (max-width: 900px){
+  .nav{display:none}
+  .linkrow{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--rule);background:var(--hd-bg,#fff)}
+  .linkrow a{height:44px;display:grid;place-items:center;text-decoration:none;font-size:15px;color:var(--body)}
+  .trs{grid-template-columns:repeat(2,1fr)}
+  .wall{grid-template-columns:repeat(3,1fr)}
+  .wall:not(.open) > li:nth-child(10){display:none}
+  .faq-grid{grid-template-columns:1fr}
+  .ft .cols{grid-template-columns:1fr 1fr}
+}
+@container page (max-width: 560px){
+  .hd .in{height:56px;gap:12px}
+  .hd .wab{width:44px;height:44px;padding:0}
+  .hd .wab span{display:none}
+  .btn{width:100%}
+  .head{display:block}
+  .head .link{margin-top:12px}
+  /* sliding rows on phones (plan/15 §8): full bleed, next card peeks in */
+  .wall,.mcs,.trs{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:78cqi;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1 * clamp(16px,4cqi,56px));padding:0 clamp(16px,4cqi,56px) 4px;scroll-padding:0 clamp(16px,4cqi,56px);gap:10px;scrollbar-width:none}
+  .wall{grid-auto-columns:58cqi}
+  .wall > *, .mcs > *, .trs > *{scroll-snap-align:start}
+  .wall-more{display:none}
+  .wall > li{display:block!important}
+  .week{grid-template-columns:repeat(7,1fr);gap:4px}
+  .wd{min-height:64px;padding:8px 4px;font-size:11px;text-align:center}
+  .wd b{font-size:12px;margin-bottom:4px}
+  .ft .lock{width:180px}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* =====================================================================
+   A · COURSE PAGE
+   ===================================================================== */
+.dA{--r:8px;--rb:6px;--rs:4px;--pc-b:var(--rule);--mc-bg:#fff;--mc-b:var(--rule)}
+.a-hero{background:var(--paper);border-bottom:1px solid var(--rule)}
+.a-hgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(340px,.75fr);gap:clamp(32px,5cqi,80px);padding-top:clamp(32px,4cqi,56px);padding-bottom:clamp(40px,5cqi,72px);align-items:center}
+.crumb{margin-bottom:20px}
+.crumb a{color:var(--muted)}
+.a-hcopy .t-lead{margin-top:18px}
+.a-meta{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:12px 40px;margin-top:32px;padding-top:24px;border-top:1px solid var(--rule)}
+.a-meta dt{font-size:14px;color:var(--muted)}
+.a-meta dd{font-weight:600;font-size:19px;color:var(--ink);margin-top:4px}
+.tools{margin-top:32px}
+.tools .tl{display:flex;flex-wrap:wrap;gap:22px;align-items:center;margin-top:12px}
+.tools img{height:30px;width:auto}
+.a-card{background:#fff;border:1px solid var(--rule);border-radius:var(--r);overflow:hidden}
+.a-video{position:relative;display:block;text-decoration:none;color:#fff}
+.a-video img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.a-video::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,13,31,0) 40%,rgba(8,13,31,.82))}
+.a-video .play{position:absolute;left:50%;top:42%;translate:-50% -50%;width:64px;height:64px;border-radius:50%;background:#fff;display:grid;place-items:center;z-index:1}
+.a-video .play svg{width:22px;height:22px;fill:var(--ink);margin-left:3px}
+.a-video .cap{position:absolute;left:16px;right:16px;bottom:14px;z-index:1;font-size:15px;line-height:1.35}
+.a-video .cap b{display:block;font-weight:600;font-size:16px}
+.a-video:hover .play{background:var(--tile)}
+.a-cb{padding:20px 20px 22px}
+.a-cb .t-h3{margin-top:2px}
+.a-cb .btn{width:100%;margin-top:18px}
+.a-cb .a-links{display:flex;justify-content:center;margin-top:14px}
+.a-inc{margin-top:20px;padding-top:18px;border-top:1px solid var(--rule);display:grid;gap:12px}
+.a-inc li{display:flex;gap:12px;align-items:center;font-size:15px;color:var(--body)}
+.a-inc .ico-l{color:var(--ink)}
+
+.a-body{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:clamp(32px,5cqi,80px)}
+.a-main > section{padding:clamp(48px,5.5cqi,80px) 0;border-bottom:1px solid var(--rule)}
+.a-main > section:last-child{border-bottom:0}
+.a-main .mcs{grid-template-columns:repeat(2,1fr)}
+.a-side{padding-top:clamp(48px,5.5cqi,80px)}
+.a-side .stick{position:sticky;top:calc(var(--tb) + 64px + 24px)}
+.a-toc{border-left:1px solid var(--rule)}
+.a-toc a{display:block;padding:7px 0 7px 16px;margin-left:-1px;border-left:2px solid transparent;text-decoration:none;font-size:15px;color:var(--body)}
+.a-toc a.on{border-left-color:var(--acc);color:var(--ink);font-weight:600}
+.a-mini{margin-top:28px;padding:16px;border:1px solid var(--rule);border-radius:var(--r)}
+.a-mini .btn{width:100%;margin-top:12px}
+
+.syl{border-top:1px solid var(--ink)}
+.syl details{border-bottom:1px solid var(--rule)}
+.syl summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto auto;gap:16px;align-items:center;padding:18px 0}
+.syl summary::-webkit-details-marker{display:none}
+.syl summary .mn{font-size:14px;color:var(--muted);width:68px}
+.syl summary .tt{font-weight:600;font-size:18px;color:var(--ink)}
+.syl summary .ct{font-size:14px;color:var(--muted)}
+.syl summary::after{content:"+";font-size:22px;color:var(--muted);width:16px;text-align:center}
+.syl details[open] summary::after{content:"–"}
+.syl ol{padding:0 0 18px 84px;display:grid}
+.syl li{display:grid;grid-template-columns:72px 1fr auto;gap:12px;padding:10px 0;border-top:1px dashed var(--rule);font-size:16px}
+.syl li .w{color:var(--muted);font-size:14px;padding-top:2px}
+.syl li .c{color:var(--muted);font-size:14px;display:flex;gap:14px}
+.syl li .c span{display:inline-flex;align-items:center;gap:6px}
+.syl li .c .ico-l{width:16px;height:16px}
+.syl .end{grid-template-columns:72px 1fr;color:var(--ink)}
+.syl .end b{font-weight:600}
+
+@container page (max-width: 1100px){
+  .a-body{grid-template-columns:1fr}
+  .a-side{display:none}
+}
+@container page (max-width: 900px){
+  .a-hgrid{grid-template-columns:1fr}
+  .a-card{max-width:560px}
+  .a-meta{grid-template-columns:repeat(2,auto)}
+}
+@container page (max-width: 560px){
+  .crumb{display:none}
+  .a-hgrid{padding-top:24px}
+  .tools img{height:24px}
+  .tools .tl{gap:16px}
+  .a-main .mcs{grid-template-columns:none}
+  .syl summary{grid-template-columns:1fr auto;gap:4px 12px}
+  .syl summary .mn{grid-column:1;width:auto}
+  .syl summary .tt{grid-column:1}
+  .syl summary .ct{grid-column:1}
+  .syl summary::after{grid-column:2;grid-row:1 / span 3}
+  .syl ol{padding-left:0}
+  .syl li{grid-template-columns:1fr;gap:4px}
+  .syl .end{grid-template-columns:1fr}
+}
+
+/* =====================================================================
+   B · WEEKLY CLASSROOM
+   ===================================================================== */
+.dB{--r:12px;--rb:8px;--rs:6px;--tint:#EEF3FF;--mc-bg:#fff;--mc-b:var(--rule);--ft-bg:#080D1F;--ft-c:rgba(255,255,255,.72);--ft-h:#fff;--ft-r:rgba(255,255,255,.16)}
+.b-hero{background:var(--tint)}
+.b-hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5cqi,80px);align-items:center;padding-top:clamp(40px,5cqi,80px);padding-bottom:clamp(48px,6cqi,96px)}
+.b-hcopy .t-lead{margin-top:20px}
+.b-facts{display:flex;gap:40px;margin-top:28px}
+.b-facts dt{font-size:14px;color:var(--muted)}
+.b-facts dd{font-weight:600;font-size:20px;color:var(--ink);margin-top:4px}
+.b-act{display:flex;gap:24px;align-items:center;margin-top:32px;flex-wrap:wrap}
+.b-weekcard{background:#fff;border-radius:var(--r);border:1px solid #D5DEF3;overflow:hidden}
+.b-wc-h{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:18px 22px;border-bottom:1px solid var(--rule)}
+.b-wc-h .t-h3{font-size:19px}
+.b-row{display:grid;grid-template-columns:96px 1fr;gap:18px;padding:16px 22px;border-bottom:1px solid var(--rule);align-items:start}
+.b-row:last-of-type{border-bottom:0}
+.b-day{border-radius:var(--rs);padding:10px 10px 11px;text-align:left}
+.b-day b{display:block;font-weight:600;font-size:16px}
+.b-day span{font-size:13px}
+.b-day.class{background:var(--ink);color:#fff}
+.b-day.lab{background:var(--acc);color:#fff}
+.b-day.rec{background:var(--tile);color:var(--ink)}
+.b-what b{display:block;font-weight:600;font-size:17px;color:var(--ink);line-height:1.35}
+.b-who{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;color:var(--muted)}
+.b-who img{width:26px;height:26px;border-radius:50%;object-fit:cover}
+.b-wc-f{padding:14px 22px;background:var(--paper);font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center}
+
+.b-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.b-tile img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r)}
+.b-tile .v{font-weight:600;font-size:clamp(32px,3cqi,44px);letter-spacing:-.03em;color:var(--ink);margin-top:16px;line-height:1}
+.b-tile .v small{font-size:17px;font-weight:400;color:var(--muted);letter-spacing:0;margin-left:4px}
+.b-tile .t-small{margin-top:6px;font-size:16px}
+
+.b-path{background:var(--paper)}
+.b-track{display:grid;grid-template-columns:repeat(16,1fr);margin-bottom:20px;position:relative}
+.b-track::before{content:"";position:absolute;left:0;right:0;top:15px;height:2px;background:var(--rule)}
+.b-track span{position:relative;display:grid;justify-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.b-track span::before{content:"";width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #A9B2C7;margin-top:10px}
+.b-track span.m::before{width:18px;height:18px;margin-top:6px;background:var(--ink);border-color:var(--ink)}
+.b-track span.cap::before{background:var(--acc);border-color:var(--acc)}
+.b-path .mcs .b .t-label{display:flex;justify-content:space-between}
+.b-logos{display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin-top:32px;padding-top:24px;border-top:1px solid var(--rule)}
+.b-logos img{height:32px;width:auto}
+
+.b-pl{background:var(--tint)}
+.b-cta{background:var(--paper);border-top:1px solid var(--rule)}
+.b-cta .in{display:flex;justify-content:space-between;align-items:center;gap:24px;padding-top:40px;padding-bottom:40px;flex-wrap:wrap}
+.dB .ft .lock{display:block}
+
+@container page (max-width: 1100px){
+  .b-hgrid{grid-template-columns:1fr}
+  .b-weekcard{max-width:640px}
+}
+@container page (max-width: 900px){
+  .b-tiles{grid-template-columns:repeat(3,1fr);gap:12px}
+  .b-track span:not(.m):not(.cap) small{display:none}
+}
+@container page (max-width: 560px){
+  .b-facts{gap:28px}
+  .b-act{gap:16px}
+  .b-act .link{width:100%;justify-content:center}
+  .b-row{grid-template-columns:76px 1fr;gap:12px;padding:14px 16px}
+  .b-wc-h{padding:14px 16px;display:block}
+  .b-wc-h .t-label{margin-top:2px}
+  .b-wc-f{padding:12px 16px}
+  .b-tiles{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:70cqi;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 4px;scroll-padding:0 16px;gap:10px;scrollbar-width:none}
+  .b-tiles > *{scroll-snap-align:start}
+  .b-track{display:none}
+  .b-logos img{height:24px}
+  .b-logos{gap:18px}
+}
+
+/* =====================================================================
+   C · STUDY GUIDE
+   ===================================================================== */
+.dC{--r:2px;--rb:3px;--rs:2px;--hf:'Source Serif 4', Georgia, serif;--bg:#FAF8F3;--rule:#E3DED2;--tile:#EFECE4;--paper:#F3F0E8;--ink:#141A2E;--hd-bg:#FAF8F3;--mc-bg:#fff;--pc-b:var(--rule);--ft-bg:#F3F0E8}
+.dC .t-display{letter-spacing:-.02em;line-height:1.06;font-size:clamp(40px,4.9cqi,68px)}
+.dC .t-h2{letter-spacing:-.012em}
+.dC .t-h3{letter-spacing:0}
+.c-hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6cqi,96px);padding-top:clamp(40px,5cqi,80px);padding-bottom:clamp(48px,6cqi,96px);align-items:start}
+.c-hcopy .t-lead{margin-top:20px}
+.c-facts{margin-top:32px;border-top:1px solid var(--ink)}
+.c-facts div{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.c-facts dt{font-size:15px;color:var(--muted)}
+.c-facts dd{font-weight:600;font-size:17px;color:var(--ink)}
+.c-act{display:flex;gap:24px;align-items:center;margin-top:32px;flex-wrap:wrap}
+.c-toc{background:#fff;border:1px solid var(--rule);padding:28px 28px 20px}
+.c-toc h2{font-family:var(--hf);font-weight:600;font-size:22px;color:var(--ink);padding-bottom:14px;border-bottom:1px solid var(--ink)}
+.c-toc a{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule);text-decoration:none}
+.c-toc a:last-child{border-bottom:0}
+.c-toc .num{font-family:var(--hf);font-weight:400;font-size:34px;line-height:1;color:var(--ink)}
+.c-toc .tt b{display:block;font-family:var(--hf);font-weight:600;font-size:19px;color:var(--ink);line-height:1.25}
+.c-toc .tt small{display:block;font-size:14px;color:var(--muted);margin-top:3px}
+.c-toc .lg{display:flex;gap:8px}
+.c-toc .lg img{width:22px;height:22px;object-fit:contain}
+.c-toc a:hover .tt b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+
+.c-class{background:#fff;border-top:1px solid var(--rule)}
+.c-figs{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:16px}
+.c-figs figure img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.c-figs figure:first-child img{aspect-ratio:auto;height:100%;max-height:420px}
+.c-figs figure:first-child{grid-row:span 2}
+.c-figs figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+.c-figs figcaption b{color:var(--ink);font-weight:600}
+.c-figs .v{font-family:var(--hf);font-weight:600;font-size:40px;color:var(--ink);line-height:1;margin-top:12px}
+
+.c-ch{border-top:1px solid var(--rule)}
+.c-ch.white{background:#fff}
+.c-spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,6cqi,96px);align-items:start}
+.c-ch.flip .c-spread > figure{order:-1}
+.c-chnum{font-family:var(--hf);font-weight:400;font-size:clamp(64px,7cqi,104px);line-height:.9;color:var(--ink)}
+.c-spread .t-label{margin-top:18px}
+.c-spread .t-h2{margin-top:6px}
+.c-spread .t-lead{margin-top:10px}
+.c-weeks{margin-top:24px;border-top:1px solid var(--ink)}
+.c-weeks li{display:grid;grid-template-columns:80px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid var(--rule);font-size:16px;color:var(--body)}
+.c-weeks li span{font-size:14px;color:var(--muted);padding-top:2px}
+.c-weeks li.end{color:var(--ink)}
+.c-weeks li.end b{font-weight:600}
+.c-spread figure .dg{border:1px solid var(--rule)}
+.c-spread figcaption{font-size:14px;color:var(--muted);margin-top:10px}
+.c-spread figcaption b{color:var(--ink);font-weight:600}
+.c-weeksec{border-top:1px solid var(--rule)}
+.c-pl{background:#fff;border-top:1px solid var(--rule)}
+.c-faq{border-top:1px solid var(--rule)}
+.dC .pc .v{font-size:24px}
+.dC .ft{border-top:1px solid var(--rule)}
+
+@container page (max-width: 1100px){
+  .c-hgrid{grid-template-columns:1fr}
+  .c-toc{max-width:640px}
+}
+@container page (max-width: 900px){
+  .c-spread{grid-template-columns:1fr}
+  .c-spread > figure{order:-1}
+  .c-figs{grid-template-columns:1fr 1fr}
+  .c-figs figure:first-child{grid-column:span 2;grid-row:auto}
+  .c-figs figure:first-child img{max-height:none;aspect-ratio:16/9}
+}
+@container page (max-width: 560px){
+  .c-facts div{grid-template-columns:1fr;gap:2px}
+  .c-act .link{width:100%;justify-content:center}
+  .c-toc{padding:20px 16px 8px}
+  .c-toc a{grid-template-columns:36px 1fr}
+  .c-toc .lg{display:none}
+  .c-toc .num{font-size:28px}
+  .c-figs{grid-template-columns:1fr 1fr;gap:10px}
+  .c-figs .v{font-size:30px}
+  .c-weeks li{grid-template-columns:1fr;gap:2px}
+}
+</style>
+</head>
+<body data-dir="a">
+
+<!-- Review toolbar -->
+<div class="tb" role="toolbar" aria-label="Mockup options">
+  <div class="grp" data-grp="dir"><span class="lbl">Direction</span>
+    <button data-v="a" aria-pressed="true">A · Course page</button>
+    <button data-v="b" aria-pressed="false">B · Weekly classroom</button>
+    <button data-v="c" aria-pressed="false">C · Study guide</button>
+  </div>
+  <div class="grp" data-grp="w"><span class="lbl">Width</span>
+    <button data-v="1440px" aria-pressed="true">Desktop</button>
+    <button data-v="820px" aria-pressed="false">Tablet 820</button>
+    <button data-v="390px" aria-pressed="false">Phone 390</button>
+  </div>
+  <div class="grp sp"><button id="notes-btn" aria-pressed="false">Design notes</button></div>
+</div>
+
+<!-- Notes drawer -->
+<aside class="notes" aria-label="Design notes">
+  <h2>Why it read as corporate</h2>
+  <ul>
+    <li>Dark navy header, hero and a dark mid band: the look of a bank or consultancy.</li>
+    <li>The page sells before it teaches: salaries and a Join button, but nothing shows the studying.</li>
+    <li>No class, no week, no lesson, no teacher on the page.</li>
+    <li>Sharp 3px corners and tight dark type feel formal.</li>
+  </ul>
+  <h3>What all three directions change</h3>
+  <ul>
+    <li>Light pages. Dark only in the footer (B) or nowhere (A, C).</li>
+    <li>The course is visible: weeks, classes, labs, the weekly timetable.</li>
+    <li>Teachers appear as people (A, B).</li>
+    <li>A study-style second step: "Watch a free class" or "Download the syllabus" next to Join.</li>
+    <li>Real placements stay, but come after the learning, not before it.</li>
+    <li>No price on the home page (owner, 5 Dec); "See pricing" links to /pricing.</li>
+  </ul>
+
+  <div class="nd nA">
+    <h3>A · Course page</h3>
+    <ul>
+      <li>Reads like a course on a learning platform: breadcrumb, course facts, tools, a course card with a free class video.</li>
+      <li>Body is one reading column with an "On this page" sidebar (like docs), so it feels like a place you study.</li>
+      <li>The full syllabus is on the home page as an accordion: month → weeks, each with classes and labs.</li>
+      <li>Most familiar pattern for learners who know Udemy or Coursera. Least brand personality.</li>
+    </ul>
+    <h3>Reopens in plan/15</h3>
+    <ul><li>Dark hero and header (§4). Radius 3 → 6–8px (§7). Sections inside the column are split by hairlines, not by alternating surfaces (§4). A syllabus list on the home page (§3 text budget).</li></ul>
+  </div>
+  <div class="nd nB">
+    <h3>B · Weekly classroom</h3>
+    <ul>
+      <li>The hero picture is a sample study week: what you do on Saturday, Sunday and the weekdays, with the trainer's face.</li>
+      <li>"Inside a live class" keeps the picture + number + line formula.</li>
+      <li>The program is a 16-week path with month stops, then the tools you will use.</li>
+      <li>Softest of the three: light blue tint, 12px cards. Warmest and most "school".</li>
+    </ul>
+    <h3>Reopens in plan/15</h3>
+    <ul><li>Dark hero and header (§4). Radius 3 → 8–12px (§7; the owner once called big radii childish, so 12 is the ceiling). A light blue tint surface. A trainers section.</li></ul>
+  </div>
+  <div class="nd nC">
+    <h3>C · Study guide</h3>
+    <ul>
+      <li>Warm paper and serif headings make it feel like a course book.</li>
+      <li>The hero has a table of contents; each month is a chapter spread with its weeks and a numbered figure.</li>
+      <li>Most distinctive and most "academic". Longest page.</li>
+      <li>Risk: the owner rejected text-heavy pages twice. Photos, figures and the alumni wall keep it visual; chapters could fold behind a tap if it feels long.</li>
+    </ul>
+    <h3>Reopens in plan/15</h3>
+    <ul><li>Second font family, Source Serif 4 for headings (§6). Warm paper instead of cool grey (§5). Dark hero and header (§4).</li></ul>
+  </div>
+
+  <div class="ph"><b>Placeholders.</b> Syllabus split, week topics, class and lab counts, 12 Jan, the sample week, the free-class video, trainer names and photos (stock), class photos (stock). Placements are real; consent still pending.</div>
+</aside>
+
+<!-- Shared sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0C1226"/></marker>
+  </defs>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/></symbol>
+  <symbol id="i-lab" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 006 21h12a1.7 1.7 0 001.5-2.5L14 9V3"/><path d="M7.5 15h9"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="M3 4h18v12H3z"/><path d="M8 20h8M12 16v4"/><path d="M7 12l3-3 2 2 4-4"/></symbol>
+  <symbol id="i-cert" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="M9 13.8L8 21l4-2 4 2-1-7.2"/></symbol>
+  <symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+</svg>
+
+<div class="stage">
+<div class="frame" id="frame">
+
+<!-- ================================================================
+     A · COURSE PAGE
+     ================================================================ -->
+<div class="site dA">
+  <div data-header="a"></div>
+
+  <section class="a-hero" aria-labelledby="a-h1">
+    <div class="wrap a-hgrid">
+      <div class="a-hcopy">
+        <p class="crumb t-label"><a href="#">Programs</a> / Cloud architect program</p>
+        <h1 class="t-display" id="a-h1">Learn cloud and FinOps, live, in 4 months.</h1>
+        <p class="t-lead">AWS, Azure, Google Cloud, DevOps and FinOps. Weekend classes, weekday labs with a mentor.</p>
+        <!-- INVENTED counts: 16 weeks, 32 classes, 34 labs -->
+        <dl class="a-meta">
+          <div><dt>Length</dt><dd>16 weeks</dd></div>
+          <div><dt>Live classes</dt><dd>32, recorded</dd></div>
+          <div><dt>Labs</dt><dd>34</dd></div>
+          <div><dt>Level</dt><dd>Beginner friendly</dd></div>
+        </dl>
+        <div class="tools"><p class="t-label">Tools you will use</p><div class="tl" data-tools="aws azure gcp terraform docker kubernetes gha linux"></div></div>
+      </div>
+
+      <aside class="a-card" aria-label="Next batch">
+        <!-- PLACEHOLDER: a real 10–15 minute recording of a CloudCadre class. Stock photo stands in. -->
+        <a class="a-video" href="#">
+          <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=75" alt="">
+          <span class="play"><svg><use href="#i-play"/></svg></span>
+          <span class="cap"><b>Watch a free class</b>Terraform basics · 14 min</span>
+        </a>
+        <div class="a-cb">
+          <p class="t-label">Next batch</p>
+          <p class="t-h3">Starts 12 Jan</p>
+          <p class="t-small">Live on Sat and Sun, 11 am–2 pm</p>
+          <a class="btn" href="#">Join the 12 Jan batch</a>
+          <div class="a-links"><a class="link" href="#">See pricing</a></div>
+          <ul class="a-inc">
+            <li><svg class="ico-l"><use href="#i-video"/></svg>32 live classes, all recorded</li>
+            <li><svg class="ico-l"><use href="#i-lab"/></svg>34 labs a mentor checks</li>
+            <li><svg class="ico-l"><use href="#i-cap"/></svg>A capstone and 2 mock interviews</li>
+            <li><svg class="ico-l"><use href="#i-cert"/></svg>A certificate employers can verify</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <div class="wrap a-body">
+    <div class="a-main">
+      <section id="a-build" aria-labelledby="a-build-h">
+        <div class="head"><div><h2 class="t-h2" id="a-build-h">What you will build</h2><p class="t-lead">One project a month, each harder than the last.</p></div></div>
+        <ol class="mcs" data-months="a"></ol>
+      </section>
+
+      <section id="a-syl" aria-labelledby="a-syl-h">
+        <div class="head"><div><h2 class="t-h2" id="a-syl-h">Syllabus</h2><p class="t-lead">16 weeks · 32 live classes · 34 labs</p></div><a class="link" href="#">Download PDF</a></div>
+        <div class="syl" data-syllabus></div>
+      </section>
+
+      <section id="a-week" aria-labelledby="a-week-h">
+        <div class="head"><div><h2 class="t-h2" id="a-week-h">How a week works</h2><p class="t-lead">Learn live on the weekend. Practise on weekdays.</p></div></div>
+        <div data-week></div>
+      </section>
+
+      <section id="a-tr" aria-labelledby="a-tr-h">
+        <div class="head"><div><h2 class="t-h2" id="a-tr-h">Your trainers</h2><p class="t-lead">Working cloud engineers who teach live.</p></div></div>
+        <ul class="trs" data-trainers></ul>
+      </section>
+
+      <section id="a-pl" aria-labelledby="a-pl-h">
+        <div class="head"><div><h2 class="t-h2" id="a-pl-h">Where learners work now</h2><p class="t-label" style="margin-top:10px"><b>15</b> learners · <b>12</b> companies · up to <b>₹29 LPA</b></p></div></div>
+        <ul class="wall" data-wall="5"></ul>
+      </section>
+
+      <section id="a-faq" aria-labelledby="a-faq-h">
+        <div class="head"><div><h2 class="t-h2" id="a-faq-h">Questions before you join</h2></div><a class="link" href="https://wa.me/" target="_blank" rel="noopener noreferrer"><svg class="ico"><use href="#i-wa"/></svg>Ask on WhatsApp</a></div>
+        <div class="faq" data-faq></div>
+      </section>
+    </div>
+
+    <aside class="a-side" aria-label="On this page">
+      <div class="stick">
+        <p class="t-label" style="margin-bottom:10px"><b>On this page</b></p>
+        <nav class="a-toc">
+          <a href="#a-build" class="on">What you will build</a>
+          <a href="#a-syl">Syllabus</a>
+          <a href="#a-week">How a week works</a>
+          <a href="#a-tr">Your trainers</a>
+          <a href="#a-pl">Where learners work</a>
+          <a href="#a-faq">Questions</a>
+        </nav>
+        <div class="a-mini">
+          <p class="t-label">Next batch</p>
+          <p class="t-h3">12 Jan</p>
+          <a class="btn btn-line sm" href="#">Join batch</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div data-footer></div>
+</div>
+
+<!-- ================================================================
+     B · WEEKLY CLASSROOM
+     ================================================================ -->
+<div class="site dB">
+  <div data-header="b"></div>
+
+  <section class="b-hero" aria-labelledby="b-h1">
+    <div class="wrap b-hgrid">
+      <div class="b-hcopy">
+        <h1 class="t-display" id="b-h1">Live cloud classes every weekend, for 4 months.</h1>
+        <p class="t-lead">AWS, Azure, DevOps and FinOps. On weekdays you practise, and a mentor checks your labs.</p>
+        <dl class="b-facts">
+          <div><dt>Next batch</dt><dd>12 Jan</dd></div>
+          <div><dt>Live classes</dt><dd>Sat–Sun, 11 am–2 pm</dd></div>
+        </dl>
+        <div class="b-act">
+          <a class="btn" href="#">Join the 12 Jan batch</a>
+          <a class="link" href="https://wa.me/" target="_blank" rel="noopener noreferrer"><svg class="ico"><use href="#i-wa"/></svg>Ask on WhatsApp</a>
+        </div>
+      </div>
+
+      <!-- PLACEHOLDER: a sample week. Topics, lab number and trainer are invented; take a real week from the syllabus. -->
+      <figure class="b-weekcard" aria-label="A sample week in the batch">
+        <div class="b-wc-h"><p class="t-h3">A week in the batch</p><p class="t-label">Sample: week 10 of 16</p></div>
+        <div class="b-row">
+          <div class="b-day class"><b>Sat</b><span>11 am–2 pm</span></div>
+          <div class="b-what"><b>Live class: Terraform modules</b>
+            <p class="b-who"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=80&q=75" alt="">Karan S. teaches</p></div>
+        </div>
+        <div class="b-row">
+          <div class="b-day class"><b>Sun</b><span>11 am–2 pm</span></div>
+          <div class="b-what"><b>Live class: remote state and workspaces</b>
+            <p class="b-who"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=80&q=75" alt="">Karan S. teaches</p></div>
+        </div>
+        <div class="b-row">
+          <div class="b-day lab"><b>Mon–Fri</b><span>10 am–5 pm</span></div>
+          <div class="b-what"><b>Lab 24: build a network with modules</b>
+            <p class="b-who">Practise any time. A mentor reviews it by Friday.</p></div>
+        </div>
+        <figcaption class="b-wc-f"><svg class="ico-l" style="width:18px;height:18px"><use href="#i-rec"/></svg>Missed a class? The recording is up the same night.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="b-how-h">
+    <div class="wrap">
+      <div class="head"><div><h2 class="t-h2" id="b-how-h">Inside a live class</h2></div></div>
+      <!-- stock placeholders; numbers are placeholders too -->
+      <ul class="b-tiles">
+        <li class="b-tile"><img src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=75" alt="A trainer explains at the wall while the class follows"><p class="v">3<small>hours</small></p><p class="t-small">live with your trainer, each class day</p></li>
+        <li class="b-tile"><img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=75" alt="Learners working through a lab together"><p class="v">34<small>labs</small></p><p class="t-small">each one checked by a mentor</p></li>
+        <li class="b-tile"><img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&q=75" alt="A small group around a laptop"><p class="v">30<small>seats</small></p><p class="t-small">so your trainer knows your name</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec b-path" id="b-program" aria-labelledby="b-path-h">
+    <div class="wrap">
+      <div class="head"><div><h2 class="t-h2" id="b-path-h">Your 16 weeks</h2><p class="t-lead">Four stops. You build something real at each one.</p></div><a class="link" href="#">Full syllabus (PDF)</a></div>
+      <div class="b-track" data-track aria-hidden="true"></div>
+      <ol class="mcs" data-months="b"></ol>
+      <div class="b-logos" data-tools="aws azure gcp terraform docker kubernetes gha linux"></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="b-tr-h">
+    <div class="wrap">
+      <div class="head"><div><h2 class="t-h2" id="b-tr-h">Learn from working engineers</h2><p class="t-lead">They build cloud systems by day and teach your batch at the weekend.</p></div></div>
+      <ul class="trs" data-trainers></ul>
+    </div>
+  </section>
+
+  <section class="sec b-pl" id="b-placements" aria-labelledby="b-pl-h">
+    <div class="wrap">
+      <div class="head"><div><h2 class="t-h2" id="b-pl-h">Where our learners work now</h2><p class="t-label" style="margin-top:10px"><b>15</b> learners · <b>12</b> companies · up to <b>₹29 LPA</b></p></div></div>
+      <ul class="wall" data-wall="10"></ul>
+      <p class="t-label foot-note">Packages are CTC per year, as shared by each learner.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="b-faq" aria-labelledby="b-faq-h">
+    <div class="wrap faq-grid">
+      <div class="faq-side"><h2 class="t-h2" id="b-faq-h">Questions before you join</h2><p class="t-lead">A real person answers on WhatsApp.</p>
+        <a class="btn btn-line" href="https://wa.me/" target="_blank" rel="noopener noreferrer"><svg class="ico"><use href="#i-wa"/></svg>Ask on WhatsApp</a></div>
+      <div class="faq" data-faq></div>
+    </div>
+  </section>
+
+  <section class="b-cta" aria-label="Next batch">
+    <div class="wrap in">
+      <div><p class="t-label">Next batch</p><p class="t-h2">Classes start 12 Jan</p></div>
+      <a class="btn" href="#">Join the 12 Jan batch</a>
+    </div>
+  </section>
+
+  <div data-footer="dark"></div>
+</div>
+
+<!-- ================================================================
+     C · STUDY GUIDE
+     ================================================================ -->
+<div class="site dC">
+  <div data-header="c"></div>
+
+  <section aria-labelledby="c-h1">
+    <div class="wrap c-hgrid">
+      <div class="c-hcopy">
+        <h1 class="t-display" id="c-h1">Cloud and FinOps, taught live in 16 weeks.</h1>
+        <p class="t-lead">AWS, Azure, Google Cloud, Terraform, Kubernetes and FinOps, one chapter a month.</p>
+        <dl class="c-facts">
+          <div><dt>Starts</dt><dd>12 Jan 2027</dd></div>
+          <div><dt>Live classes</dt><dd>Sat and Sun, 11 am–2 pm</dd></div>
+          <div><dt>Practice</dt><dd>Mon–Fri, a mentor checks your labs</dd></div>
+          <div><dt>Ends with</dt><dd>A capstone and 2 mock interviews</dd></div>
+        </dl>
+        <div class="c-act">
+          <a class="btn" href="#">Join the 12 Jan batch</a>
+          <a class="link" href="#">Download the syllabus</a>
+        </div>
+      </div>
+      <nav class="c-toc" aria-label="Contents">
+        <h2>Contents</h2>
+        <div data-toc></div>
+      </nav>
+    </div>
+  </section>
+
+  <section class="sec c-class" aria-labelledby="c-class-h">
+    <div class="wrap">
+      <div class="head"><div><h2 class="t-h2" id="c-class-h">How you will study</h2><p class="t-lead">Small live classes, then practice you can ask about.</p></div></div>
+      <!-- stock placeholders -->
+      <div class="c-figs">
+        <figure><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1000&q=75" alt="A small live class with laptops"><figcaption><b>Weekend live class.</b> 3 hours, with questions as you go.</figcaption></figure>
+        <figure><img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=600&q=75" alt="Learners working through a lab"><p class="v">34</p><figcaption>labs, each checked by a mentor</figcaption></figure>
+        <figure><img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=600&q=75" alt="A learner explaining a design to a reviewer"><p class="v">2</p><figcaption>mock interviews at the end</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <div data-chapters></div>
+
+  <section class="sec c-weeksec" aria-labelledby="c-week-h">
+    <div class="wrap">
+      <div class="head"><div><h2 class="t-h2" id="c-week-h">Your week</h2><p class="t-lead">Every class is recorded and up the same night.</p></div></div>
+      <div data-week></div>
+    </div>
+  </section>
+
+  <section class="sec c-pl" id="c-placements" aria-labelledby="c-pl-h">
+    <div class="wrap">
+      <div class="head"><div><h2 class="t-h2" id="c-pl-h">Where our learners work now</h2><p class="t-label" style="margin-top:10px"><b>15</b> learners · <b>12</b> companies · up to <b>₹29 LPA</b></p></div></div>
+      <ul class="wall" data-wall="10"></ul>
+      <p class="t-label foot-note">Packages are CTC per year, as shared by each learner.</p>
+    </div>
+  </section>
+
+  <section class="sec c-faq" id="c-faq" aria-labelledby="c-faq-h">
+    <div class="wrap faq-grid">
+      <div class="faq-side"><h2 class="t-h2" id="c-faq-h">Questions before you join</h2><p class="t-lead">Ask a real person on WhatsApp.</p>
+        <a class="btn btn-line" href="https://wa.me/" target="_blank" rel="noopener noreferrer"><svg class="ico"><use href="#i-wa"/></svg>Ask on WhatsApp</a></div>
+      <div class="faq" data-faq></div>
+    </div>
+  </section>
+
+  <div data-footer></div>
+</div>
+
+</div>
+</div>
+
+<script>
+/* ---------- Data ---------- */
+const DV = 'https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/'
+const TOOL = {
+  aws: [DV + 'amazonwebservices/amazonwebservices-original-wordmark.svg', 'AWS'],
+  azure: [DV + 'azure/azure-original.svg', 'Azure'],
+  gcp: [DV + 'googlecloud/googlecloud-original.svg', 'Google Cloud'],
+  terraform: [DV + 'terraform/terraform-original.svg', 'Terraform'],
+  docker: [DV + 'docker/docker-original.svg', 'Docker'],
+  kubernetes: [DV + 'kubernetes/kubernetes-original.svg', 'Kubernetes'],
+  gha: [DV + 'githubactions/githubactions-original.svg', 'GitHub Actions'],
+  linux: [DV + 'linux/linux-original.svg', 'Linux'],
+}
+const ph = (id, w) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=75`
+const cld = (p) => `https://res.cloudinary.com/dqw5bkqgz/image/upload/f_auto,q_auto,w_480,h_480,c_fill,g_face/${p}.jpg`
+const EMP = (f) => `../../apps/academy/public/cloudcadre/logos/${f}.svg`
+const BRAND = '../../apps/academy/public/cloudcadre/brand/'
+
+// REAL placements (aurora-content.ts). Consent pending.
+const PL = [
+  ['Priyanka Dhavle', 'v1779775797/finops/partners/pkws9p6zmrfb1wmzdn9e', '27', 'AWS DevOps Engineer', 'Capgemini', 'capgemini'],
+  ['Lalit Borse', 'v1779777581/finops/partners/pqtkm6wpsvd8zdjysg4t', '29', 'Technical Specialist, Cloud and FinOps', 'Zensar', 'zensar'],
+  ['Monika Singh', 'v1779776907/finops/partners/ot1kjhdy0fjn8cym60q6', '27', 'Senior Program Manager, AWS and Cloud', 'NICE'],
+  ['Atish Sonwane', 'v1779778117/finops/partners/ipu40he74efuwwiocpzu', '20', 'Senior Cloud Engineer, FinOps', 'Persistent Systems', 'persistent'],
+  ['Rupali Janapure', 'v1779775550/finops/partners/vdycpmti6ndbv4fnnlck', '12', 'Cloud FinOps Specialist', 'Amdocs', 'amdocs'],
+  ['Swapnil Khandare', 'v1779696875/finops/partners/wq8vsntaol8qea1jijb8', '17', 'Cloud Engineer', 'Infosys', 'infosys'],
+  ['Abhilesh Jadhao', 'v1779777941/finops/partners/xeqthvtjcqo4pbk4tcgm', '19', 'Project Manager, Cloud and DC', 'Fabutech'],
+  ['Prashant Jawalkar', 'v1779775977/finops/partners/rxb2j3nfydwzcsvchi6s', '18', 'Cloud FinOps Engineer', 'Infosys', 'infosys'],
+  ['Prakash Gulbhele', 'v1779776432/finops/partners/blck4mtyzs7rujlbor7y', '16', 'AWS FinOps Engineer', 'Truetech'],
+  ['Shubham Kulkarni', 'v1779774796/finops/partners/eoctu1xlij4zjufqy010', '14', 'Cloud Engineer', 'Infosys', 'infosys'],
+  ['Ashish Kumbhojkar', 'v1779696513/finops/partners/bmphc8rteevycsbqc1i7', '14', 'Cloud FinOps Engineer', 'Cencora'],
+  ['Ninand Bhoir', 'v1779776610/finops/partners/bq3rw6vjqcokhwvaz50s', '13', 'AWS Developer', 'SA Technologies'],
+  ['Mayuri Fate', 'v1779777079/finops/partners/d9hfe13d8rrbe1j1okef', '13', 'Cloud Engineer', 'HCLTech', 'hcltech'],
+  ['Prasad Suryawanshi', 'v1779776202/finops/partners/lbotu68t8kupfwqwrjyh', '12.5', 'Cloud FinOps Admin', 'ZS Associates', 'zs'],
+  ['Shrinath Gaikwad', 'v1779775162/finops/partners/inih6zmlzkcrvwmq7jqy', '8', 'DevOps Engineer', 'HCL Technologies', 'hcltech'],
+]
+
+// INVENTED syllabus split: confirm months, weeks, topics, class and lab counts with the owner.
+const MONTHS = [
+  { n: 1, weeks: '1–4', labs: 12, classes: 8, title: 'One app on three clouds', line: 'AWS, Azure and Google Cloud basics', tools: ['linux', 'aws', 'azure', 'gcp'],
+    fig: 'One app wired to three clouds',
+    wk: [['Linux, networking and how the cloud works', 2, 3], ['AWS: servers, storage, users and networks', 2, 3], ['Azure: the same building blocks', 2, 3], ['Google Cloud, then ship one app to all three', 2, 3]],
+    end: 'One app running on AWS, Azure and Google Cloud' },
+  { n: 2, weeks: '5–8', labs: 8, classes: 8, title: 'A smaller cloud bill', line: 'FinOps: find the waste, show the saving', tools: ['aws', 'azure'],
+    fig: 'The same workload, before and after',
+    wk: [['How a cloud bill works: tags, budgets, reports', 2, 2], ['Find the waste: idle, oversized, forgotten', 2, 2], ['Reserved instances, savings plans and spot', 2, 2], ['Write a FinOps report for a real account', 2, 2]],
+    end: 'A cost report that shows the saving' },
+  { n: 3, weeks: '9–12', labs: 14, classes: 8, title: 'Code to Kubernetes', line: 'Terraform, Docker, CI/CD pipelines', tools: ['terraform', 'docker', 'kubernetes', 'gha'],
+    fig: 'From a commit to a running cluster',
+    wk: [['Terraform: infrastructure as code', 2, 3], ['Terraform modules and remote state', 2, 4], ['Docker and a CI/CD pipeline', 2, 3], ['Kubernetes: deploy, scale, watch', 2, 4]],
+    end: 'A pipeline that ships code to Kubernetes' },
+  { n: 4, weeks: '13–16', labs: 0, classes: 8, title: 'Design it, defend it', line: 'Then mock interviews and a CV review', tools: ['aws', 'kubernetes'],
+    fig: 'Your design, reviewed by a panel',
+    wk: [['Architecture patterns and trade-offs', 2, 0], ['Capstone: design and build', 2, 0], ['Capstone: build and test', 2, 0], ['Panel review, 2 mock interviews, CV and LinkedIn', 2, 0]],
+    end: 'A capstone you can show in interviews' },
+]
+
+// Stock placeholders (portraits reused from homepage-v9). Names, roles and photos are INVENTED.
+const TRAINERS = [
+  { n: 'Arjun R.', role: 'Platform engineer, 9 years', img: '1560250097-0b93528c311a', t: ['aws', 'docker'] },
+  { n: 'Meera I.', role: 'Cloud architect, 7 years', img: '1580489944761-15a19d654956', t: ['azure', 'gcp'] },
+  { n: 'Karan S.', role: 'Site reliability engineer, 8 years', img: '1500648767791-00dcc994a43e', t: ['terraform', 'kubernetes'] },
+  { n: 'Nisha K.', role: 'FinOps lead, 6 years', img: '1573497019940-1c28c88b4f3e', t: ['aws', 'azure'] },
+]
+
+const WEEK = [['Mon', 'lab'], ['Tue', 'lab'], ['Wed', 'lab'], ['Thu', 'lab'], ['Fri', 'lab'], ['Sat', 'class'], ['Sun', 'class']]
+
+const FAQ = [
+  ['Do I need an IT background?', 'No. Month 1 starts from cloud basics. If you are completely new to IT, a counsellor will suggest a short warm-up first.'],
+  ['How many hours a week?', 'Live classes are on Saturday and Sunday, 11 am to 2 pm. Practice is Monday to Friday, 10 am to 5 pm, at your own pace.'],
+  ['What if I miss a class?', 'Every class is recorded and up the same night, and your mentor helps you catch up on the lab.'],
+  ['Can I watch a class before I join?', 'Yes. Watch a free recorded class, or ask on WhatsApp to sit in on a live one.'],
+  ['Do I get a certificate?', 'Yes, a certificate employers can verify online. AWS, Azure and Google Cloud exam fees are paid to the exam provider.'],
+  ['Do you guarantee a job?', 'No, and be wary of anyone who does. We give you the skills, a capstone, mock interviews, CV and LinkedIn help, and introductions.'],
+]
+
+/* ---------- Diagrams (code-drawn, one blue element each; plan/15 §11) ---------- */
+const INK = '#0C1226', ACC = '#0057FB'
+function dg(n, rule = '#D9DEEB', muted = '#596077') {
+  const L = (k, x, y, s) => `<image href="${TOOL[k][0]}" x="${x}" y="${y}" width="${s}" height="${s}"/>`
+  if (n === 1) return `<svg class="dg" viewBox="0 0 320 200" role="img" aria-label="One app running on AWS, Azure and Google Cloud">
+    <rect x="105" y="26" width="110" height="38" rx="3" fill="${ACC}"/><text x="160" y="50" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">Your app</text>
+    <path d="M160 64V94M60 94H260M60 94V122M160 94V122M260 94V122" stroke="${INK}" stroke-width="1.5" fill="none"/>
+    <g fill="#fff" stroke="${rule}"><rect x="28" y="122" width="64" height="54" rx="3"/><rect x="128" y="122" width="64" height="54" rx="3"/><rect x="228" y="122" width="64" height="54" rx="3"/></g>
+    <image href="${TOOL.aws[0]}" x="40" y="131" width="40" height="36"/>${L('azure', 144, 133, 32)}${L('gcp', 244, 133, 32)}</svg>`
+  if (n === 2) return `<svg class="dg" viewBox="0 0 320 200" role="img" aria-label="A monthly cloud bill, smaller after optimisation">
+    <text x="40" y="30" fill="${muted}" font-size="13">Monthly cloud bill</text>
+    <rect x="84" y="46" width="64" height="122" fill="#B9C1D4"/><rect x="176" y="92" width="64" height="76" fill="${ACC}"/>
+    <path d="M152 46L172 88" stroke="${INK}" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ah)"/>
+    <path d="M40 168H280" stroke="${INK}" stroke-width="1.5"/>
+    <text x="116" y="188" text-anchor="middle" fill="${INK}" font-size="13">Before</text><text x="208" y="188" text-anchor="middle" fill="${INK}" font-size="13" font-weight="600">After</text></svg>`
+  if (n === 3) return `<svg class="dg" viewBox="0 0 320 200" role="img" aria-label="A pipeline from code through Terraform and Docker to Kubernetes">
+    <g fill="#fff" stroke="${rule}"><rect x="14" y="66" width="56" height="56" rx="3"/><rect x="94" y="66" width="56" height="56" rx="3"/><rect x="174" y="66" width="56" height="56" rx="3"/></g>
+    <rect x="254" y="66" width="56" height="56" rx="3" fill="#fff" stroke="${ACC}" stroke-width="2"/>
+    ${L('gha', 26, 78, 32)}${L('terraform', 106, 78, 32)}${L('docker', 186, 78, 32)}${L('kubernetes', 266, 78, 32)}
+    <g stroke="${INK}" stroke-width="1.5" marker-end="url(#ah)"><path d="M71 94H92"/><path d="M151 94H172"/><path d="M231 94H252"/></g>
+    <g fill="${INK}" font-size="12" text-anchor="middle"><text x="42" y="146">Code</text><text x="122" y="146">Terraform</text><text x="202" y="146">Docker</text><text x="282" y="146">Kubernetes</text></g></svg>`
+  return `<svg class="dg" viewBox="0 0 320 200" role="img" aria-label="Your architecture, reviewed by a panel, then two mock interviews">
+    <rect x="16" y="44" width="136" height="112" rx="3" fill="#fff" stroke="${rule}"/><text x="30" y="66" fill="${muted}" font-size="12">Your architecture</text>
+    <rect x="30" y="80" width="48" height="28" rx="2" fill="none" stroke="${INK}" stroke-width="1.5"/><rect x="92" y="80" width="48" height="28" rx="2" fill="none" stroke="${INK}" stroke-width="1.5"/>
+    <rect x="30" y="116" width="110" height="26" rx="2" fill="${ACC}"/><path d="M78 94H92" stroke="${INK}" stroke-width="1.5"/>
+    <path d="M160 100H180" stroke="${INK}" stroke-width="1.5" marker-end="url(#ah)"/>
+    <circle cx="204" cy="78" r="15" fill="${INK}"/><circle cx="204" cy="122" r="15" fill="${INK}"/>
+    <path d="M197 78l5 5 9-10M197 122l5 5 9-10" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <g fill="${INK}" font-size="13"><text x="228" y="74">Panel</text><text x="228" y="89">review</text><text x="228" y="118">2 mock</text><text x="228" y="133">interviews</text></g></svg>`
+}
+
+/* ---------- Renderers ---------- */
+const $$ = (s, r = document) => [...r.querySelectorAll(s)]
+const labs = (m) => m.labs ? `${m.labs} labs` : 'capstone'
+
+const HEAD = {
+  a: [['Syllabus', '#a-syl'], ['How you learn', '#a-week'], ['Placements', '#a-pl'], ['Pricing', '#']],
+  b: [['Program', '#b-program'], ['Placements', '#b-placements'], ['Pricing', '#'], ['FAQ', '#b-faq']],
+  c: [['Contents', '#c-h1'], ['Placements', '#c-placements'], ['Pricing', '#'], ['FAQ', '#c-faq']],
+}
+$$('[data-header]').forEach((el) => {
+  const links = HEAD[el.dataset.header].map(([t, h]) => `<a href="${h}">${t}</a>`).join('')
+  el.outerHTML = `<header class="hd"><div class="wrap in">
+      <a class="brand" href="#"><img src="${BRAND}finops-mark.webp" alt=""><span><b>FinOps Trainings</b><small>by CloudCadre</small></span></a>
+      <nav class="nav" aria-label="Main">${links}</nav>
+      <div class="r"><a class="login" href="#">Log in</a>
+        <a class="btn btn-line wab" href="https://wa.me/" target="_blank" rel="noopener noreferrer" aria-label="Message us on WhatsApp"><svg class="ico"><use href="#i-wa"/></svg><span>WhatsApp us</span></a></div>
+    </div></header>
+    <nav class="linkrow" aria-label="Sections">${links}</nav>`
+})
+
+$$('[data-tools]').forEach((el) => {
+  el.innerHTML = el.dataset.tools.split(' ').map((k) => `<img src="${TOOL[k][0]}" alt="${TOOL[k][1]}" title="${TOOL[k][1]}">`).join('')
+})
+
+$$('[data-months]').forEach((el) => {
+  const v = el.dataset.months
+  el.innerHTML = MONTHS.map((m) => `<li class="mc">${dg(m.n)}<div class="b">
+      <p class="t-label">${v === 'b' ? `<span><b>Weeks ${m.weeks}</b></span><span>${labs(m)}</span>` : `<b>Month ${m.n}</b> · ${labs(m)}`}</p>
+      <h3 class="t-h3">${m.title}</h3><p class="t-small">${m.line}</p></div></li>`).join('')
+})
+
+$$('[data-syllabus]').forEach((el) => {
+  let w = 0
+  el.innerHTML = MONTHS.map((m, i) => `<details${i === 0 ? ' open' : ''}>
+      <summary><span class="mn">Month ${m.n}</span><span class="tt">${m.title}</span><span class="ct">${m.classes} classes · ${labs(m)}</span></summary>
+      <ol>${m.wk.map(([t, c, l]) => { w++; return `<li><span class="w">Week ${w}</span><span>${t}</span>
+        <span class="c"><span><svg class="ico-l"><use href="#i-video"/></svg>${c}</span>${l ? `<span><svg class="ico-l"><use href="#i-lab"/></svg>${l}</span>` : ''}</span></li>` }).join('')}
+        <li class="end"><span class="w">You finish</span><b>${m.end}</b></li></ol></details>`).join('')
+})
+
+$$('[data-week]').forEach((el) => {
+  el.innerHTML = `<div class="week">${WEEK.map(([d, k]) => `<div class="wd ${k}"><b>${d}</b>${k === 'class' ? 'Live class<br>11 am–2 pm' : 'Lab practice<br>10 am–5 pm'}</div>`).join('')}</div>
+    <div class="legend t-label"><span><i style="background:var(--ink)"></i>Live class with your trainer</span><span><i style="background:var(--acc)"></i>Labs, at your own pace, a mentor checks them</span></div>`
+})
+
+$$('[data-trainers]').forEach((el) => {
+  el.innerHTML = TRAINERS.map((t) => `<li class="tr"><img src="${ph(t.img, 600)}" alt=""><p class="n">${t.n}</p><p class="t-small">${t.role}</p>
+    <div class="tl">${t.t.map((k) => `<img src="${TOOL[k][0]}" alt="${TOOL[k][1]}" title="Teaches ${TOOL[k][1]}">`).join('')}</div></li>`).join('')
+})
+
+function card(p) {
+  const [name, img, lpa, role, co, lg] = p
+  return `<li class="pc"><img src="${cld(img)}" alt="" loading="lazy"><div class="b">
+    <p class="v">₹${lpa}<small>LPA</small></p><p class="n">${name}</p><p class="role">${role}</p>
+    ${lg ? `<img class="co" src="${EMP(lg)}" alt="${co}">` : `<p class="cot">${co}</p>`}</div></li>`
+}
+$$('[data-wall]').forEach((el) => {
+  const n = +el.dataset.wall
+  el.innerHTML = PL.map((p, i) => card(p).replace('<li class="pc"', `<li class="pc"${i >= n ? ' data-extra' : ''}`)).join('')
+  // phones show every card in the sliding row
+  const more = document.createElement('div')
+  more.className = 'wall-more'
+  more.innerHTML = `<button class="btn btn-line" type="button" aria-expanded="false">Show all 15 learners</button>`
+  el.after(more)
+  more.querySelector('button').addEventListener('click', (e) => {
+    const open = el.classList.toggle('open')
+    e.currentTarget.setAttribute('aria-expanded', String(open))
+    e.currentTarget.textContent = open ? 'Show fewer' : 'Show all 15 learners'
+    return
+    e.currentTarget.setAttribute('aria-expanded', String(!open))
+    e.currentTarget.textContent = open ? 'Show all 15 learners' : 'Show fewer'
+  })
+})
+
+$$('[data-faq]').forEach((el) => {
+  el.innerHTML = FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')
+})
+
+$$('[data-track]').forEach((el) => {
+  el.innerHTML = Array.from({ length: 16 }, (_, i) => {
+    const w = i + 1
+    const cls = w === 16 ? 'cap' : [1, 5, 9, 13].includes(w) ? 'm' : ''
+    return `<span class="${cls}"><small>${cls ? `Week ${w}` : w}</small></span>`
+  }).join('')
+})
+
+$$('[data-toc]').forEach((el) => {
+  el.innerHTML = MONTHS.map((m) => `<a href="#c-ch${m.n}"><span class="num">${m.n}</span>
+      <span class="tt"><b>${m.title}</b><small>Weeks ${m.weeks} · ${m.labs ? m.labs + ' labs' : 'capstone and mock interviews'}</small></span>
+      <span class="lg">${m.tools.map((k) => `<img src="${TOOL[k][0]}" alt="">`).join('')}</span></a>`).join('')
+})
+
+$$('[data-chapters]').forEach((el) => {
+  let w = 0
+  el.outerHTML = MONTHS.map((m, i) => `<section class="sec c-ch${i % 2 ? ' flip white' : ''}" id="c-ch${m.n}" aria-labelledby="c-ch${m.n}-h">
+    <div class="wrap c-spread">
+      <div>
+        <p class="c-chnum" aria-hidden="true">${m.n}</p>
+        <p class="t-label"><b>Chapter ${m.n}</b> · Weeks ${m.weeks} · ${m.labs ? m.labs + ' labs' : 'capstone'}</p>
+        <h2 class="t-h2" id="c-ch${m.n}-h">${m.title}</h2>
+        <p class="t-lead">${m.line}.</p>
+        <ol class="c-weeks">${m.wk.map(([t]) => { w++; return `<li><span>Week ${w}</span>${t}</li>` }).join('')}
+          <li class="end"><span>You finish</span><b>${m.end}</b></li></ol>
+      </div>
+      <figure>${dg(m.n, '#E3DED2')}<figcaption><b>Figure ${m.n}.</b> ${m.fig}</figcaption></figure>
+    </div></section>`).join('')
+})
+
+$$('[data-footer]').forEach((el) => {
+  const dark = el.dataset.footer === 'dark'
+  el.outerHTML = `<footer class="ft"><div class="wrap">
+    <div class="cols">
+      <div>${dark ? `<img class="lock" src="${BRAND}finops-lockup.webp" alt="FinOps Trainings by CloudCadre">` : `<a class="brand" href="#"><img src="${BRAND}finops-mark.webp" alt=""><span><b>FinOps Trainings</b><small>by CloudCadre</small></span></a>`}
+        <p style="margin-top:14px;font-size:15px">Live online training in cloud, DevOps and FinOps.</p></div>
+      <div><h4>Program</h4><ul><li><a href="#">Syllabus</a></li><li><a href="#">Placements</a></li><li><a href="#">Pricing</a></li></ul></div>
+      <div><h4>Help</h4><ul><li><a href="#">FAQ</a></li><li><a href="#">Watch a free class</a></li></ul></div>
+      <div><h4>Contact</h4><ul><li><a href="https://wa.me/" target="_blank" rel="noopener noreferrer">WhatsApp</a></li><li><a href="#">Log in</a></li></ul></div>
+    </div>
+    <div class="bot"><span>© 2026 CloudCadre. AWS, Azure, Google Cloud, Kubernetes and other marks belong to their owners.</span><span>Privacy · Terms · Refunds</span></div>
+  </div></footer>`
+})
+
+/* ---------- A: "On this page" follows the scroll ---------- */
+const tocLinks = $$('.a-toc a')
+const io = new IntersectionObserver((es) => {
+  es.forEach((e) => { if (e.isIntersecting) tocLinks.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)) })
+}, { rootMargin: '-30% 0px -60% 0px' })
+$$('.a-main > section').forEach((s) => io.observe(s))
+
+/* ---------- Toolbar ---------- */
+const params = new URLSearchParams(location.hash.slice(1))
+function setGroup(grp, v) {
+  $$(`[data-grp="${grp}"] button`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)))
+  if (grp === 'dir') document.body.dataset.dir = v
+  if (grp === 'w') document.getElementById('frame').style.setProperty('--w', v)
+  params.set(grp, v); history.replaceState(null, '', '#' + params)
+}
+$$('.tb [data-grp] button').forEach((b) => b.addEventListener('click', () => { setGroup(b.parentElement.dataset.grp, b.dataset.v); if (b.parentElement.dataset.grp === 'dir') scrollTo(0, 0) }))
+if (params.get('dir')) setGroup('dir', params.get('dir'))
+if (params.get('w')) setGroup('w', params.get('w'))
+document.getElementById('notes-btn').addEventListener('click', (e) => {
+  const on = document.body.classList.toggle('show-notes')
+  e.currentTarget.setAttribute('aria-pressed', String(on))
+})
+</script>
+</body>
+</html>

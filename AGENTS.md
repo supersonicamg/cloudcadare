@@ -10,4 +10,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## UI work
 
-Before building or changing any screen, read [`plan/15-design-and-ux-guide.md`](plan/15-design-and-ux-guide.md) (version 12) and open the layout reference, `plan/mockups/home-v11.html` (its colours and logo are old). Visual decisions there are final; where older mockups (including `homepage-v9.html`) disagree on visuals, the guide wins.
+Before building or changing any screen, read [`plan/15-design-and-ux-guide.md`](plan/15-design-and-ux-guide.md) (version 13) and open the reference build, `plan/mockups/home-v15.html` with hero 1, "Four months" (`#h=1`). It covers the public marketing pages; the learner area, checkout, sign-in and admin keep version 12 (`plan/archive/15-design-and-ux-guide-v12.md`) until they get their own mockup. Visual decisions there are final; where older mockups (including `home-v11.html` and `homepage-v9.html`) disagree on visuals, the guide wins.

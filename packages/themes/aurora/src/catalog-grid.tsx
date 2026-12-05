@@ -50,7 +50,7 @@ export function CatalogGrid({ courses, plural }: { courses: CourseCardDto[]; plu
           )}
           {courses.length > 12 && (
             <div className="cat-search">
-              <label htmlFor="cat-q" className="sr-only">Search {plural.toLowerCase()}</label>
+              <label htmlFor="cat-q" className="sr">Search {plural.toLowerCase()}</label>
               <input id="cat-q" type="search" value={q} placeholder={`Search ${plural.toLowerCase()}`} onChange={(e) => { setQ(e.target.value); setShown(PAGE) }} />
             </div>
           )}
@@ -58,8 +58,8 @@ export function CatalogGrid({ courses, plural }: { courses: CourseCardDto[]; plu
       )}
 
       {visible.length === 0 ? (
-        <p className="cat-none body">
-          Nothing matches that. <button type="button" className="tlink" onClick={() => { setGroup(''); setQ('') }}>Clear the filter</button>
+        <p className="cat-none">
+          Nothing matches that. <button type="button" className="link" onClick={() => { setGroup(''); setQ('') }}>Clear the filter</button>
         </p>
       ) : (
         <ul className="cat-grid" aria-live="polite">

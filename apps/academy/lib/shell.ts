@@ -31,7 +31,9 @@ export async function getShell(opts: { home?: boolean } = {}) {
   let nav: NavItem[] = aurora
     ? auroraNav
     : catalog ? [{ label: catalog.label, href: catalog.href }] : []
-  let account: { label: string; href: string; viewer?: ViewerInfo } = { label: aurora ? 'Log in' : 'Sign in', href: '/login' }
+  let account: { label: string; href: string; viewer?: ViewerInfo; signup?: NavItem } = aurora
+    ? { label: 'Log in', href: '/login', signup: { label: 'Sign up', href: '/signup' } }
+    : { label: 'Sign in', href: '/login' }
 
   if (access) {
     // Signed in (plan/16 §7, §12): the learner's own links in the bar, everything about the person in the account menu.

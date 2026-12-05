@@ -4,7 +4,7 @@ import { PhoneBar } from './client'
 import { A, WhatsAppIcon, waLink } from './parts'
 import { SubmitButton } from '@educore/ui/submit-button'
 
-// The program page in the home page's look (plan/15 version 11): dark hero with the facts and the fee, then white and
+// The program page in the home page's look (plan/15 version 13): sky hero with the facts and the fee, then white and
 // paper bands. One filled button per view: the hero's, then the one beside the outline (wide screens) or in the bottom
 // bar (phones). Styles in course.css.
 
@@ -45,7 +45,7 @@ function Section({ s, n, open }: { s: SectionDto; n: number; open: boolean }) {
   if (!count) return <div className="empty">{head}</div>
   return (
     <details open={open}>
-      <summary>{head}<span className="t-label">{plural(count, 'lesson')}</span></summary>
+      <summary>{head}<span className="label">{plural(count, 'lesson')}</span></summary>
       {s.lessons.length > 0 && <ul>{s.lessons.map((l) => <Lesson key={l.id} l={l} />)}</ul>}
       {s.children.map((c) => (
         <div key={c.id} className="sub">
@@ -75,11 +75,11 @@ export function CoursePage({ brand, site, course, cta, terms, catalogHref }: Cou
   const tax = offer?.taxIncluded ? `Includes ${offer.taxLabel ?? 'tax'}` : null
   const price = offer && (
     <div className="price">
-      <b className="t-num">{amount}</b>
+      <b className="num">{amount}</b>
       {instalment
         ? <strong>first instalment</strong>
         : offer.compareAtMinor && offer.compareAtMinor > offer.amountMinor ? <s>{money(offer.compareAtMinor, offer.currency)}</s> : null}
-      {tax && <span className="t-label">{tax}</span>}
+      {tax && <span className="label">{tax}</span>}
     </div>
   )
   const action = cta.href
@@ -90,16 +90,16 @@ export function CoursePage({ brand, site, course, cta, terms, catalogHref }: Cou
   const canJoin = Boolean(cta.href || cta.action)
 
   return (
-    <article className="cc cc-course">
-      <section className="chero dark" aria-labelledby="course-h">
+    <article className="mk mk-course">
+      <section className="chero" aria-labelledby="course-h">
         <div className={`wrap chero-in${picture ? '' : ' solo'}`}>
           <div>
-            {catalogHref && <p className="crumb t-label"><A href={catalogHref}>{terms.courses}</A> / {course.title}</p>}
-            <h1 className="t-display" id="course-h">{course.title}</h1>
-            {course.subtitle && <p className="t-lead">{course.subtitle}</p>}
+            {catalogHref && <p className="crumb label"><A href={catalogHref}>{terms.courses}</A> / {course.title}</p>}
+            <h1 className="h1" id="course-h">{course.title}</h1>
+            {course.subtitle && <p className="lead">{course.subtitle}</p>}
             {facts.length > 0 && (
               <ul className="cfacts">
-                {facts.map((f) => <li key={f.label}><span className="t-label">{f.label}</span><b className="t-h3">{f.value}</b></li>)}
+                {facts.map((f) => <li key={f.label}><span className="label">{f.label}</span><b className="h3">{f.value}</b></li>)}
               </ul>
             )}
             {price}
@@ -107,7 +107,7 @@ export function CoursePage({ brand, site, course, cta, terms, catalogHref }: Cou
               {action}
               {wa && <a className="link" href={wa} target="_blank" rel="noopener noreferrer"><WhatsAppIcon />Ask on WhatsApp</a>}
             </div>
-            {cta.note && <p className="t-small note">{cta.note}</p>}
+            {cta.note && <p className="small note">{cta.note}</p>}
           </div>
           {picture && (
             // eslint-disable-next-line @next/next/no-img-element
@@ -119,9 +119,9 @@ export function CoursePage({ brand, site, course, cta, terms, catalogHref }: Cou
       {(course.summary || course.outcomes.length > 0) && (
         <section className="sec" aria-labelledby="about-h">
           <div className="wrap two">
-            <h2 className="t-h2" id="about-h">{course.outcomes.length ? 'What you’ll be able to do' : 'About this course'}</h2>
+            <h2 className="h2" id="about-h">{course.outcomes.length ? 'What you’ll be able to do' : 'About this course'}</h2>
             <div>
-              {course.summary && <p className="t-lead">{course.summary}</p>}
+              {course.summary && <p className="lead">{course.summary}</p>}
               {course.outcomes.length > 0 && <ul className="rows">{course.outcomes.map((o) => <li key={o}>{o}</li>)}</ul>}
             </div>
           </div>
@@ -132,8 +132,8 @@ export function CoursePage({ brand, site, course, cta, terms, catalogHref }: Cou
         <section className="sec inside" aria-labelledby="inside-h">
           <div className="wrap two">
             <div className="side">
-              <h2 className="t-h2" id="inside-h">Inside this course</h2>
-              <p className="t-lead">
+              <h2 className="h2" id="inside-h">Inside this course</h2>
+              <p className="lead">
                 {plural(course.sections.length, 'module')}{total > 0 && ` · ${plural(total, 'lesson')}`}
                 {course.sections.some((s) => s.lessons.some((l) => l.isPreview)) && '. Open any lesson marked “Free preview” without an account.'}
               </p>
@@ -149,7 +149,7 @@ export function CoursePage({ brand, site, course, cta, terms, catalogHref }: Cou
       {course.requirements.length > 0 && (
         <section className="sec" aria-labelledby="req-h">
           <div className="wrap two">
-            <h2 className="t-h2" id="req-h">Before you start</h2>
+            <h2 className="h2" id="req-h">Before you start</h2>
             <ul className="rows">{course.requirements.map((r) => <li key={r}>{r}</li>)}</ul>
           </div>
         </section>

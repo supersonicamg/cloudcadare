@@ -60,15 +60,15 @@ function AccountMenu({ viewer, whatsapp }: { viewer: ViewerInfo; whatsapp: strin
 }
 
 /**
- * Header (plan/15 §10.2). Dark and sticky, 64px (56px on phones). Signed out: logo, four section links, Log in, outline
- * "WhatsApp us". Signed in (plan/16 §7): logo, the learner's links, and ONE account button; WhatsApp help moves into its
+ * Header (plan/15 §10.2, version 13). White and sticky, 68px (58px on phones), a hairline under it. Signed out: logo, the
+ * section links, a round WhatsApp button, Log in and an outline "Sign up". Signed in (plan/16 §7): logo, the learner's links, and ONE account button; WhatsApp help moves into its
  * menu and Log out is its last item. Up to 900px the links move to a visible row of equal tabs under the header (never a
  * hamburger, plan/15 §8). On a tablet that row scrolls away and only the header row stays; on a phone both rows hide on
  * scroll down and return together on scroll up. "Log in" stays in the header row on phones:
  * a learner must be able to sign in from any width. The wrapper is a direct child of the page shell, which is what lets
  * the header stay on screen.
  */
-export function SiteHeader({ brand, nav, account, whatsapp }: { brand: BrandInfo; nav: NavItem[]; account: NavItem & { viewer?: ViewerInfo }; whatsapp: string | null }) {
+export function SiteHeader({ brand, nav, account, whatsapp }: { brand: BrandInfo; nav: NavItem[]; account: NavItem & { viewer?: ViewerInfo; signup?: NavItem }; whatsapp: string | null }) {
   const pathname = usePathname()
   const viewer = account.viewer
 
@@ -83,7 +83,7 @@ export function SiteHeader({ brand, nav, account, whatsapp }: { brand: BrandInfo
 
   return (
     <AutoHide>
-      <div className="cc hd-bar">
+      <div className="mk hd-bar">
         <header className="hd">
           <div className="wrap hd-in">
             {/* Signed in, the logo goes to the dashboard; the home page is still at "/" for anyone who types it. */}
@@ -94,20 +94,21 @@ export function SiteHeader({ brand, nav, account, whatsapp }: { brand: BrandInfo
             <div className="hd-end">
               {viewer ? (
                 <>
-                  {viewer.homeButton && <A href={viewer.homeButton.href} className="hd-wa">{viewer.homeButton.label}</A>}
+                  {viewer.homeButton && <A href={viewer.homeButton.href} className="btn btn-line sm">{viewer.homeButton.label}</A>}
                   <AccountMenu viewer={viewer} whatsapp={whatsapp} />
                 </>
               ) : (
                 <>
+                  {whatsapp && <a className="hd-wa" href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Message us on WhatsApp"><WhatsAppIcon /></a>}
                   <A className="login" href={account.href}>{account.label}</A>
-                  {whatsapp && <a className="hd-wa" href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Message us on WhatsApp"><WhatsAppIcon /><span>WhatsApp us</span></a>}
+                  {account.signup && <A className="btn btn-line sm" href={account.signup.href}>{account.signup.label}</A>}
                 </>
               )}
             </div>
           </div>
         </header>
       </div>
-      <div className="cc sn-wrap">
+      <div className="mk sn-wrap">
         <nav className="subnav" aria-label="Main, short">
           <ul style={{ '--n': nav.length } as CSSProperties}>
             {nav.map((n) => <li key={n.href + n.label}><A href={n.href} aria-current={here(n.href)}>{n.shortLabel ?? n.label}</A></li>)}

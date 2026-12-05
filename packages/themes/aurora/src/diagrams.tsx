@@ -1,96 +1,114 @@
-import type { ReactNode } from 'react'
-import type { DiagramKey, LogoKey } from '@educore/ui/theme'
+'use client'
 
-// "What you build" drawings (plan/15 §11). Made in code, never generated images: a generated image cannot show an exact
-// claim, never matches the others in style and garbles labels. viewBox 320 x 200, shown at 8:5 on a tile.
-// Lines are ink at 1.5, tiles are white with a hairline, the site font for labels, and at most ONE blue element per
-// drawing: the thing that matters (the "After" bar, the design you defend). Tool logos come from the shared sprite (packages/ui/src/sprite.ts).
-// No invented numbers inside a drawing (no "-32%").
-const INK = '#0C1226'
-const MUTED = '#596077'
-const RULE = '#D9DEEB'
-const BLUE = '#0057FB'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import type { MonthDrawing } from '@educore/ui/theme'
+import { TopicIcon } from './topics'
 
-const Logo = ({ k, x, y, size }: { k: LogoKey; x: number; y: number; size: number }) => <use href={`#lg-${k}`} x={x} y={y} width={size} height={size} />
-const Tile = ({ x, y, w, h }: { x: number; y: number; w: number; h: number }) => <rect x={x} y={y} width={w} height={h} rx={3} fill="#fff" stroke={RULE} />
-const Arrow = ({ id }: { id: string }) => (
-  <marker id={id} viewBox="0 0 10 10" refX={9} refY={5} markerWidth={7} markerHeight={7} orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill={INK} /></marker>
-)
+// The four month drawings of the hero's story card (plan/15 §10.3, §11). Made in code, never generated images, because
+// an image cannot show an exact claim. Each drawing is built in steps: `k` is how many steps have happened, and the
+// drawing carries the classes s1..sk, so the CSS can show each step. At the last step every drawing reads on its own
+// (reduced motion, screenshots, no JavaScript). All words and figures come from the content (`MonthDrawing`).
 
-function Frame({ label, children }: { label: string; children: ReactNode }) {
-  return <svg className="dg" viewBox="0 0 320 200" role="img" aria-label={label}>{children}</svg>
+/** When each step lands, in ms after the slide opens. The last one is early enough that nothing sits still for long. */
+const AT: Record<MonthDrawing['kind'], number[]> = {
+  clouds: [100, 650, 1300, 1650, 2300],
+  bill: [250, 900, 1500, 2100, 2750],
+  pipeline: [200, 750, 1300, 1850, 2450],
+  review: [300, 780, 1260, 1740, 2220, 2700],
+}
+export const stepTimes = (d: MonthDrawing) => AT[d.kind]
+/** Past the last step: every step shown. */
+export const ALL_STEPS = 99
+
+const inr = (n: number) => '₹' + n.toLocaleString('en-IN')
+const steps = (k: number) => Array.from({ length: Math.min(k, 6) }, (_, i) => `s${i + 1}`).join(' ')
+
+/** A number that counts down to a new value (never up: a restart jumps back at once). */
+function useCountTo(value: number) {
+  const [shown, setShown] = useState(value)
+  const from = useRef(value)
+  useEffect(() => {
+    const start = from.current
+    if (value >= start || matchMedia('(prefers-reduced-motion: reduce)').matches) { from.current = value; setShown(value); return }
+    const t0 = performance.now()
+    let frame = 0
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - t0) / 650)
+      const v = Math.round((start - (start - value) * (1 - Math.pow(1 - k, 3))) / 100) * 100
+      from.current = k >= 1 ? value : v
+      setShown(k >= 1 ? value : v)
+      if (k < 1) frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [value])
+  return shown
 }
 
-/** Month 1: one app wired to three clouds. */
-function Clouds() {
-  return (
-    <Frame label="One app running on AWS, Azure and Google Cloud">
-      <rect x={105} y={26} width={110} height={38} rx={3} fill={INK} />
-      <text x={160} y={50} textAnchor="middle" fill="#fff" fontSize={14} fontWeight={600}>Your app</text>
-      <path d="M160 64V94M60 94H260M60 94V122M160 94V122M260 94V122" stroke={INK} strokeWidth={1.5} fill="none" />
-      {([['aws', 28], ['azure', 128], ['gcp', 228]] as const).map(([k, x]) => (
-        <g key={k}><Tile x={x} y={122} w={64} h={54} /><Logo k={k} x={x + 14} y={132} size={36} /></g>
-      ))}
-    </Frame>
-  )
-}
+const CLOUD_X = [80, 200, 320]
+const CLOUD_PATHS = CLOUD_X.map((x) => `M${x} 76 C${x} 122 200 108 200 150`)
+const CLOUDS = ['aws', 'azure', 'gcp'] as const
 
-/** Month 2: the same bill before and after. The blue bar is the saving. */
-function Bill() {
+function Clouds({ k }: { k: number }) {
   return (
-    <Frame label="A monthly cloud bill, cut down after optimisation">
-      <defs><Arrow id="ah-bill" /></defs>
-      <text x={40} y={30} fill={MUTED} fontSize={13}>Monthly cloud bill</text>
-      <rect x={84} y={46} width={64} height={122} fill="#C3C9D8" />
-      <rect x={176} y={92} width={64} height={76} fill={BLUE} />
-      <path d="M152 46L172 88" stroke={INK} strokeWidth={1.5} strokeDasharray="4 4" fill="none" markerEnd="url(#ah-bill)" />
-      <path d="M40 168H280" stroke={INK} strokeWidth={1.5} />
-      <text x={116} y={188} textAnchor="middle" fill={INK} fontSize={13}>Before</text>
-      <text x={208} y={188} textAnchor="middle" fill={INK} fontSize={13} fontWeight={600}>After</text>
-    </Frame>
-  )
-}
-
-/** Month 3: code, Terraform, Docker, Kubernetes. */
-function Pipeline() {
-  const steps = [['github', 'Code', 14], ['terraform', 'Terraform', 94], ['docker', 'Docker', 174], ['kubernetes', 'Kubernetes', 254]] as const
-  return (
-    <Frame label="A pipeline from code through Terraform and Docker to Kubernetes">
-      <defs><Arrow id="ah-pipe" /></defs>
-      {steps.map(([k, label, x]) => (
-        <g key={k}>
-          <Tile x={x} y={66} w={56} h={56} />
-          <Logo k={k} x={x + 12} y={78} size={32} />
-          <text x={x + 28} y={150} textAnchor="middle" fill={INK} fontSize={12}>{label}</text>
+    <svg className={`vz vz-c ${steps(k)}`} viewBox="0 0 400 200" role="img" aria-label="AWS, Azure and Google Cloud joining into one live app">
+      {CLOUD_PATHS.map((d, i) => <path key={d} d={d} style={{ '--i': i } as CSSProperties} />)}
+      {CLOUD_PATHS.map((d, i) => <circle key={d} className="pk" r={5} style={{ offsetPath: `path('${d}')`, '--i': i } as CSSProperties} />)}
+      {CLOUDS.map((c, i) => (
+        <g key={c} className="coin" style={{ '--i': i } as CSSProperties}>
+          <circle className="bg" cx={CLOUD_X[i]} cy={44} r={32} />
+          <use href={`#lg-${c}`} x={CLOUD_X[i]! - 18} y={26} width={36} height={36} />
         </g>
       ))}
-      <g stroke={INK} strokeWidth={1.5} fill="none" markerEnd="url(#ah-pipe)"><path d="M71 94H92" /><path d="M151 94H172" /><path d="M231 94H252" /></g>
-    </Frame>
+      <g className="app"><rect className="box" x={125} y={150} width={150} height={44} rx={12} /><text x={200} y={178} textAnchor="middle">Your app</text></g>
+      <g className="live"><rect x={288} y={158} width={72} height={28} rx={14} /><circle cx={304} cy={172} r={5} /><text x={316} y={177}>Live</text></g>
+    </svg>
   )
 }
 
-/** Month 4: your architecture, a panel review, two mock interviews. The blue bar is the design you defend. */
-function Review() {
+function Bill({ d, k }: { d: Extract<MonthDrawing, { kind: 'bill' }>; k: number }) {
+  const cut = (i: number) => d.cuts[i]?.amount ?? 0
+  const after = [d.total, d.total - cut(0), d.total - cut(0) - cut(1)] as const
+  const target = k >= 4 ? after[2] : k >= 2 ? after[1] : after[0]
+  const shown = useCountTo(target)
+  const saving = cut(0) + cut(1)
+  const bar = { '--w1': `${(after[1] / d.total) * 100}%`, '--w2': `${(after[2] / d.total) * 100}%` } as CSSProperties
   return (
-    <Frame label="Your architecture, reviewed by a panel, then two mock interviews">
-      <defs><Arrow id="ah-rev" /></defs>
-      <rect x={16} y={44} width={136} height={112} rx={3} fill="#fff" stroke={RULE} />
-      <text x={30} y={66} fill={MUTED} fontSize={12}>Your architecture</text>
-      <rect x={30} y={80} width={48} height={28} rx={2} fill="none" stroke={INK} strokeWidth={1.5} />
-      <rect x={92} y={80} width={48} height={28} rx={2} fill="none" stroke={INK} strokeWidth={1.5} />
-      <rect x={30} y={116} width={110} height={26} rx={2} fill={BLUE} />
-      <path d="M78 94H92" stroke={INK} strokeWidth={1.5} />
-      <path d="M160 100H180" stroke={INK} strokeWidth={1.5} fill="none" markerEnd="url(#ah-rev)" />
-      <circle cx={204} cy={78} r={15} fill={INK} /><circle cx={204} cy={122} r={15} fill={INK} />
-      <path d="M197 78l5 5 9-10M197 122l5 5 9-10" stroke="#fff" strokeWidth={2.2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <g fill={INK} fontSize={13}><text x={228} y={74}>Panel</text><text x={228} y={89}>review</text><text x={228} y={118}>2 mock</text><text x={228} y={133}>interviews</text></g>
-    </Frame>
+    <div className={`vz vz-b ${steps(k)}`} style={bar} role="img" aria-label={`${d.title}: cut from ${inr(d.total)} to ${inr(after[2])}`}>
+      <p className="tot"><span>{d.title}</span><b>{inr(shown)}</b></p>
+      <span className="bar"><i /></span>
+      <ul>{d.cuts.slice(0, 2).map((c) => <li key={c.label}><span>{c.label}</span><b>−{inr(c.amount)}</b></li>)}</ul>
+      <p className="save">You save {inr(saving)} a month</p>
+    </div>
   )
 }
 
-const DIAGRAMS: Record<DiagramKey, () => ReactNode> = { clouds: Clouds, bill: Bill, pipeline: Pipeline, review: Review }
+const PIPE = [['cicd', 'Push'], ['docker', 'Package'], ['terraform', 'Build'], ['kubernetes', 'Run']] as const
 
-export function Diagram({ k }: { k: DiagramKey }) {
-  const D = DIAGRAMS[k]
-  return <D />
+function Pipeline({ k }: { k: number }) {
+  return (
+    <div className={`vz vz-p ${steps(k)}`} role="img" aria-label="Code goes from a push through Docker and Terraform to Kubernetes">
+      <span className="line"><b /></span>
+      {PIPE.map(([t, label], i) => <div key={t} className={`nd n${i + 1}`}><span><TopicIcon topic={t} size={30} /></span><small>{label}</small></div>)}
+      <p className="ok">✓ 4 of 4 pods ready</p>
+    </div>
+  )
+}
+
+function Review({ d, k }: { d: Extract<MonthDrawing, { kind: 'review' }>; k: number }) {
+  return (
+    <ul className={`vz vz-r ${steps(k)}`} aria-label={d.checks.join(', ')}>
+      {d.checks.map((c, i) => <li key={c} className={i < k ? 'on' : undefined}><i />{c}</li>)}
+      <li className="ready">{d.done}</li>
+    </ul>
+  )
+}
+
+export function Drawing({ d, k }: { d: MonthDrawing; k: number }) {
+  switch (d.kind) {
+    case 'clouds': return <Clouds k={k} />
+    case 'bill': return <Bill d={d} k={k} />
+    case 'pipeline': return <Pipeline k={k} />
+    case 'review': return <Review d={d} k={k} />
+  }
 }

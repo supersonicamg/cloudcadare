@@ -62,8 +62,11 @@ export interface ViewerInfo {
 export interface SiteLayoutProps {
   brand: BrandInfo
   nav: NavItem[]
-  /** Where the primary header action points (sign in, or the learner dashboard when signed in). `viewer` is set when signed in. */
-  account: { label: string; href: string; viewer?: ViewerInfo }
+  /**
+   * Where the primary header action points (sign in, or the learner dashboard when signed in). `viewer` is set when
+   * signed in; `signup`, when given, is a second action for visitors without an account.
+   */
+  account: { label: string; href: string; viewer?: ViewerInfo; signup?: NavItem }
   site?: SiteContent
   children: ReactNode
 }
@@ -76,52 +79,93 @@ export interface AuthLayoutProps {
 
 export interface HomeImage { src: string; alt: string }
 
-/** The "What you build" drawings. Built in code by the theme; content only picks one (plan/15 §11). */
-export type DiagramKey = 'clouds' | 'bill' | 'pipeline' | 'review'
+/** A tool or step of the program. Themes ship the artwork (a platform logo, or a drawn icon) and the name. */
+export type TopicKey = 'aws' | 'azure' | 'gcp' | 'finops' | 'terraform' | 'docker' | 'kubernetes' | 'cicd' | 'capstone' | 'panel' | 'interview' | 'cv'
 
-/** One month of the program: a card with a drawing of what you build, a label, a title and one short line (plan/15 §10.5). */
+/**
+ * The small moving drawing of what a month builds. Built in code by the theme; content picks one and gives it its words
+ * and figures, so no figure is ever written into a theme.
+ */
+export type MonthDrawing =
+  | { kind: 'clouds' }
+  | { kind: 'bill'; title: string; total: number; cuts: Array<{ label: string; amount: number }> }
+  | { kind: 'pipeline' }
+  | { kind: 'review'; checks: string[]; done: string }
+
 export interface ProgramMonth {
-  /** 1 to 4. Shown as "Month 1". */
+  /** 1 to 4. Shown as "Month 1"; `#month-1` on the home page opens it. */
   n: number
-  /** After the dot in the label, e.g. "12 labs" or "capstone". */
-  meta: string
+  /** Two or three words for the hero's month tabs: "Three clouds". */
+  short: string
   /** What you build, outcome first: "One app on three clouds". */
   title: string
-  /** The topics in about six words. Hidden on phones. */
-  line: string
-  diagram: DiagramKey
+  /** Number of labs; 0 for a month without any (the capstone). */
+  labs: number
+  /** The thing you finish the month with, one line. */
+  project: string
+  drawing: MonthDrawing
+  modules: Array<{ topic: TopicKey; title: string; note?: string }>
+}
+
+/** One lab on the home page: a short terminal screen and what the task is. */
+export interface LabCard {
+  topic: TopicKey
+  title: string
+  month: number
+  minutes: number
+  note: string
+  screen: Array<{ kind: 'cmd' | 'out' | 'ok'; text: string }>
 }
 
 /** One day of the week in the batch ticket. `class` and `lab` carry a short time; a `free` day shows a dash. */
 export interface BatchDay { day: string; kind: 'class' | 'lab' | 'free'; time?: string[] }
 
 /**
- * Home page copy as one typed object (CloudCadre sells one program, CEAP; plan/15 v11). Every section is optional
- * and is skipped when absent, so an academy never shows a section it has no verified content for. These sections map
- * one to one onto the CMS block types in plan/05 §4. Every unit is a picture, one big value and one short line.
+ * Home page copy as one typed object (CloudCadre sells one program, CEAP; plan/15 v13, "In motion"). Every section is
+ * optional and is skipped when absent, so an academy never shows a section it has no verified content for. These
+ * sections map one to one onto the CMS block types in plan/05 §4. A link starting with `#` stays on the page;
+ * `#month-2` also opens that month in the program section.
  */
 export interface HomeContent {
   hero: {
     /** The H1: at most 8 words, plain, names the outcome. */
     headline: string
     lead: string
-    /** Facts that answer when and what time. The fee is not one of them: it lives in `batch`, shown on the pricing page. */
+    /** Facts such as class times, used by sign-up. The batch date and fee are not among them: they live in `batch`. */
     facts: Array<{ label: string; value: string }>
-    /** The one filled button of the page. The phone action bar goes to the same place. */
+    /** The one filled button. The closing band and the phone action bar go to the same place. */
     primaryCta: NavItem
-    /** The hero picture: it fills the right side and fades into the dark on its left edge. No caption on it. */
-    photo: { src: string; alt: string; /** CSS object-position, to keep the subject in view when cropped. */ position?: string }
+    /** The text link beside it. */
+    more: NavItem
   }
   /** A photo beside the sign in and sign up forms (hidden on phones). Without one, the form is the whole page. */
   authPhoto?: { src: string; alt: string }
-  /** Where the syllabus PDF can be downloaded. The "Full syllabus (PDF)" link is hidden until this is set. */
+  /** Where the syllabus PDF can be downloaded. Until it is set, the program section links to `program.outline`. */
   syllabusHref?: string
+  /** Big numbers that count up, then the tools. Each number and each tool is a link. */
+  numbers?: {
+    items: Array<{ value: number; label: string; href: string }>
+    toolsTitle: string
+    tools: Array<{ topic: TopicKey; month: number }>
+  }
+  program?: {
+    title: string
+    lead: string
+    /** The full outline, normally the program page. */
+    outline: NavItem
+    months: ProgramMonth[]
+  }
+  /** The same steps for every topic. Each card is a link. */
+  how?: {
+    title: string
+    lead: string
+    steps: Array<{ icon: 'live' | 'lab' | 'check' | 'replay'; title: string; text: string; link: NavItem }>
+  }
+  labs?: { title: string; lead: string; items: LabCard[] }
   placements?: {
     title: string
-    /** Counted from the list: "15 learners · 12 companies · up to ₹29 LPA". `prefix` goes before the bold value. */
-    stats: Array<{ prefix?: string; value: string; label?: string }>
-    /** Employer logos for the section head, in grey. */
-    logos: Array<{ src: string; alt: string; size?: 'tall' | 'heavy' }>
+    /** Counted from the list. `prefix` and `suffix` wrap the number: "₹29 LPA". */
+    stats: Array<{ value: number; label: string; prefix?: string; suffix?: string }>
     footnote: string
     items: Array<{
       name: string
@@ -135,17 +179,14 @@ export interface HomeContent {
       logo?: string
     }>
   }
-  /** `goal` is not shown on the home page: the learner dashboard uses it for the flag on the last step of its climb. */
-  program?: { title: string; goal?: string; months: ProgramMonth[] }
-  how?: {
-    title: string
-    /** Four number tiles: photo, one big number, three or four words. */
-    tiles: Array<{ image: HomeImage; value: string; line: string }>
-  }
+  /** The closing band before the footer: the filled button again, and a question on WhatsApp. */
+  end?: { title: string; lead: string; askLabel: string }
   /** The next batch and its fee. Shown on the pricing page; the home page only uses `bar`. */
   batch?: {
     /** The H1 of the pricing page. */
     title: string
+    /** The start date in short, "12 Jan", for places without the calendar (sign-up). */
+    date: string
     /** "January 2027" */
     month: string
     /** "12" */
@@ -158,14 +199,16 @@ export interface HomeContent {
     /** Questions about paying, under the ticket. */
     faqTitle: string
     faq: Array<{ question: string; answer: string }>
-    /** Home page phone action bar: "Next batch 12 Jan" over the class times, and the short button label. No price. */
+    /** Home page phone action bar: two short lines and the button label. No date, no price. */
     bar: { title: string; line: string; label: string }
   }
   talk?: {
     faqTitle: string
+    faqLead: string
     /** The text WhatsApp opens with. The number itself comes from the academy's contact settings. */
     whatsappMessage?: string
-    faq: Array<{ question: string; answer: string }>
+    /** `link` follows the answer, for example "Check a certificate". */
+    faq: Array<{ question: string; answer: string; link?: NavItem }>
   }
 }
 

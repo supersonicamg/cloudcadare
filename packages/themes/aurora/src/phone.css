@@ -1,5 +1,5 @@
 /* CloudCadre on a phone (plan/15 §8). This is its own design, not the wide page squeezed: the picture opens the page,
-   money has its own row, card grids become sliding rows with the next card peeking in, and the week is two plain lines.
+   card grids become sliding rows with the next card peeking in, and the week is two plain lines.
    Everything here acts at phone width only. Loaded after site.css and home.css. The hiding navbar is in
    packages/ui (auto-hide.tsx and styles.css), because the learner area uses it too.
 
@@ -30,11 +30,6 @@
     .hero .t-lead { margin-top: 12px; }
     .hfacts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin-top: 20px; }
     .hfacts li { gap: 2px; }
-    /* The money row: what you start with, large, on its own line. */
-    .hfacts .money { grid-column: 1 / -1; grid-template-columns: 1fr auto; align-items: center; column-gap: 16px; padding-block: 12px; border-block: 1px solid var(--on-dark-rule); }
-    .hfacts .money span { grid-area: 1 / 1; color: #fff; font-size: var(--t-small); font-weight: 600; }
-    .hfacts .money small { grid-area: 2 / 1; margin: 0; }
-    .hfacts .money b { grid-area: 1 / 2 / span 2; font-size: 28px; letter-spacing: -.03em; line-height: 1; }
     .hero-act { flex-direction: column; align-items: stretch; gap: 4px; margin-top: 18px; }
     .hero-act .link { justify-content: center; }
 
@@ -59,7 +54,7 @@
 
     .nums > li { width: 68cqi; }
 
-    /* ---------- Next batch: the week as seven markers and two plain lines ---------- */
+    /* ---------- Batch ticket (pricing page): the week as seven markers and two plain lines ---------- */
     .ticket > div { padding: 20px 16px; }
     .week .cell { height: 10px; overflow: hidden; font-size: 0; }
     .slots { display: grid; gap: 10px; margin-top: 16px; }

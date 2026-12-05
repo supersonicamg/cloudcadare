@@ -33,11 +33,11 @@ const logo = (file: string) => `/cloudcadre/logos/${file}.svg`
 const MONIKA = 'v1779776907/finops/partners/ot1kjhdy0fjn8cym60q6'
 
 
-// Order of the sections on the home page (plan/15 §4): placements, program, how classes work, batch, FAQ.
+// Order of the sections on the home page (plan/15 §4): placements, program, how classes work, FAQ. Fees have their own page.
 export const auroraNav: NavItem[] = [
   { label: 'Placements', href: '/#placements' },
   { label: 'Program', href: '/#program' },
-  { label: 'Fees and dates', shortLabel: 'Fees', href: '/#batch' },
+  { label: 'Pricing', href: '/pricing' },
   { label: 'FAQ', href: '/#faq' },
 ]
 
@@ -46,7 +46,7 @@ export const auroraSite: SiteContent = {
     { title: 'Program', links: [
       { label: 'Placements', href: '/#placements' },
       { label: 'What you build', href: '/#program' },
-      { label: 'Fees and dates', href: '/#batch' },
+      { label: 'Pricing', href: '/pricing' },
     ] },
     { title: 'Help', links: [
       { label: 'FAQ', href: '/#faq' },
@@ -65,14 +65,13 @@ export const auroraHome: HomeContent = {
   hero: {
     headline: 'Become a cloud engineer in 4 months.',
     lead: 'Live online classes in AWS, Azure, DevOps and FinOps.',
-    // The answers to when, what time and how much. The date is INVENTED.
+    // The answers to when and what time. The fee is on /pricing only. The date is INVENTED.
     facts: [
       { label: 'Next batch', value: '12 Jan' },
       { label: 'Weekend classes', value: '11 am–2 pm' },
-      { label: 'Start with', value: '₹80,000', note: 'first instalment' },
     ],
-    // The hero button goes to the batch ticket, so the visitor sees the date and the price before paying.
-    primaryCta: { label: 'Join the 12 Jan batch', href: '/#batch' }, // INVENTED date
+    // The hero button goes to the pricing page, so the visitor sees the date and the price before paying.
+    primaryCta: { label: 'Join the 12 Jan batch', href: '/pricing' }, // INVENTED date
     // STOCK placeholder: a small class working on laptops. Replace with a real photo of a CloudCadre lab or live class
     // (plan/15 §12); it fades into the dark on its left edge, so pick one whose subject sits on the right.
     photo: { src: photo('1522202176988-66273c2fd55f', 1400), alt: 'A small live class with laptops', position: '62% 35%' },
@@ -145,9 +144,9 @@ export const auroraHome: HomeContent = {
     ],
   },
 
-  // The batch date is INVENTED: confirm it with the owner. The class times, practice hours and first instalment are theirs.
+  // Shown on /pricing. The batch date is INVENTED: confirm it with the owner. The class times, practice hours and first instalment are theirs.
   batch: {
-    title: 'Next batch',
+    title: 'Pricing',
     month: 'January 2027',
     day: '12',
     length: '4 months, live online',
@@ -163,7 +162,11 @@ export const auroraHome: HomeContent = {
     fee: { title: 'Start with', amount: '₹80,000', per: 'first instalment', alt: 'UPI, card, net banking' },
     // /courses until the program page exists (plan/15 §15).
     join: { label: 'Join the 12 Jan batch', href: '/courses' },
-    bar: { title: 'Start with ₹80,000', line: '12 Jan batch', label: 'Join batch' },
+    faqTitle: 'Questions about paying',
+    faq: [
+      { question: 'Do I pay the whole fee at once?', answer: 'No. You start with a first instalment of ₹80,000. Ask a counsellor about the later instalments.' },
+    ],
+    bar: { title: 'Next batch 12 Jan', line: 'Weekend classes, 11 am–2 pm', label: 'Join batch' }, // INVENTED date
   },
 
   talk: {
@@ -172,7 +175,6 @@ export const auroraHome: HomeContent = {
     // Check each answer against CloudCadre's real policies before launch (hours, recordings, exam fees).
     faq: [
       { question: 'Do I need an IT background?', answer: 'No. Month 1 starts from cloud basics. If you are completely new to IT, a counsellor will suggest a short warm-up first.' },
-      { question: 'Do I pay the whole fee at once?', answer: 'No. You start with a first instalment of ₹80,000. Ask a counsellor about the later instalments.' },
       { question: 'How many hours a week?', answer: 'Live classes are on Saturday and Sunday, 11 am to 2 pm. Practice is Monday to Friday, 10 am to 5 pm.' },
       { question: 'What if I miss a class?', answer: 'Every class is recorded and up the same night, and your mentor helps you catch up on the lab.' },
       { question: 'Do I get a certificate?', answer: 'Yes, a CEAP certificate employers can verify online. AWS, Azure and Google Cloud exam fees are paid to the exam provider.' },

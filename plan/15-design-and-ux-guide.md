@@ -100,7 +100,7 @@ How v11 applies it:
 | Placements | Learner photo, square | "₹27 LPA" | Name, role, logo |
 | Program | Diagram of what you build that month | Month title | "Month 1 · 12 labs" and one line |
 | How classes work | Class photo | "30", "34", "1", "2" | "seats in a batch" … |
-| Next batch | Calendar date, weekly timetable | "12", "₹80,000" | "first instalment" |
+| Batch ticket (`/pricing`) | Calendar date, weekly timetable | "12", "₹80,000" | "first instalment" |
 
 **Text budget per marketing section:** one H2, at most one short line under it, and at most 12 words per unit. If a section needs more, it belongs on another page (the program page, the syllabus PDF) or behind a tap.
 
@@ -114,7 +114,7 @@ Sections are **full-width bands**. No inset panels, no rounded section blocks.
 |---|---|---|
 | **Dark** | `#080D1F` | Header, hero, one mid-page band ("How classes work"), footer |
 | **White** | `#FFFFFF` | Content sections |
-| **Paper** | `#F3F5FA` | Collections of white cards (placements), the batch ticket |
+| **Paper** | `#F3F5FA` | Collections of white cards (placements), the batch ticket on `/pricing` |
 
 **Rhythm:** two touching sections never share a surface. Alternate dark / paper / white. Header and hero are both dark and read as one unit; that is the only allowed touch.
 
@@ -123,15 +123,16 @@ Sections are **full-width bands**. No inset panels, no rounded section blocks.
 | # | Section | Surface | Job |
 |---|---|---|---|
 | — | Sticky header (+ link row on phone and tablet) | dark | Navigate, WhatsApp |
-| 1 | Hero: H1, one line, 3 facts, Join + WhatsApp, real learner photo | dark | Say what this is; start |
+| 1 | Hero: H1, one line, 2 facts (no fee), Join + WhatsApp, real learner photo | dark | Say what this is; start |
 | 2 | Where our learners work now (15 real cards + logos) | paper | Prove it works |
 | 3 | What you build in 4 months (4 month cards) | white | Show the program |
 | 4 | How classes work (4 number tiles) | dark | Show how it's taught |
-| 5 | Next batch (ticket: date, week, fee, Join) | paper | When and how much; join |
-| 6 | Questions before you join (FAQ + WhatsApp) | white | Remove doubts; ask on WhatsApp |
+| 5 | Questions before you join (FAQ + WhatsApp) | white | Remove doubts; ask on WhatsApp |
 | — | Footer | dark | |
 
-Section order on any marketing page follows the visitor's questions: **what is it → does it work → what will I learn → how → when and how much → my doubts.**
+**The fee is not on the home page** (owner, 5 Dec 2026). **Pricing page** (`/pricing`): H1 "Pricing" and the batch ticket (paper) → questions about paying + WhatsApp (white). Header, footer and "Join" on the home page lead there.
+
+Section order on any marketing page follows the visitor's questions: **what is it → does it work → what will I learn → how → when → my doubts.** How much is answered on `/pricing`.
 
 ---
 
@@ -219,7 +220,7 @@ Eight roles. Every piece of text on a page uses exactly one of them.
 | Component | Wide | ≤ 900px | ≤ 560px (phone) |
 |---|---|---|---|
 | Header | Logo, 4 links, Log in, "WhatsApp us" | Links move to a **visible link row** under the header | WhatsApp becomes a 44px icon button; header and link row **hide on scroll down, return on scroll up** |
-| Hero | Copy left, photo right (50/50) | Copy first, photo below at 4:3 | Photo first (25svh) fading into the H1; two facts side by side, the money fact on its own row; buttons full width |
+| Hero | Copy left, photo right (50/50) | Copy first, photo below at 4:3 | Photo first (25svh) fading into the H1; two facts side by side; buttons full width |
 | Employer logos | One row beside the head | Wraps | **One sliding line** with faded edges, stopped by the same "Pause sliding" button; never stacked rows |
 | Program page | Dark hero (copy, poster), then two columns; the fee and button stay beside the module list | One column | Same, with the phone action bar; modules start closed when long |
 | Placement wall | 5 per row | 3 per row | **Self-sliding row** of all 15, 232px cards, "Pause sliding" |
@@ -237,7 +238,7 @@ Eight roles. Every piece of text on a page uses exactly one of them.
   - **Swipe and snap** for things read in order (months).
   - Never put the price, the date or the one filled button inside a row.
 - **The first screen holds the H1, the facts and the Join button**, checked down to 360×640. The photo above the H1 is short enough to keep that true.
-- **Sticky action bar:** a slim white bar at the bottom ("Start with ₹80,000" · WhatsApp icon · "Join batch"). It appears only after the hero button scrolls away and hides once the batch section is reached. Show it on phones only.
+- **Sticky action bar:** a slim white bar at the bottom ("Next batch 12 Jan" · WhatsApp icon · "Join batch", no price on the home page). It appears only after the hero button scrolls away. Show it on phones only.
 - **Progressive disclosure:** when a unit has detail that doesn't fit, hide it behind a text-button toggle with `aria-expanded` ("Topics and project"), never behind a hover.
 - **Targets:** at least 44px tall. Main buttons are full width on phones. Hover styles only where there is a pointer (`@media (hover: hover)`); touch gets a pressed state.
 
@@ -274,12 +275,12 @@ Labels are a verb plus an object: "Join the 12 Jan batch", "Ask on WhatsApp". No
 
 ### 10.2 Header
 - Dark, sticky, 64px (56px on phones), 1px on-dark rule at the bottom.
-- Logo mark + "CloudCadre" (600, 19px) · links: Placements, Program, Fees and dates, FAQ · right: "Log in" and an outline "WhatsApp us".
+- Logo mark + "CloudCadre" (600, 19px) · links: Placements, Program, Pricing, FAQ · right: "Log in" and an outline "WhatsApp us".
 - At ≤ 900px the links move to the **link row**: 4 equal tabs, 44px tall, on dark, under the header (it scrolls away; only the header row is sticky).
 
 ### 10.3 Hero (split, real learner)
 - Left, on dark: Display H1 → one Lead line → **facts row** → filled "Join the {date} batch" + WhatsApp text link.
-- **Facts row:** 3 items, each a Label ("Next batch") over an H3 value ("12 Jan"). Values must be the answers to when, what time and how much.
+- **Facts row:** 2 items, each a Label ("Next batch") over an H3 value ("12 Jan"). Values must be the answers to when and what time. No fee.
 - Right: a **real learner's photo**, full height, `object-fit: cover`, with a bottom scrim (`linear-gradient(180deg, transparent, rgba(8,12,12,.88) 70%)`). On the scrim: "₹27 LPA" (Number, white), then "Name, CloudCadre learner · Role, Company" (Small).
 - Only with the learner's written consent. Until then a stock photo, marked.
 
@@ -306,14 +307,14 @@ One white block on paper with three parts separated by dashed rules:
 1. **Calendar:** month and year (Small, 600) → the day as a huge numeral → "4 months, live online" (Label).
 2. **Your week:** a 7-day row (Mon–Sun). Class days are ink cells ("11 am / 2 pm"), practice days are blue cells ("10 am / 5 pm"), free days are `--tile` with "–". A legend under it, plus "Every class is recorded".
 3. **Fee:** "Start with" → "₹80,000" (Number) + "first instalment" (Label) → "UPI, card, net banking" → the filled Join button → WhatsApp text link.
-This is where the price lives on the home page. Never hide the price behind "ask us".
+It sits on `/pricing`, not on the home page. Never hide the price behind "ask us".
 
 ### 10.9 FAQ and WhatsApp
 - **WhatsApp:** one **outline** "Ask on WhatsApp" button, under the heading on wide screens and after the questions on narrow ones. No counsellor name, photo or reply time (owner, 26 Nov 2026).
 - **FAQ:** native `<details>`, all closed, 1px ink top rule, 1px hairlines, question in Body/600, "+" / "–" on the right. 5–6 questions, answers of at most 2 sentences. Must include "Do you guarantee a job?" answered honestly (no).
 
 ### 10.10 Phone action bar
-See §8. White, 1px top rule, soft shadow. Left: "Start with ₹80,000" (Small, 600) over "12 Jan batch" (Label). The program page uses the same bar with its price and its own button. Right: a 48px WhatsApp icon button and a filled "Join batch". Its links are `tabindex="-1"` and `aria-hidden` while it is hidden.
+See §8. White, 1px top rule, soft shadow. Left: "Next batch 12 Jan" (Small, 600) over the class times (Label). The program page uses the same bar with its price and its own button. Right: a 48px WhatsApp icon button and a filled "Join batch". Its links are `tabindex="-1"` and `aria-hidden` while it is hidden.
 
 ### 10.11 Footer
 Dark. Logo + one line ("Live online training in cloud, DevOps and FinOps.") · Program · Help · Contact columns · bottom rule with the trademark line and Privacy · Terms · Refunds.
@@ -395,6 +396,7 @@ Diagrams are **built in code (inline SVG), never generated images**: generated i
 
 | Route | Job | Structure (in v11 units) |
 |---|---|---|
+| `/pricing` | Say what it costs and when it starts | H1 → batch ticket → questions about paying + WhatsApp |
 | `/courses` (catalog) | Send people to CEAP while it's the only program | Redirect to the program page, or one program card (diagram + title + facts). With 2+ programs: month-card-style program cards, logos as filters, no prices on cards |
 | `/courses/[slug]` (program page) | Help someone decide | Split hero (H1, facts with price, Join) → month cards, each expanding to full topics → number tiles → placement wall (filtered to this program) → batch ticket → FAQ + person |
 | `/checkout/[orderId]` | Pay with confidence | Focus layout (logo only). Order summary as facts (program, batch date, price, instalments) beside the payment block. One filled "Pay ₹…" button, WhatsApp help line |
@@ -489,3 +491,4 @@ Rows marked *superseded* are kept for history.
 | 2026-11-26 | The navbar hides on scroll down on phones and returns on scroll up | Owner request |
 | 2026-11-29 | *Supersedes "Ink + saffron":* the theme follows the new logo: ink navy + logo blue, flat colours, gradient only inside the logo | Owner supplied the logo and asked for the theme to follow it |
 | 2026-11-26 | ₹80,000 is always worded as the first instalment, what you start with, never as the whole fee | Owner request |
+| 2026-12-05 | *Supersedes "the price is shown on the home page":* no fee and no "Next batch" section on the home page; both live on `/pricing` | Owner request |

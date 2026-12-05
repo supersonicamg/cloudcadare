@@ -8,17 +8,18 @@ type Content = HomeContent
 
 // CloudCadre home, design guide version 11 (plan/15; reference build plan/mockups/home-v11.html).
 //
-// Brief. One job: say what this is, who it is for, when it starts and what it costs, then let the visitor join or talk to a
-// person. One filled button per view (blue "Join"); WhatsApp is an outline button or a text link. The visitor's
-// questions, in order: what is it -> does it work -> what will I learn -> how is it taught -> when and how much -> my doubts.
+// Brief. One job: say what this is, who it is for and when it starts, then let the visitor join or talk to a
+// person. The fee is not on this page: it lives on /pricing (pricing.tsx; owner, 5 Dec 2026).
+// One filled button per view (blue "Join"); WhatsApp is an outline button or a text link. The visitor's
+// questions, in order: what is it -> does it work -> what will I learn -> how is it taught -> my doubts.
 // Every unit is a picture, one big value and one short line (plan/15 §3). No paragraphs, no arrows in buttons.
 //
 // Surfaces (plan/15 §4), touching sections never share one:
-//   header + hero dark -> placements paper -> program white -> how classes work dark -> batch paper -> FAQ white -> footer dark.
+//   header + hero dark -> placements paper -> program white -> how classes work dark -> FAQ white -> footer dark.
 // On phones this page has its own layout (phone.css).
 // Images are plain <img>: the photos are remote placeholders until the academy has its own (plan/15 §12).
 
-/** 1. Hero: the H1, one line, three facts (when, what time, how much), the one filled button, and a photo that fades into the dark. */
+/** 1. Hero: the H1, one line, the facts (when, what time), the one filled button, and a photo that fades into the dark. */
 function Hero({ c, wa }: { c: Content['hero']; wa: string | null }) {
   return (
     <section className="hero dark" id="hero" aria-labelledby="h1">
@@ -27,10 +28,9 @@ function Hero({ c, wa }: { c: Content['hero']; wa: string | null }) {
         <p className="t-lead">{c.lead}</p>
         <ul className="hfacts">
           {c.facts.map((f) => (
-            <li key={f.label} className={f.note ? 'money' : undefined}>
+            <li key={f.label}>
               <span className="t-label">{f.label}</span>
               <b className="t-h3">{f.value}</b>
-              {f.note && <small className="t-label">{f.note}</small>}
             </li>
           ))}
         </ul>
@@ -153,65 +153,8 @@ function How({ c }: { c: NonNullable<Content['how']> }) {
   )
 }
 
-/**
- * The week as two lines ("Live class · Sat–Sun, 11 am to 2 pm"). Phones show these instead of times squeezed into seven
- * cells. Days of one kind share one time.
- */
-function slots(week: NonNullable<Content['batch']>['week']) {
-  return ([['class', 'Live class'], ['lab', 'Practice']] as const).flatMap(([kind, name]) => {
-    const days = week.filter((d) => d.kind === kind)
-    const first = days[0]
-    if (!first) return []
-    const run = days.every((d, i) => week.indexOf(d) === week.indexOf(first) + i)
-    const when = run && days.length > 1 ? `${first.day}–${days[days.length - 1]!.day}` : days.map((d) => d.day).join(', ')
-    return [{ kind, name, when: first.time ? `${when}, ${first.time.join(' to ')}` : when }]
-  })
-}
-
-/** 5. Next batch: one ticket with three pictures. The date as a calendar, the week as a timetable, the fee as one number. */
-function Batch({ c, wa }: { c: NonNullable<Content['batch']>; wa: string | null }) {
-  return (
-    <section className="sec batch" id="batch" aria-labelledby="bt-h">
-      <div className="wrap">
-        <div className="sh"><h2 className="t-h2" id="bt-h">{c.title}</h2></div>
-        <div className="ticket">
-          <div className="cal">
-            <span className="mo">{c.month}</span>
-            <span className="d">{c.day}</span>
-            <span className="t-label">{c.length}</span>
-          </div>
-          <div>
-            <p className="t-label tk-h">Your week</p>
-            <ul className="week" aria-label="Weekly schedule">
-              {c.week.map((d) => (
-                <li key={d.day} className={d.kind === 'class' ? 'on' : d.kind === 'lab' ? 'lab' : undefined}>
-                  <span className="dn">{d.day}</span>
-                  <span className="cell" aria-label={d.kind === 'free' ? 'free' : undefined}>
-                    {d.time ? <>{d.time[0]}<br />{d.time[1]}</> : '–'}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <dl className="slots">
-              {slots(c.week).map((s) => <div key={s.kind}><dt><i className={`k-${s.kind}`} />{s.name}</dt><dd>{s.when}</dd></div>)}
-            </dl>
-            <p className="legend"><span><i className="k-class" />Live class</span><span><i className="k-lab" />Practice</span><span>Every class is recorded</span></p>
-          </div>
-          <div className="fee">
-            <p className="t-label tk-h">{c.fee.title}</p>
-            <span className="t-num">{c.fee.amount}<small>{c.fee.per}</small></span>
-            <p className="t-small">{c.fee.alt}</p>
-            <A className="btn" href={c.join.href}>{c.join.label}</A>
-            {wa && <a className="link" href={wa} target="_blank" rel="noopener noreferrer"><WhatsAppIcon />Ask on WhatsApp</a>}
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/** 6. Questions before you join: closed questions, and WhatsApp for everything else. */
-function Talk({ c, brand }: { c: NonNullable<Content['talk']>; brand: BrandInfo }) {
+/** 5. Questions before you join: closed questions, and WhatsApp for everything else. */
+export function Talk({ c, brand }: { c: NonNullable<Content['talk']>; brand: BrandInfo }) {
   const wa = waLink(brand, c.whatsappMessage)
   return (
     <section className="sec" id="faq" aria-labelledby="faq-h">
@@ -238,11 +181,10 @@ export function HomePage({ brand, content }: HomePageProps) {
       {content.placements && <Placements c={content.placements} />}
       {content.program && <Program c={content.program} syllabus={content.syllabusHref} />}
       {content.how && <How c={content.how} />}
-      {content.batch && <Batch c={content.batch} wa={wa} />}
       {content.talk && <Talk c={content.talk} brand={brand} />}
       {content.batch && (
-        <PhoneBar title={content.batch.bar.title} line={content.batch.bar.line} trigger="hero-act" until="batch" whatsapp={wa}>
-          <A className="btn" href="/#batch">{content.batch.bar.label}</A>
+        <PhoneBar title={content.batch.bar.title} line={content.batch.bar.line} trigger="hero-act" whatsapp={wa}>
+          <A className="btn" href={content.hero.primaryCta.href}>{content.batch.bar.label}</A>
         </PhoneBar>
       )}
     </div>

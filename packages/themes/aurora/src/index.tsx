@@ -3,12 +3,13 @@ import type { ThemeContract } from '@educore/ui/theme'
 import { AuthLayout, FocusLayout, SiteLayout } from './layout'
 import { CoursePage } from './course'
 import { HomePage } from './home'
+import { PricingPage } from './pricing'
 import { CatalogPage } from './catalog'
 import { NotFoundPage } from './not-found'
 
 // CloudCadre's theme (FinOps Trainings logo): ink navy and white surfaces, one logo-blue accent, Hanken Grotesk.
-// It restyles the shell (announcement bar, header, footer, WhatsApp button, sign-in) the home page and the course page.
+// It restyles the shell (announcement bar, header, footer, WhatsApp button, sign-in), the home page, the pricing page and the course page.
 // The catalogue is a card grid with platform filters; the pages not listed here use the default theme, which reads the same colour tokens and, inside this shell,
 // the same font.
-export const auroraTheme: ThemeContract = { ...defaultTheme, key: 'aurora', SiteLayout, AuthLayout, FocusLayout, HomePage, CatalogPage, CoursePage, NotFoundPage }
+export const auroraTheme: ThemeContract = { ...defaultTheme, key: 'aurora', SiteLayout, AuthLayout, FocusLayout, HomePage, PricingPage, CatalogPage, CoursePage, NotFoundPage }
 export default auroraTheme

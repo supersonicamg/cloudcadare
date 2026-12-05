@@ -105,9 +105,9 @@ export interface HomeContent {
     /** The H1: at most 8 words, plain, names the outcome. */
     headline: string
     lead: string
-    /** Three facts that answer when, what time and how much. A fact with a `note` is the money one: it gets its own row on phones. */
-    facts: Array<{ label: string; value: string; note?: string }>
-    /** The one filled button of the page. Every "Join" button points here or to the batch ticket. */
+    /** Facts that answer when and what time. The fee is not one of them: it lives in `batch`, shown on the pricing page. */
+    facts: Array<{ label: string; value: string }>
+    /** The one filled button of the page. The phone action bar goes to the same place. */
     primaryCta: NavItem
     /** The hero picture: it fills the right side and fades into the dark on its left edge. No caption on it. */
     photo: { src: string; alt: string; /** CSS object-position, to keep the subject in view when cropped. */ position?: string }
@@ -142,7 +142,9 @@ export interface HomeContent {
     /** Four number tiles: photo, one big number, three or four words. */
     tiles: Array<{ image: HomeImage; value: string; line: string }>
   }
+  /** The next batch and its fee. Shown on the pricing page; the home page only uses `bar`. */
   batch?: {
+    /** The H1 of the pricing page. */
     title: string
     /** "January 2027" */
     month: string
@@ -153,7 +155,10 @@ export interface HomeContent {
     /** `title` heads the block ("Start with"), `per` says what the amount is ("first instalment"). */
     fee: { title: string; amount: string; per: string; alt: string }
     join: NavItem
-    /** Phone action bar: "Next batch 12 Jan" over "₹80,000 first instalment", and the short button label. */
+    /** Questions about paying, under the ticket. */
+    faqTitle: string
+    faq: Array<{ question: string; answer: string }>
+    /** Home page phone action bar: "Next batch 12 Jan" over the class times, and the short button label. No price. */
     bar: { title: string; line: string; label: string }
   }
   talk?: {
@@ -262,6 +267,8 @@ export interface ThemeContract {
   HomePage: ComponentType<HomePageProps>
   CatalogPage: ComponentType<CatalogPageProps>
   CoursePage: ComponentType<CoursePageProps>
+  /** Optional: without it there is no /pricing page. Takes the same content as the home page. */
+  PricingPage?: ComponentType<HomePageProps>
   /** Optional: without it the app draws its own plain "page not found". */
   NotFoundPage?: ComponentType<NotFoundPageProps>
 }

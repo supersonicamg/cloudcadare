@@ -16,7 +16,6 @@
   .hero .t-lead { margin-top: 18px; }
   .hfacts { display: flex; flex-wrap: wrap; gap: 20px 40px; margin-top: 36px; }
   .hfacts li { display: grid; align-content: start; gap: 6px; }
-  .hfacts small { margin-top: -4px; }
   .hero-act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 36px; }
   .hero-ph { position: relative; overflow: hidden; background: var(--dark-2); }
   .hero-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
@@ -67,7 +66,7 @@
   .nums .t-num { display: block; margin-top: 16px; font-size: clamp(36px, 3.4cqi, 48px); }
   .nums p { margin-top: 6px; font-size: var(--t-small); color: var(--on-dark); }
 
-  /* ============ 5. next batch: one ticket, three blocks ============ */
+  /* ============ pricing page: the batch ticket, one block in three parts ============ */
   .batch { background: var(--paper); }
   .ticket { display: grid; grid-template-columns: auto minmax(0, 1.4fr) minmax(0, 1fr); border-radius: 3px; background: #fff; }
   .ticket > div { padding: clamp(20px, 2.6cqi, 36px); }
@@ -95,7 +94,7 @@
 
   .slots { display: none; }
 
-  /* ============ 6. questions before you join: the heading and WhatsApp on the left, the FAQ on the right ============ */
+  /* ============ 5. questions before you join: the heading and WhatsApp on the left, the FAQ on the right ============ */
   .faq-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); grid-template-rows: auto 1fr; grid-template-areas: "head faq" "wa faq"; align-items: start; column-gap: 64px; }
   .faq-grid .sh { grid-area: head; }
   .faq-wa { grid-area: wa; justify-self: start; }

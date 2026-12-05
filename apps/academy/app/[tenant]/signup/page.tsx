@@ -23,10 +23,12 @@ async function Content({ searchParams, tenantId, brand, facts }: {
 
 export default async function SignUpPage(props: PageProps<'/[tenant]/signup'>) {
   const { brand, home, bundle } = await getShell()
+  const fee = home?.batch?.fee
+  const facts = home && [...home.hero.facts, ...(fee ? [{ label: fee.title, value: fee.amount, note: fee.per }] : [])]
   return (
     <AuthFrame brand={brand} photo={home?.authPhoto}>
       <Suspense fallback={<><AuthTop brand={brand} /><div className="auth-box" aria-busy /></>}>
-        <Content searchParams={props.searchParams} tenantId={bundle.tenant.id} brand={brand} facts={home?.hero.facts} />
+        <Content searchParams={props.searchParams} tenantId={bundle.tenant.id} brand={brand} facts={facts} />
       </Suspense>
     </AuthFrame>
   )

@@ -13,8 +13,8 @@ const initialsOf = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '?'
 
 /**
- * Everything a public page needs to wrap itself in the academy's theme. `home`: the home page keeps the marketing links
- * for a signed-in person and offers "Dashboard" beside their account button (plan/16 §12).
+ * Everything a public page needs to wrap itself in the academy's theme. `home`: the home and pricing pages keep the
+ * marketing links for a signed-in person and offers "Dashboard" beside their account button (plan/16 §12).
  */
 export async function getShell(opts: { home?: boolean } = {}) {
   const bundle = await requireTenantBundle()

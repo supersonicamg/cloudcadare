@@ -48,6 +48,8 @@ export const getLeadCourseSlug = cache(async (a: Access): Promise<string | null>
 export interface LessonLock { reason: 'sequential' | 'drip'; blockingLessonId: string | null; unlocksAt: string | null }
 export interface LearnLesson {
   id: string; title: string; type: string; durationSeconds: number | null; isPreview: boolean; done: boolean; lock: LessonLock | null
+  /** The topic number as the learner reads it: month, a dot, the place in the month ("2.5"). Computed, never stored. */
+  no: string
 }
 export interface LearnSection { id: string; label: string | null; title: string; lessons: LearnLesson[]; children: LearnSection[] }
 export interface LearnCourse {
@@ -76,10 +78,18 @@ export async function getLearnCourse(a: Access, slug: string): Promise<LearnCour
   const byId = new Map<string, LearnSection & { parentId: string | null }>()
   for (const s of secs.data ?? []) byId.set(s.id, { id: s.id, parentId: s.parent_id, label: s.label, title: s.title, lessons: [], children: [] })
   for (const l of lessons.data ?? []) {
-    byId.get(l.section_id)?.lessons.push({ id: l.id, title: l.title, type: l.type, durationSeconds: l.duration_seconds, isPreview: l.is_preview, done: done.has(l.id), lock: lockOf.get(l.id) ?? null })
+    byId.get(l.section_id)?.lessons.push({ id: l.id, title: l.title, type: l.type, durationSeconds: l.duration_seconds, isPreview: l.is_preview, done: done.has(l.id), lock: lockOf.get(l.id) ?? null, no: '' })
   }
   const roots: LearnSection[] = []
   for (const s of byId.values()) (s.parentId ? byId.get(s.parentId)?.children ?? roots : roots).push(s)
+
+  // Topic numbers: the month's place among the published months, then the topic's place among that month's topics.
+  roots.forEach((m, i) => {
+    const all: LearnLesson[] = []
+    const gather = (s: LearnSection) => { all.push(...s.lessons); s.children.forEach(gather) }
+    gather(m)
+    all.forEach((l, j) => { l.no = `${i + 1}.${j + 1}` })
+  })
 
   const order: LearnLesson[] = []
   const walk = (list: LearnSection[]) => { for (const s of list) { order.push(...s.lessons); walk(s.children) } }

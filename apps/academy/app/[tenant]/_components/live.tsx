@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { dateShort, timeShort } from '@/lib/format'
 import { calendarLink, dayNum, dayWord, isOpenNow, joinOpensAt, monthName, monthYear, weekday, weekdayLong, type ClassSession } from '@/lib/live'
-import type { MaterialLesson } from '@/lib/material'
+import type { MaterialLesson } from '@/lib/topics'
 import { Ic } from './v11'
 import './home-live.css'
 
@@ -101,7 +101,7 @@ export function RecordingCard({ slug, lesson: l, at }: { slug: string; lesson: M
   const link = l.recording === 'link'
   const ready = l.recording !== 'none'
   const notes = l.noteCount ? ` · ${l.noteCount} ${l.noteCount === 1 ? 'note' : 'notes'}` : ''
-  const when = at ? <span className="t-label">{weekdayLong(at)}</span> : null
+  const when = at || l.no ? <span className="t-label">{[at ? weekdayLong(at) : null, l.no ? `Topic ${l.no}` : null].filter(Boolean).join(' · ')}</span> : null
   const state = !ready ? <span className="t-label">Recording on its way</span>
     : link ? <span className="t-label">Opens in Microsoft Teams</span>
     : l.done ? <span className="st"><Ic n="check" />Watched{notes}</span>

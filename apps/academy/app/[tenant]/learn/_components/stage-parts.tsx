@@ -10,7 +10,7 @@ import { useStage } from './stage'
 export function ScrubMarks({ fallbackSeconds }: { fallbackSeconds: number | null }) {
   const s = useStage()
   const total = s.duration || fallbackSeconds || 0
-  const marks = s.notes.filter((n) => n.positionSeconds !== null && total > 0)
+  const marks = s.notes.filter((n) => n.positionSeconds !== null && n.resourceId === s.resourceId && total > 0)
   if (!s.enabled || !marks.length) return null
   return (
     <div className="marks">

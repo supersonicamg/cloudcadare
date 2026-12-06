@@ -17,3 +17,14 @@ export async function enrolInCourse(courseId: string, slug: string, _form: FormD
   }
   redirect(target)
 }
+
+/** Marks a piece of study material as opened (a quiet tick in the topic list). It never blocks finishing the topic. */
+export async function markItemOpened(resourceId: string): Promise<void> {
+  if (!/^[0-9a-f-]{36}$/i.test(resourceId)) return
+  try {
+    const a = await requireMemberAction()
+    await a.db.rpc('record_resource_view', { p_resource: resourceId })
+  } catch {
+    // Not enrolled, or signed out: nothing to record.
+  }
+}

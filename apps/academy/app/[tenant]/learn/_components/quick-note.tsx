@@ -11,7 +11,7 @@ import { useStage } from './stage'
  * Reading and deleting notes happens in the side panel ("My notes").
  */
 export function QuickNote() {
-  const { mode, time, setBox, page, add, lessonId, enabled } = useStage()
+  const { mode, time, setBox, page, add, lessonId, resourceId, enabled } = useStage()
   const [text, setText] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -19,7 +19,7 @@ export function QuickNote() {
   const [now, setNow] = useState(0)
   // The moment the box was opened: the note keeps it even if the video keeps playing while the learner types.
   const [stamp, setStamp] = useState<number | null>(null)
-  const draftKey = `notes-draft:${lessonId}`
+  const draftKey = `notes-draft:${lessonId}${resourceId ? `:${resourceId}` : ''}`
 
   // A draft survives a reload or a closed tab: it is kept in this browser while typing.
   useEffect(() => { const d = localStorage.getItem(draftKey); const t = setTimeout(() => { if (d) setText(d) }, 0); return () => clearTimeout(t) }, [draftKey])
@@ -43,7 +43,7 @@ export function QuickNote() {
   }
   const submit = () => { if (!text.trim()) { setError('Write something first.'); return } void save('note', text.trim()) }
 
-  const where = mode === 'time' ? `at ${clock(stamp ?? now)}` : mode === 'page' ? `on page ${page}` : 'on this lesson'
+  const where = mode === 'time' ? `at ${clock(stamp ?? now)}` : mode === 'page' ? `on page ${page}` : 'on this topic'
   return (
     <section className="qn">
       <div className="qn-h">
@@ -51,7 +51,7 @@ export function QuickNote() {
         {mode === 'time' && <span className="t-label kbd-hint">Press <kbd>N</kbd> while watching</span>}
       </div>
       <textarea id="note-box" ref={setBox} className="in" rows={2} value={text} maxLength={4000}
-        placeholder={mode === 'time' ? 'What do you want to remember from this minute?' : mode === 'page' ? 'What do you want to remember from this page?' : 'What do you want to remember from this lesson?'}
+        placeholder={mode === 'time' ? 'What do you want to remember from this minute?' : mode === 'page' ? 'What do you want to remember from this page?' : 'What do you want to remember from this topic?'}
         onFocus={() => { if (mode === 'time') setStamp(Math.floor(time())) }}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit() } }} />

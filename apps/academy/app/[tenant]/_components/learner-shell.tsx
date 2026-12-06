@@ -13,7 +13,7 @@ import { Ic, V11Frame, Wa, initialsOf, type IconName } from './v11'
  * The learner's app frame (design guide v11, plan/mockups/app-v11.html). Every signed-in learning screen sits inside it,
  * so the four places a student goes are always in the same spot: links in the dark header on a laptop, a visible row of
  * four tabs under it on a tablet, a tab bar at the bottom of a phone. Never a hamburger.
- * Names are the plainest words: Home, My course, Live classes, My notes.
+ * Names are the plainest words: Home, Topics, Live classes, My notes.
  */
 export type LearnerTab = 'home' | 'lessons' | 'live' | 'notes'
 /** A focus screen (a lesson, a quiz): a slim white bar with the way back, where you are, and how far along. */
@@ -29,7 +29,7 @@ export async function LearnerShell({ a, shell, active, focus, children }: { a: A
   const tabs: Array<{ key: LearnerTab; label: string; href: string; icon: IconName }> = [
     { key: 'home', label: 'Home', href: '/dashboard', icon: 'home' },
     ...(slug ? [
-      { key: 'lessons' as const, label: 'My course', href: `/learn/${slug}/material`, icon: 'book' as const },
+      { key: 'lessons' as const, label: 'Topics', href: `/learn/${slug}/topics`, icon: 'book' as const },
       { key: 'live' as const, label: 'Live classes', href: `/learn/${slug}/live`, icon: 'live' as const },
       ...(notes ? [{ key: 'notes' as const, label: 'My notes', href: '/learn/notes', icon: 'note' as const }] : []),
     ] : []),

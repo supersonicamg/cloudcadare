@@ -17,10 +17,13 @@ export function placeOf(sections: LearnSection[] | null | undefined, lessonId: s
   const month = sections && at >= 0 ? sections[at]! : null
   if (!month) return null
   const lessons = flatten(month)
+  const no = lessons.findIndex((l) => l.id === lessonId) + 1
   return {
     month,
     label: month.label || `Month ${at + 1}`,
     lessons,
-    no: lessons.findIndex((l) => l.id === lessonId) + 1,
+    no,
+    /** "2.5": month, then the place in the month. */
+    topicNo: `${at + 1}.${no}`,
   }
 }

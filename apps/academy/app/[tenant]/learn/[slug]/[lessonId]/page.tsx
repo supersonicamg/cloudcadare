@@ -1,12 +1,13 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { z } from 'zod'
 import { describeFile, isFileLessonType, resolvePlayback } from '@educore/core/media'
 import { isEnabled } from '@educore/features'
 import { requireMember } from '@/lib/dal'
 import { getLearnCourse, getLessonContent, getLessonProgress } from '@/lib/learn'
 import { getLessonNotes } from '@/lib/notes'
+import { getTopicItems, resolveOldLesson, ITEM_KIND, type TopicItem } from '@/lib/topic-items'
 import { getShell } from '@/lib/shell'
 import type { LearnLesson } from '@/lib/learn'
 import { LearnerShell } from '../../../_components/learner-shell'
@@ -14,6 +15,8 @@ import { Ic, type IconName } from '../../../_components/v11'
 import { waHref } from '../../../_components/v11-bars'
 import { ImageViewer } from '../../_components/image-viewer'
 import { LessonActions } from '../../_components/lesson-actions'
+import { MarkOpened } from '../../_components/mark-opened'
+import { TopicItems } from '../../_components/topic-items'
 import { KIND, KIND_ICON, dripDate, minutes, placeOf } from '../../_components/lesson-meta'
 import { PdfReader } from '../../_components/pdf-reader'
 import { Prose } from '../../_components/prose'
@@ -25,8 +28,9 @@ import { ScrubMarks } from '../../_components/stage-parts'
 import { VideoPlayer } from '../../_components/video-player'
 import { VideoTools } from '../../_components/video-tools'
 import '../../_components/study.css'
+import '../../_components/topics.css'
 
-export const metadata: Metadata = { title: 'Lesson' }
+export const metadata: Metadata = { title: 'Topic' }
 
 /*
  * The study room. One job: learn this lesson, then move on.
@@ -38,12 +42,17 @@ export const metadata: Metadata = { title: 'Lesson' }
 
 export default async function LessonPage({ params, searchParams }: PageProps<'/[tenant]/learn/[slug]/[lessonId]'>) {
   const { slug, lessonId } = await params
-  const { quiz: quizNotice, t: tParam, page: pageParam } = await searchParams
+  const { quiz: quizNotice, t: tParam, page: pageParam, item: itemParam } = await searchParams
   if (!z.uuid().safeParse(lessonId).success) notFound()
   const a = await requireMember(`/learn/${slug}/${lessonId}`)
   const [shell, lesson, course] = await Promise.all([getShell(), getLessonContent(a, lessonId), getLearnCourse(a, slug)])
   // RLS already hides lessons the member may not see, so a null here also covers "not enrolled and not a free preview".
-  if (!lesson) notFound()
+  if (!lesson) {
+    // An old lesson that was folded into a topic: its address leads to the topic.
+    const topic = await resolveOldLesson(a, lessonId)
+    if (topic) redirect(`/learn/${slug}/${topic}`)
+    notFound()
+  }
 
   // Enrolled: the lesson must belong to the course in the URL. Not enrolled: only a free preview gets this far
   // (RLS), and the course in the URL must be the lesson's own.
@@ -74,11 +83,21 @@ export default async function LessonPage({ params, searchParams }: PageProps<'/[
   const isVideo = lesson.type === 'video' || lesson.type === 'live'
   const imageOn = lesson.type === 'image'
   const notesFeature = isEnabled(a.bundle.features, 'learning.notes')
-  const mode: NoteMode = isVideo ? 'time' : lesson.type === 'pdf' ? 'page' : 'none'
+
+  // Study material under this topic. ?item=<id> opens one in place of the video; a wrong id falls back to the video.
+  const items: TopicItem[] = lock ? [] : await getTopicItems(a, lesson.id)
+  const itemId = typeof itemParam === 'string' && z.uuid().safeParse(itemParam).success ? itemParam : null
+  const item = itemId ? items.find((i) => i.id === itemId) ?? null : null
+  const itemTeams = item?.kind === 'recording' && !item.mediaAssetId && Boolean(item.externalUrl)
+
+  const mode: NoteMode = item
+    ? item.kind === 'pdf' ? 'page' : item.kind === 'recording' && item.mediaAssetId ? 'time' : 'none'
+    : isVideo ? 'time' : lesson.type === 'pdf' ? 'page' : 'none'
   // A class recording left in Microsoft Teams opens there: no player here, so no notes either.
-  const teamsLink = lesson.type === 'live' && !lesson.mediaAssetId && Boolean(lesson.externalUrl)
-  const notesOn = notesFeature && tracked && !lock && lesson.type !== 'quiz' && !teamsLink
+  const teamsLink = !item && lesson.type === 'live' && !lesson.mediaAssetId && Boolean(lesson.externalUrl)
+  const notesOn = notesFeature && tracked && !lock && lesson.type !== 'quiz' && !teamsLink && !itemTeams
   const notes = notesOn ? await getLessonNotes(a, lesson.id) : []
+  const sources = Object.fromEntries(items.map((i) => [i.id, i.title]))
   const videoOn = isEnabled(a.bundle.features, 'content.video')
   const fileType = isFileLessonType(lesson.type)
   const fileOn = isEnabled(a.bundle.features, lesson.type === 'pdf' ? 'content.documents' : 'content.downloads')
@@ -88,15 +107,15 @@ export default async function LessonPage({ params, searchParams }: PageProps<'/[
     : null
 
   const place = placeOf(course?.sections, lesson.id)
-  const where = place ? `${place.label} · Lesson ${place.no} of ${place.lessons.length}` : undefined
+  const where = place ? `${place.label} · Topic ${place.topicNo}` : undefined
   const monthName = place ? `${place.label}${place.month.title && place.month.title !== place.label ? `: ${place.month.title}` : ''}` : null
   const e = course?.enrollment
   const mins = minutes(lesson.durationSeconds)
 
-  const backHref = course ? (lesson.type === 'live' ? `/learn/${slug}/live` : `/learn/${slug}/material${place ? `?month=${place.month.id}` : ''}`) : `/courses/${slug}`
+  const backHref = course ? (lesson.type === 'live' ? `/learn/${slug}/live` : `/learn/${slug}/topics${place ? `?month=${place.month.id}` : ''}`) : `/courses/${slug}`
   const toLesson = (l?: LearnLesson) => (l ? { href: `/learn/${slug}/${l.id}`, title: l.title } : null)
   // Reading, links, files and quizzes are the lesson; the title comes first and the content under it.
-  const titleFirst = Boolean(lock) || ['article', 'external_link', 'download', 'quiz', 'test'].includes(lesson.type) || !['video', 'live', 'pdf', 'image'].includes(lesson.type)
+  const titleFirst = !item && (Boolean(lock) || ['article', 'external_link', 'download', 'quiz', 'test'].includes(lesson.type) || !['video', 'live', 'pdf', 'image'].includes(lesson.type))
 
   let viewer: React.ReactNode = null
   if (lock) {
@@ -132,6 +151,60 @@ export default async function LessonPage({ params, searchParams }: PageProps<'/[
       : <Callout icon="clock" title="The picture is not ready yet">Check back soon.</Callout>
   }
 
+  // A study material item in place of the video: the same viewers, a different file.
+  let itemView: React.ReactNode = null
+  if (item) {
+    const src = `/api/topic-file/${item.id}`
+    let shown: React.ReactNode
+    if (item.kind === 'pdf') {
+      const f = isEnabled(a.bundle.features, 'content.documents') && item.mediaAssetId ? await describeFile(a.bundle.tenant.id, item.mediaAssetId) : null
+      shown = !isEnabled(a.bundle.features, 'content.documents') ? <Callout icon="info" title="PDFs are switched off">This kind of material is not enabled for this academy.</Callout>
+        : !f ? <Callout icon="clock" title="The file is not ready yet">Check back soon.</Callout>
+        : <PdfReader src={src} title={item.title} />
+    } else if (item.kind === 'image') {
+      shown = item.mediaAssetId ? <ImageViewer src={src} alt={item.title} /> : <Callout icon="clock" title="The picture is not ready yet">Check back soon.</Callout>
+    } else if (item.kind === 'recording') {
+      if (item.mediaAssetId) {
+        const pb = videoOn ? await resolvePlayback(a.bundle.tenant.id, item.mediaAssetId) : null
+        shown = pb && pb.kind !== 'unavailable'
+          ? <><div className="player"><VideoPlayer framed playback={pb} lessonId={lesson.id} startAt={deepT ?? 0} completed={false} title={item.title} tracked={false} /></div><ScrubMarks fallbackSeconds={null} /><VideoTools resumeAt={deepT ?? 0} /></>
+          : <Callout icon="info" title="The recording is not ready yet">Check back soon.</Callout>
+      } else if (item.externalUrl) {
+        shown = <Callout icon="live" title="This recording is in Microsoft Teams" action={<a href={item.externalUrl} target="_blank" rel="noopener noreferrer" className="btn btn-line btn-sm">Open in Microsoft Teams<Ic n="ext" s /></a>}>It opens in a new tab. Come back here when you have watched it.</Callout>
+      } else {
+        shown = <Callout icon="clock" title="The recording is on its way">It is usually up the same night.</Callout>
+      }
+    } else if (item.kind === 'article') {
+      shown = item.body?.text ? <div className="lcontent"><Prose v11 text={item.body.text} /></div> : <Callout icon="info" title="Nothing here yet">This reading has no text yet.</Callout>
+    } else if (item.kind === 'lab') {
+      shown = <div className="lcontent">
+        {item.body?.text && <Prose v11 text={item.body.text} />}
+        {item.externalUrl
+          ? <Callout icon="lab" title="Open the lab" action={<a href={item.externalUrl} target="_blank" rel="noopener noreferrer" className="btn btn-line btn-sm">Open the lab<Ic n="ext" s /></a>}>This is a hands-on lab. It opens in a new tab. Come back here when you are done.</Callout>
+          : !item.body?.text && <Callout icon="lab" title="A hands-on lab">Do this one on your own computer, as shown in class.</Callout>}
+      </div>
+    } else if (item.kind === 'link') {
+      const host = (() => { try { return new URL(item.externalUrl ?? '').hostname.replace(/^www\./, '') } catch { return null } })()
+      shown = item.externalUrl
+        ? <Callout icon="ext" title={host ?? 'Open the resource'} action={<a href={item.externalUrl} target="_blank" rel="noopener noreferrer" className="btn btn-line btn-sm">Open the resource<Ic n="ext" s /></a>}>This is on another website. It opens in a new tab.</Callout>
+        : <Callout icon="info" title="No link yet">This item has no link yet.</Callout>
+    } else {
+      shown = item.allowDownload && item.mediaAssetId
+        ? <Callout icon="down" title={item.title} action={<a href={src} className="btn btn-line btn-sm">Download<Ic n="down" s /></a>}>Your instructor made this file available to download.</Callout>
+        : <Callout icon="info" title="This file is not available online">Course files are not offered for download. Ask your instructor if you need this one.</Callout>
+    }
+    itemView = (
+      <>
+        <div className="now-on">
+          <p className="t-small"><span className="src-chip">{ITEM_KIND[item.kind]}</span> <b>{item.title}</b></p>
+          <Link href={`/learn/${slug}/${lesson.id}`} className="link link-s" scroll={false}>{isVideo ? 'Back to the video' : 'Back to the topic'}</Link>
+        </div>
+        {shown}
+        {tracked && <MarkOpened resourceId={item.id} already={item.opened} />}
+      </>
+    )
+  }
+
   // What sits under the title for reading, links, files and quizzes.
   let content: React.ReactNode = lock ? viewer : null
   if (!lock) {
@@ -164,29 +237,33 @@ export default async function LessonPage({ params, searchParams }: PageProps<'/[
 
   const head = (
     <header className={`stitle${titleFirst ? ' first' : ''}`}>
-      <p className="kick"><Ic n={KIND_ICON[lesson.type] ?? 'doc'} s />{[KIND[lesson.type] ?? lesson.type, mins && lesson.type !== 'quiz' ? mins : null, monthName].filter(Boolean).join(' · ')}</p>
+      <p className="kick"><Ic n={KIND_ICON[lesson.type] ?? 'doc'} s />{[place ? `Topic ${place.topicNo}` : null, KIND[lesson.type] ?? lesson.type, mins && lesson.type !== 'quiz' ? mins : null, monthName].filter(Boolean).join(' · ')}</p>
       <h1 className="t-title" id="ls-h">{lesson.title}</h1>
       {progress.completed && <p className="ok-line"><Ic n="check" s />Completed</p>}
       {lesson.summary && <p className="t-lead">{lesson.summary}</p>}
     </header>
   )
 
+  const list = items.length > 0 ? (
+    <TopicItems base={`/learn/${slug}/${lesson.id}`} hasVideo={isVideo} videoLabel={KIND[lesson.type] ?? 'Video'} videoMeta={mins} videoDone={progress.completed && isVideo} items={items} currentItem={item?.id ?? null} />
+  ) : null
+
   const actions = course && !lock ? (
     <LessonActions lessonId={lesson.id} rule={lesson.completionRule} completed={progress.completed} tracked={tracked}
-      autoOnOpen={lesson.type === 'article' || lesson.type === 'lab' || lesson.type === 'external_link' || fileType || imageOn}
-      plays={isVideo && !teamsLink && (lesson.completionRule === 'watch_pct' || (lesson.completionRule === 'auto' && lesson.type === 'video'))}
-      next={toLesson(next)} prev={toLesson(prev)} backHref={`/learn/${slug}/material`}
+      autoOnOpen={!item && (lesson.type === 'article' || lesson.type === 'lab' || lesson.type === 'external_link' || fileType || imageOn)}
+      plays={!item && isVideo && !teamsLink && (lesson.completionRule === 'watch_pct' || (lesson.completionRule === 'auto' && lesson.type === 'video'))}
+      next={toLesson(next)} prev={toLesson(prev)} backHref={`/learn/${slug}/topics`}
       quiet={(lesson.type === 'quiz' || lesson.type === 'test') && !progress.completed} />
   ) : course && lock ? (
-    <div className="acts"><Link href={blocker ? `/learn/${slug}/${blocker.id}` : `/learn/${slug}/material`} className="btn">{blocker ? `Go to ${blocker.title}` : 'Back to my course'}</Link></div>
+    <div className="acts"><Link href={blocker ? `/learn/${slug}/${blocker.id}` : `/learn/${slug}/topics`} className="btn">{blocker ? `Go to ${blocker.title}` : 'Back to topics'}</Link></div>
   ) : null
 
   return (
     <LearnerShell a={a} shell={shell} active="lessons" focus={{
-      backHref, backLabel: course ? (lesson.type === 'live' ? 'Live classes' : 'My course') : 'The course',
+      backHref, backLabel: course ? (lesson.type === 'live' ? 'Live classes' : 'Topics') : 'The course',
       where, progress: e ? { pct: e.progressPct, label: `${e.lessonsCompleted} of ${e.lessonsTotal} done` } : undefined,
     }}>
-      <StageProvider lessonId={lesson.id} mode={mode} enabled={notesOn} initialNotes={notes} startPage={deepPage ?? 1}>
+      <StageProvider key={item?.id ?? 'topic'} lessonId={lesson.id} resourceId={item?.id ?? null} sources={sources} mode={mode} enabled={notesOn} initialNotes={notes} startPage={deepPage ?? 1}>
         <div className={`study${course ? '' : ' solo'}`}>
           <article aria-labelledby="ls-h" style={{ minWidth: 0 }}>
             {!tracked && (
@@ -194,9 +271,10 @@ export default async function LessonPage({ params, searchParams }: PageProps<'/[
                 <Ic n="info" s /><span>This is a free preview. <Link href={`/courses/${slug}`}>See the full course</Link> to join.</span>
               </p>
             )}
-            {titleFirst ? <>{head}{content && <div className="lcontent">{content}</div>}</> : <>{viewer}</>}
+            {titleFirst ? <>{head}{content && <div className="lcontent">{content}</div>}</> : <>{item ? itemView : viewer}</>}
             {notesOn && !lock && <QuickNote />}
             {!titleFirst && head}
+            {list}
             {actions}
             {course && <SheetButtons notesOn={notesOn} />}
           </article>

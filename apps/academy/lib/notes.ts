@@ -8,7 +8,10 @@ export type NoteKind = 'note' | 'bookmark' | 'highlight'
 
 export interface Note {
   id: string
+  /** The topic. */
   lessonId: string
+  /** The study material the note is about (a PDF, a picture...). Null: the topic's own video, or the topic itself. */
+  resourceId: string | null
   kind: NoteKind
   /** Video and recordings: seconds from the start. */
   positionSeconds: number | null
@@ -18,10 +21,10 @@ export interface Note {
   createdAt: string
 }
 
-const COLUMNS = 'id, lesson_id, kind, position_seconds, page_no, body, created_at'
-type Row = { id: string; lesson_id: string; kind: string; position_seconds: number | null; page_no: number | null; body: string | null; created_at: string }
+const COLUMNS = 'id, lesson_id, resource_id, kind, position_seconds, page_no, body, created_at'
+type Row = { id: string; lesson_id: string; resource_id: string | null; kind: string; position_seconds: number | null; page_no: number | null; body: string | null; created_at: string }
 export const toNote = (r: Row): Note => ({
-  id: r.id, lessonId: r.lesson_id, kind: (r.kind as NoteKind), positionSeconds: r.position_seconds, pageNo: r.page_no, body: r.body, createdAt: r.created_at,
+  id: r.id, lessonId: r.lesson_id, resourceId: r.resource_id, kind: (r.kind as NoteKind), positionSeconds: r.position_seconds, pageNo: r.page_no, body: r.body, createdAt: r.created_at,
 })
 
 /** Notes on one lesson, in the order they happen in it (time or page), then by when they were written. */

@@ -13,13 +13,14 @@ import { LearnerShell } from '../../_components/learner-shell'
 import { KIND, KIND_ICON } from '../_components/curriculum'
 import { KindSelect } from '../_components/kind-select'
 import '../my-course.css'
+import '../_components/topics.css'
 
 export const metadata: Metadata = { title: 'My notes' }
 
 /*
  * My notes. One job: find a note again. No filled button; "Download as PDF" is an outline button.
- * Reading order: title + count -> search + show only (notes, bookmarks, highlights) -> notes grouped by lesson (newest first).
- * Each note is a link that reopens the lesson at that minute (?t=) or page (?page=); the place leads the row because that is what
+ * Reading order: title + count -> search + show only (notes, bookmarks, highlights) -> notes grouped by topic (newest first).
+ * Each note is a link that reopens the topic (or its study material) at that minute (?t=) or page (?page=); the place leads the row because that is what
  * you click for. Highlights are quoted with an ink bar. Notes are private. The filter is the URL (?kind=bookmark&q=tags).
  */
 const ICON: Record<NoteKind, IconName> = { note: 'note', bookmark: 'bookmark', highlight: 'hl' }
@@ -43,8 +44,8 @@ export default async function Notes({ searchParams }: PageProps<'/[tenant]/learn
             <h1 className="t-title">My notes</h1>
             <p className="t-lead">
               {r.counts.all
-                ? <><b>{r.counts.all} {r.counts.all === 1 ? 'note' : 'notes'}</b> from {r.lessons} {r.lessons === 1 ? 'lesson' : 'lessons'}. Only you can see them.</>
-                : 'Notes, bookmarks and highlights you make in a lesson are kept here. Only you can see them.'}
+                ? <><b>{r.counts.all} {r.counts.all === 1 ? 'note' : 'notes'}</b> from {r.lessons} {r.lessons === 1 ? 'topic' : 'topics'}. Only you can see them.</>
+                : 'Notes, bookmarks and highlights you make in a topic are kept here. Only you can see them.'}
             </p>
           </div>
           {r.counts.all > 0 && <Link href="/learn/notes/print" target="_blank" className="btn btn-line btn-sm"><Ic n="down" />Download as PDF</Link>}
@@ -76,7 +77,7 @@ export default async function Notes({ searchParams }: PageProps<'/[tenant]/learn
           r.counts.all === 0 ? (
             <section className="empty-b">
               <h2 className="t-card">No notes yet</h2>
-              <p className="t-body">Open a lesson and press <b>N</b> while it plays, or write one under the video. Your notes, bookmarks and highlights show up here, and each one takes you back to the exact minute.</p>
+              <p className="t-body">Open a topic and press <b>N</b> while it plays, or write one under the video. Your notes, bookmarks and highlights show up here, and each one takes you back to the exact minute.</p>
             </section>
           ) : (
             <section className="empty-b" aria-live="polite">
@@ -91,7 +92,7 @@ export default async function Notes({ searchParams }: PageProps<'/[tenant]/learn
               return (
                 <section key={g.lessonId} className="ngroup" aria-labelledby={labelId}>
                   <div className="ngroup-h">
-                    <span className="ti"><Ic n={KIND_ICON[g.type] ?? 'doc'} /></span>
+                    {g.no ? <span className="tno">{g.no}</span> : <span className="ti"><Ic n={KIND_ICON[g.type] ?? 'doc'} /></span>}
                     <span className="tx">
                       {g.href ? <Link className="t-card" id={labelId} href={g.href}>{g.title}</Link> : <span className="t-card" id={labelId}>{g.title}</span>}
                       <span className="t-label">{[KIND[g.type] ?? g.type, g.month].filter(Boolean).join(' · ')}</span>
@@ -100,10 +101,10 @@ export default async function Notes({ searchParams }: PageProps<'/[tenant]/learn
                   </div>
                   <ul>
                     {g.notes.map((n) => {
-                      const place = n.positionSeconds !== null ? clock(n.positionSeconds) : n.pageNo !== null ? `Page ${n.pageNo}` : 'Lesson'
+                      const place = n.positionSeconds !== null ? clock(n.positionSeconds) : n.pageNo !== null ? `Page ${n.pageNo}` : 'Topic'
                       const inner = (
                         <>
-                          <span className="at"><Ic n={ICON[n.kind]} />{place}</span>
+                          <span className="at"><Ic n={ICON[n.kind]} />{place}{n.resourceId && r.sourceOf.get(n.resourceId) ? <> <span className="src-chip">{r.sourceOf.get(n.resourceId)}</span></> : null}</span>
                           {n.body ? <p className={n.kind === 'highlight' ? 'hl' : undefined}>{n.body}</p> : <p className="q">Bookmark</p>}
                           <span className="t-label">{dateShort(n.createdAt)}</span>
                         </>

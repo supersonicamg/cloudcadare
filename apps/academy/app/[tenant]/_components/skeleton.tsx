@@ -73,7 +73,7 @@ async function brandNow() {
 }
 
 const TABS: Array<{ key: LearnerTab; label: string; icon: IconName }> = [
-  { key: 'home', label: 'Home', icon: 'home' }, { key: 'lessons', label: 'My course', icon: 'book' },
+  { key: 'home', label: 'Home', icon: 'home' }, { key: 'lessons', label: 'Topics', icon: 'book' },
   { key: 'live', label: 'Live classes', icon: 'live' }, { key: 'notes', label: 'My notes', icon: 'note' },
 ]
 

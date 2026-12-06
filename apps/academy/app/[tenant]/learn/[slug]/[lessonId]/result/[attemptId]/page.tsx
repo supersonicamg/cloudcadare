@@ -72,10 +72,10 @@ export default async function QuizResult({ params }: PageProps<'/[tenant]/learn/
   const retry = canRetry && (failed || passed) ? `${failed ? 'Try again' : 'Take it again'}${left !== null ? ` (${left} ${left === 1 ? 'try' : 'tries'} left)` : ''}` : null
   const forward = next
     ? { href: `/learn/${slug}/${next.id}`, label: `Next lesson: ${next.title}` }
-    : { href: `/learn/${slug}/material`, label: 'Back to my course' }
+    : { href: `/learn/${slug}/topics`, label: 'Back to topics' }
 
   return (
-    <LearnerShell a={a} shell={shell} active="lessons" focus={{ backHref: `/learn/${slug}/material`, backLabel: 'My course', where: place ? `${place.label} · ${r.title}` : r.title }}>
+    <LearnerShell a={a} shell={shell} active="lessons" focus={{ backHref: `/learn/${slug}/topics`, backLabel: 'Topics', where: place ? `${place.label} · ${r.title}` : r.title }}>
       <div className="qz">
         {r.results_shown && r.score !== null ? (
           <div className="score"><b data-testid="result-score">{Number(r.score)}</b><span className="t-h3">out of {Number(r.max_score)}</span></div>

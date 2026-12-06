@@ -29,10 +29,10 @@ function nextIn(d: Enrolled) {
 function monthCards(d: Enrolled, slug: string): MonthCardData[] {
   return d.months.map((m) => ({
     id: m.id, title: m.title, state: m.state,
-    href: `/learn/${slug}/material?month=${m.id}`,
+    href: `/learn/${slug}/topics?month=${m.id}`,
     note: m.state === 'done' ? 'finished' : m.state === 'now' ? 'you are here' : m.state === 'locked' ? (m.opensOn ? `opens ${m.opensOn}` : 'not open yet') : undefined,
     pct: m.total ? Math.round((m.done / m.total) * 100) : 0,
-    line: m.state === 'done' ? `All ${m.total} lessons done` : m.state === 'locked' ? `${m.total} ${m.total === 1 ? 'lesson' : 'lessons'}` : `${m.done} of ${m.total} done`,
+    line: m.state === 'done' ? `All ${m.total} topics done` : m.state === 'locked' ? `${m.total} ${m.total === 1 ? 'topic' : 'topics'}` : `${m.done} of ${m.total} done`,
   }))
 }
 
@@ -70,7 +70,7 @@ export function EnrolledHome({ d, lead, first, joined, others }: { d: Enrolled; 
       </div>
 
       {joined && (
-        <p role="status" className="note-l top"><Ic n="check" /><span><b>You&apos;re in{d.batch ? ` the ${d.batch.name}` : ''}.</b> Your lessons and class recordings are open. There is nothing to pay.</span></p>
+        <p role="status" className="note-l top"><Ic n="check" /><span><b>You&apos;re in{d.batch ? ` the ${d.batch.name}` : ''}.</b> Your topics and class recordings are open. There is nothing to pay.</span></p>
       )}
 
       <div className="home-top">
@@ -79,8 +79,8 @@ export function EnrolledHome({ d, lead, first, joined, others }: { d: Enrolled; 
             <div className="cont-pic">
               {resumeAt > 0 && (
                 <p className="cont-n">
-                  <span className="t-label">{resumeMonth >= 0 ? `Month ${resumeMonth + 1}` : 'Lesson'}</span>
-                  <span className="t-num">Lesson {resumeAt}<small>of {allLessons.length}</small></span>
+                  <span className="t-label">{resumeMonth >= 0 ? `Month ${resumeMonth + 1}` : 'Topic'}</span>
+                  <span className="t-num">Topic {resume?.no ?? resumeAt}</span>
                 </p>
               )}
               <span className="play" aria-hidden="true"><Ic n={resumeIcon} /></span>
@@ -89,20 +89,20 @@ export function EnrolledHome({ d, lead, first, joined, others }: { d: Enrolled; 
             <div className="cont-b">
               <p className="t-label" id="cont-k">{finished ? 'Review' : started ? 'Continue where you left off' : 'Start here'}</p>
               <h2 className="t-h3">{resume.title}</h2>
-              <p className="t-small">{[KIND[resume.type] ?? 'Lesson', minutesLeft ? `${minutesLeft} min left` : resume.durationSeconds ? `${minutes(resume.durationSeconds)} min` : null, resumeMonth >= 0 ? `Month ${resumeMonth + 1}` : null].filter(Boolean).join(' · ')}</p>
+              <p className="t-small">{[KIND[resume.type] ?? 'Topic', minutesLeft ? `${minutesLeft} min left` : resume.durationSeconds ? `${minutes(resume.durationSeconds)} min` : null, resumeMonth >= 0 ? `Month ${resumeMonth + 1}` : null].filter(Boolean).join(' · ')}</p>
               {behind !== null && !finished && (
                 <p className="pace">
-                  {behind <= 2 ? <><Ic n="check" s />You are on track with your batch.</> : <><Ic n="info" s />You are {behind} lessons behind your batch. This one helps you catch up.</>}
+                  {behind <= 2 ? <><Ic n="check" s />You are on track with your batch.</> : <><Ic n="info" s />You are {behind} topics behind your batch. This one helps you catch up.</>}
                 </p>
               )}
               <div className="acts-c">
-                <Link href={`${base}/${resume.id}`} className={classOn ? 'btn btn-line' : 'btn'}>{finished ? 'Review from the start' : started ? 'Resume lesson' : 'Start learning'}</Link>
+                <Link href={`${base}/${resume.id}`} className={classOn ? 'btn btn-line' : 'btn'}>{finished ? 'Review from the start' : started ? 'Resume topic' : 'Start learning'}</Link>
               </div>
             </div>
           </section>
         ) : (
           <section className="card nada" aria-labelledby="cont-k">
-            <p className="t-card" id="cont-k">Lessons are on their way</p>
+            <p className="t-card" id="cont-k">Topics are on their way</p>
             <p className="t-small">They appear here as soon as they are published.</p>
           </section>
         )}
@@ -119,7 +119,7 @@ export function EnrolledHome({ d, lead, first, joined, others }: { d: Enrolled; 
         <section className="blk" aria-labelledby="mo-h">
           <div className="blk-h">
             <h2 className="t-h3" id="mo-h">Your {months.length} months</h2>
-            <p className="t-small"><b>{pct}%</b> of {courseAbbr(lead.course.title)} done · {lead.lessonsCompleted} of {lead.lessonsTotal} lessons</p>
+            <p className="t-small"><b>{pct}%</b> of {courseAbbr(lead.course.title)} done · {lead.lessonsCompleted} of {lead.lessonsTotal} topics</p>
           </div>
           <MonthCards months={monthCards(d, lead.course.slug)} />
 
@@ -127,11 +127,11 @@ export function EnrolledHome({ d, lead, first, joined, others }: { d: Enrolled; 
             <div className="nextin">
               <div className="blk-h">
                 <h3 className="t-card">Next in Month {d.currentMonth + 1}</h3>
-                <Link className="link link-s" href={`${base}/material?month=${upNext.month.id}`}>See all {upNext.info.total} lessons</Link>
+                <Link className="link link-s" href={`${base}/topics?month=${upNext.month.id}`}>See all {upNext.info.total} topics</Link>
               </div>
               <ul className="rows">
                 {upNext.lessons.map((l) => {
-                  const kind = [KIND[l.type] ?? 'Lesson', l.durationSeconds ? `${minutes(l.durationSeconds)} min` : null].filter(Boolean).join(' · ')
+                  const kind = [KIND[l.type] ?? 'Topic', l.durationSeconds ? `${minutes(l.durationSeconds)} min` : null].filter(Boolean).join(' · ')
                   const icon = LESSON_ICON[l.type] ?? 'doc'
                   if (l.lock) {
                     return (
@@ -166,9 +166,9 @@ export function EnrolledHome({ d, lead, first, joined, others }: { d: Enrolled; 
           <ul className="rows">
             {others.map((e) => (
               <li key={e.id}>
-                <Link className="row" href={`/learn/${e.course.slug}/material`}>
+                <Link className="row" href={`/learn/${e.course.slug}/topics`}>
                   <span className="ti"><Ic n="book" /></span>
-                  <span className="tx"><b>{e.course.title}</b><span>{e.status === 'completed' ? 'Completed' : `${e.lessonsCompleted} of ${e.lessonsTotal} lessons`}</span></span>
+                  <span className="tx"><b>{e.course.title}</b><span>{e.status === 'completed' ? 'Completed' : `${e.lessonsCompleted} of ${e.lessonsTotal} topics`}</span></span>
                   <span className="rt"><Ic n="chev" className="go" /></span>
                 </Link>
               </li>

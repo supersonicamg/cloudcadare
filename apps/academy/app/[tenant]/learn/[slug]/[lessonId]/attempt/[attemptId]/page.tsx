@@ -28,7 +28,7 @@ export default async function Attempt({ params }: PageProps<'/[tenant]/learn/[sl
   const place = placeOf((await courseHome)?.sections, lessonId)
 
   return (
-    <LearnerShell a={a} shell={shell} active="lessons" focus={{ backHref: `/learn/${slug}/material`, backLabel: 'My course', where: `${place ? `${place.label} · ` : ''}${paper.test.title}` }}>
+    <LearnerShell a={a} shell={shell} active="lessons" focus={{ backHref: `/learn/${slug}/topics`, backLabel: 'Topics', where: `${place ? `${place.label} · ` : ''}${paper.test.title}` }}>
       <QuizRunner paper={paper} resultHref={`/learn/${slug}/${lessonId}/result/${attemptId}`} />
     </LearnerShell>
   )

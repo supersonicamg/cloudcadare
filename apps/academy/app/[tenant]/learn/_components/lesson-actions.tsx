@@ -11,13 +11,13 @@ export interface Neighbour { href: string; title: string }
 /**
  * The one place a learner moves on from a lesson. The one filled button always goes forward:
  *   - "Mark complete and continue" when the lesson only counts once the learner says so;
- *   - "Next lesson: ..." otherwise (videos and recordings finish by themselves while they play);
+ *   - "Next topic: ..." otherwise (videos and recordings finish by themselves while they play);
  *   - "Back to my course" on the last lesson.
  * The way back (Previous) and what happens on its own sit on the left as plain words.
  */
 export function LessonActions({ lessonId, rule, completed, tracked, autoOnOpen, plays, next, prev, backHref, quiet = false }: {
   lessonId: string; rule: string; completed: boolean; tracked: boolean
-  /** Opening the lesson counts as finishing it (reading, files, images) unless its rule is "manual". */
+  /** Opening the topic counts as finishing it (reading, files, images) unless its rule is "manual". */
   autoOnOpen: boolean
   /** A video or recording: it completes while it plays. */
   plays: boolean
@@ -46,8 +46,8 @@ export function LessonActions({ lessonId, rule, completed, tracked, autoOnOpen, 
         {prev && <Link href={prev.href} className="link link-s">Previous: {prev.title}</Link>}
         <span className="t-label" role="status">
           {done && !completed ? <span className="ok-line"><Ic n="check" s />Completed</span>
-            : needsClick ? 'Press the button when you have finished this lesson.'
-            : plays && tracked && !done ? 'This lesson is marked done by itself as you watch.'
+            : needsClick ? 'Press the button when you have finished this topic.'
+            : plays && tracked && !done ? 'This topic is marked done by itself as you watch.'
             : null}
         </span>
       </div>
@@ -59,7 +59,7 @@ export function LessonActions({ lessonId, rule, completed, tracked, autoOnOpen, 
           {next ? 'Mark complete and continue' : 'Mark complete'}
         </button>
       ) : (
-        <Link href={target} className={cls}>{next ? `Next lesson: ${next.title}` : 'Back to my course'}</Link>
+        <Link href={target} className={cls}>{next ? `Next topic: ${next.title}` : 'Back to topics'}</Link>
       )}
     </div>
   )

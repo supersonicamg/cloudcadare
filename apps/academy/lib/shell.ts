@@ -42,7 +42,7 @@ export async function getShell(opts: { home?: boolean } = {}) {
     const learner: NavItem[] = [
       { label: 'Home', href: '/dashboard' },
       ...(slug
-        ? [{ label: 'Lessons', href: `/learn/${slug}/material` }, { label: 'Live classes', href: `/learn/${slug}/live` }, ...(isEnabled(f, 'learning.notes') ? [{ label: 'Notes', href: '/learn/notes' }] : [])]
+        ? [{ label: 'Topics', href: `/learn/${slug}/topics` }, { label: 'Live classes', href: `/learn/${slug}/live` }, ...(isEnabled(f, 'learning.notes') ? [{ label: 'Notes', href: '/learn/notes' }] : [])]
         : catalog ? [{ label: 'Program', href: catalog.href }] : []),
     ]
     if (!opts.home) nav = learner

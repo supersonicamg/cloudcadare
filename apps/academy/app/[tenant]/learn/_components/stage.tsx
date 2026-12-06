@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
 import type { Note, NoteKind } from '@/lib/notes'
 import { deleteNote, saveNote } from '../notes-actions'
 
@@ -23,6 +24,10 @@ interface Stage {
   /** False for free previews and when the academy has notes switched off. */
   enabled: boolean
   lessonId: string
+  /** The study material on screen, or null while the topic's own video (or the topic) is shown. */
+  resourceId: string | null
+  /** Titles of the study material, for the source chip on a note. */
+  sources: Record<string, string>
   notes: Note[]
   duration: number
   setDuration(n: number): void
@@ -70,9 +75,11 @@ export const useOptionalStage = () => useContext(Ctx)
 const UNDO_MS = 6000
 const byPlace = (a: Note, b: Note) => (a.positionSeconds ?? a.pageNo ?? 1e9) - (b.positionSeconds ?? b.pageNo ?? 1e9) || a.createdAt.localeCompare(b.createdAt)
 
-export function StageProvider({ lessonId, mode, enabled, initialNotes, startPage = 1, children }: {
-  lessonId: string; mode: NoteMode; enabled: boolean; initialNotes: Note[]; startPage?: number; children: ReactNode
+export function StageProvider({ lessonId, resourceId = null, sources = {}, mode, enabled, initialNotes, startPage = 1, children }: {
+  lessonId: string; resourceId?: string | null; sources?: Record<string, string>; mode: NoteMode; enabled: boolean; initialNotes: Note[]; startPage?: number; children: ReactNode
 }) {
+  const router = useRouter()
+  const pathname = usePathname()
   const [notes, setNotes] = useState<Note[]>(initialNotes)
   const [duration, setDuration] = useState(0)
   const [page, setPageState] = useState(startPage)
@@ -91,11 +98,11 @@ export function StageProvider({ lessonId, mode, enabled, initialNotes, startPage
   const setPage = useCallback((n: number) => setPageState(Math.max(1, Math.min(5000, Math.floor(n) || 1))), [])
 
   const add = useCallback<Stage['add']>(async (kind, body, at) => {
-    const r = await saveNote({ lessonId, kind, body, positionSeconds: at.seconds, pageNo: at.page })
+    const r = await saveNote({ lessonId, resourceId, kind, body, positionSeconds: at.seconds, pageNo: at.page })
     if ('error' in r) return r.error
     setNotes((l) => [...l, r.note].sort(byPlace))
     return null
-  }, [lessonId])
+  }, [lessonId, resourceId])
 
   const finish = useCallback(() => {
     const n = pending.current
@@ -130,9 +137,18 @@ export function StageProvider({ lessonId, mode, enabled, initialNotes, startPage
   const goTo = useCallback((n: number) => { setPage(n); setJumpTick((t) => t + 1) }, [setPage])
 
   const jump = useCallback((n: Note) => {
+    // A note on other study material of the topic: open that material at the right place.
+    if (n.resourceId !== resourceId) {
+      const q = new URLSearchParams()
+      if (n.resourceId) q.set('item', n.resourceId)
+      if (n.positionSeconds !== null) q.set('t', String(n.positionSeconds))
+      else if (n.pageNo !== null) q.set('page', String(n.pageNo))
+      router.push(`${pathname}${q.size ? `?${q}` : ''}`)
+      return
+    }
     if (n.positionSeconds !== null) { player.current?.seek(n.positionSeconds); return }
     if (n.pageNo !== null) goTo(n.pageNo)
-  }, [goTo])
+  }, [goTo, resourceId, router, pathname])
 
   const skip = useCallback((d: number) => player.current?.skip(d), [])
   const setRate = useCallback((r: number) => player.current?.setRate(r), [])
@@ -170,8 +186,8 @@ export function StageProvider({ lessonId, mode, enabled, initialNotes, startPage
   }, [sheet])
 
   const value = useMemo<Stage>(() => ({
-    mode, enabled, lessonId, notes, duration, setDuration, register, time, page, pageCount, setPageCount, jumpTick, setPage, goTo, sheet, setSheet, focusNote, skip, setRate, seekTo, setBox, add, remove, undo, undoRemove, jump,
-  }), [mode, enabled, lessonId, notes, duration, register, time, page, pageCount, jumpTick, setPage, goTo, sheet, focusNote, skip, setRate, seekTo, setBox, add, remove, undo, undoRemove, jump])
+    mode, enabled, lessonId, resourceId, sources, notes, duration, setDuration, register, time, page, pageCount, setPageCount, jumpTick, setPage, goTo, sheet, setSheet, focusNote, skip, setRate, seekTo, setBox, add, remove, undo, undoRemove, jump,
+  }), [mode, enabled, lessonId, resourceId, sources, notes, duration, register, time, page, pageCount, jumpTick, setPage, goTo, sheet, focusNote, skip, setRate, seekTo, setBox, add, remove, undo, undoRemove, jump])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

@@ -12,6 +12,7 @@ export type NoteResult = { note: Note } | { error: string }
 
 const input = z.object({
   lessonId: z.uuid(),
+  resourceId: z.uuid().nullish(),
   kind: z.enum(['note', 'bookmark', 'highlight']),
   positionSeconds: z.number().int().min(0).max(86400).nullable(),
   pageNo: z.number().int().min(1).max(5000).nullable(),
@@ -30,11 +31,12 @@ export async function saveNote(raw: NoteInput): Promise<NoteResult> {
     const a = await requireMemberAction()
     if (!isEnabled(a.bundle.features, 'learning.notes')) return { error: 'Notes are not switched on for this academy.' }
     const { data, error } = await a.db.from('lesson_notes')
-      .insert({ tenant_id: a.bundle.tenant.id, member_id: a.memberId, lesson_id: v.lessonId, kind: v.kind, position_seconds: pos, page_no: v.pageNo, body: v.body || null })
-      .select('id, lesson_id, kind, position_seconds, page_no, body, created_at').single()
+      .insert({ tenant_id: a.bundle.tenant.id, member_id: a.memberId, lesson_id: v.lessonId, resource_id: v.resourceId ?? null, kind: v.kind, position_seconds: pos, page_no: v.pageNo, body: v.body || null })
+      .select('id, lesson_id, resource_id, kind, position_seconds, page_no, body, created_at').single()
     if (error || !data) {
-      if (error?.message.includes('too_many_notes')) return { error: 'This lesson has 500 notes already. Delete some first.' }
-      return { error: 'Could not save. You can only add notes to lessons you can open.' }
+      if (error?.message.includes('too_many_notes')) return { error: 'This topic has 500 notes already. Delete some first.' }
+      if (error?.message.includes('resource_not_in_topic')) return { error: 'That study material is not part of this topic any more. Reload the page.' }
+      return { error: 'Could not save. You can only add notes to topics you can open.' }
     }
     return { note: toNote(data) }
   } catch (e) {

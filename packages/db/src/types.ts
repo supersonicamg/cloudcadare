@@ -1307,14 +1307,14 @@ isOneToOne: false
                   ]
                 },"lesson_notes": {
                   Row: {
-                    "body": string | null,"created_at": string,"id": string,"kind": string,"lesson_id": string,"member_id": string,"page_no": number | null,"position_seconds": number | null,"tenant_id": string,"updated_at": string
+                    "body": string | null,"created_at": string,"id": string,"kind": string,"lesson_id": string,"member_id": string,"page_no": number | null,"position_seconds": number | null,"resource_id": string | null,"tenant_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "body"?: string | null,"created_at"?: string,"id"?: string,"kind"?: string,"lesson_id": string,"member_id": string,"page_no"?: number | null,"position_seconds"?: number | null,"tenant_id": string,"updated_at"?: string
+                    "body"?: string | null,"created_at"?: string,"id"?: string,"kind"?: string,"lesson_id": string,"member_id": string,"page_no"?: number | null,"position_seconds"?: number | null,"resource_id"?: string | null,"tenant_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "body"?: string | null,"created_at"?: string,"id"?: string,"kind"?: string,"lesson_id"?: string,"member_id"?: string,"page_no"?: number | null,"position_seconds"?: number | null,"tenant_id"?: string,"updated_at"?: string
+                    "body"?: string | null,"created_at"?: string,"id"?: string,"kind"?: string,"lesson_id"?: string,"member_id"?: string,"page_no"?: number | null,"position_seconds"?: number | null,"resource_id"?: string | null,"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1365,14 +1365,14 @@ isOneToOne: false
                   ]
                 },"lesson_resources": {
                   Row: {
-                    "allow_download": boolean,"id": string,"lesson_id": string,"media_asset_id": string,"position": number,"tenant_id": string,"title": string
+                    "allow_download": boolean,"body": Json | null,"created_at": string,"deleted_at": string | null,"external_url": string | null,"id": string,"kind": string,"lesson_id": string,"live_session_id": string | null,"media_asset_id": string | null,"position": number,"tenant_id": string,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "allow_download"?: boolean,"id"?: string,"lesson_id": string,"media_asset_id": string,"position"?: number,"tenant_id": string,"title": string
+                    "allow_download"?: boolean,"body"?: Json | null,"created_at"?: string,"deleted_at"?: string | null,"external_url"?: string | null,"id"?: string,"kind"?: string,"lesson_id": string,"live_session_id"?: string | null,"media_asset_id"?: string | null,"position"?: number,"tenant_id": string,"title": string
                   }
                   Update: {
-                    "allow_download"?: boolean,"id"?: string,"lesson_id"?: string,"media_asset_id"?: string,"position"?: number,"tenant_id"?: string,"title"?: string
+                    "allow_download"?: boolean,"body"?: Json | null,"created_at"?: string,"deleted_at"?: string | null,"external_url"?: string | null,"id"?: string,"kind"?: string,"lesson_id"?: string,"live_session_id"?: string | null,"media_asset_id"?: string | null,"position"?: number,"tenant_id"?: string,"title"?: string
                   }
                   Relationships: [
                     {
@@ -1389,16 +1389,40 @@ isOneToOne: false
       referencedColumns: ["tenant_id","id"]
     }
                   ]
-                },"lessons": {
+                },"lesson_fold_log": {
                   Row: {
-                    "assignment_id": string | null,"body": Json | null,"completion_rule": NonNullable<Json>,"course_id": string,"created_at": string,"deleted_at": string | null,"duration_seconds": number | null,"embed": Json | null,"external_url": string | null,"id": string,"is_mandatory": boolean,"is_preview": boolean,"is_published": boolean,"media_asset_id": string | null,"position": number,"published_at": string | null,"section_id": string,"settings": NonNullable<Json>,"summary": string | null,"tenant_id": string,"test_id": string | null,"title": string,"type": string,"unlock_rule": NonNullable<Json>,"updated_at": string,"xp_points": number
+                    "course_id": string,"folded_at": string,"old_lesson_id": string,"reason": string,"resource_id": string | null,"tenant_id": string,"topic_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "assignment_id"?: string | null,"body"?: Json | null,"completion_rule"?: NonNullable<Json>,"course_id": string,"created_at"?: string,"deleted_at"?: string | null,"duration_seconds"?: number | null,"embed"?: Json | null,"external_url"?: string | null,"id"?: string,"is_mandatory"?: boolean,"is_preview"?: boolean,"is_published"?: boolean,"media_asset_id"?: string | null,"position"?: number,"published_at"?: string | null,"section_id": string,"settings"?: NonNullable<Json>,"summary"?: string | null,"tenant_id": string,"test_id"?: string | null,"title": string,"type": string,"unlock_rule"?: NonNullable<Json>,"updated_at"?: string,"xp_points"?: number
+                    "course_id": string,"folded_at"?: string,"old_lesson_id": string,"reason": string,"resource_id"?: string | null,"tenant_id": string,"topic_id": string
                   }
                   Update: {
-                    "assignment_id"?: string | null,"body"?: Json | null,"completion_rule"?: NonNullable<Json>,"course_id"?: string,"created_at"?: string,"deleted_at"?: string | null,"duration_seconds"?: number | null,"embed"?: Json | null,"external_url"?: string | null,"id"?: string,"is_mandatory"?: boolean,"is_preview"?: boolean,"is_published"?: boolean,"media_asset_id"?: string | null,"position"?: number,"published_at"?: string | null,"section_id"?: string,"settings"?: NonNullable<Json>,"summary"?: string | null,"tenant_id"?: string,"test_id"?: string | null,"title"?: string,"type"?: string,"unlock_rule"?: NonNullable<Json>,"updated_at"?: string,"xp_points"?: number
+                    "course_id"?: string,"folded_at"?: string,"old_lesson_id"?: string,"reason"?: string,"resource_id"?: string | null,"tenant_id"?: string,"topic_id"?: string
+                  }
+                  Relationships: []
+                },"topic_item_views": {
+                  Row: {
+                    "first_opened_at": string,"last_opened_at": string,"member_id": string,"resource_id": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "first_opened_at"?: string,"last_opened_at"?: string,"member_id": string,"resource_id": string,"tenant_id": string
+                  }
+                  Update: {
+                    "first_opened_at"?: string,"last_opened_at"?: string,"member_id"?: string,"resource_id"?: string,"tenant_id"?: string
+                  }
+                  Relationships: []
+                },"lessons": {
+                  Row: {
+                    "assignment_id": string | null,"body": Json | null,"completion_rule": NonNullable<Json>,"course_id": string,"created_at": string,"deleted_at": string | null,"duration_seconds": number | null,"embed": Json | null,"external_url": string | null,"id": string,"is_mandatory": boolean,"is_preview": boolean,"is_published": boolean,"media_asset_id": string | null,"needs_look": boolean,"position": number,"published_at": string | null,"section_id": string,"settings": NonNullable<Json>,"summary": string | null,"tenant_id": string,"test_id": string | null,"title": string,"type": string,"unlock_rule": NonNullable<Json>,"updated_at": string,"xp_points": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assignment_id"?: string | null,"body"?: Json | null,"completion_rule"?: NonNullable<Json>,"course_id": string,"created_at"?: string,"deleted_at"?: string | null,"duration_seconds"?: number | null,"embed"?: Json | null,"external_url"?: string | null,"id"?: string,"is_mandatory"?: boolean,"is_preview"?: boolean,"is_published"?: boolean,"media_asset_id"?: string | null,"needs_look"?: boolean,"position"?: number,"published_at"?: string | null,"section_id": string,"settings"?: NonNullable<Json>,"summary"?: string | null,"tenant_id": string,"test_id"?: string | null,"title": string,"type": string,"unlock_rule"?: NonNullable<Json>,"updated_at"?: string,"xp_points"?: number
+                  }
+                  Update: {
+                    "assignment_id"?: string | null,"body"?: Json | null,"completion_rule"?: NonNullable<Json>,"course_id"?: string,"created_at"?: string,"deleted_at"?: string | null,"duration_seconds"?: number | null,"embed"?: Json | null,"external_url"?: string | null,"id"?: string,"is_mandatory"?: boolean,"is_preview"?: boolean,"is_published"?: boolean,"media_asset_id"?: string | null,"needs_look"?: boolean,"position"?: number,"published_at"?: string | null,"section_id"?: string,"settings"?: NonNullable<Json>,"summary"?: string | null,"tenant_id"?: string,"test_id"?: string | null,"title"?: string,"type"?: string,"unlock_rule"?: NonNullable<Json>,"updated_at"?: string,"xp_points"?: number
                   }
                   Relationships: [
                     {
@@ -2856,7 +2880,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "apply_coupon":
+            "attach_lesson_to_topic":
+{ Args: { "p_lesson": string,"p_topic": string }; Returns: string
+                           },
+"apply_coupon":
 { Args: { "p_code": string,"p_order_id": string }; Returns: Json
                            },
 "begin_refund":
@@ -2990,6 +3017,12 @@ isOneToOne: false
                            },
 "record_lesson_progress":
 { Args: { "p_delta_seconds"?: number,"p_lesson_id": string,"p_mark_complete"?: boolean,"p_position_seconds"?: number,"p_progress_pct"?: number }; Returns: Json
+                           },
+"record_resource_view":
+{ Args: { "p_resource": string }; Returns: undefined
+                           },
+"resolve_old_lesson":
+{ Args: { "p_lesson": string }; Returns: string
                            },
 "remove_coupon":
 { Args: { "p_order_id": string }; Returns: Json

@@ -5,7 +5,7 @@ import { emailCodeRequired } from '@/lib/email-code'
 import { dateShort, nowMs, timeShort } from '@/lib/format'
 import type { MyEnrollment } from '@/lib/learn'
 import { getClassSessions, heldClasses, upcomingClasses, weekday, type ClassSession } from '@/lib/live'
-import { getMaterial, type Material, type MaterialLesson } from '@/lib/material'
+import { getMaterial, type Material, type MaterialLesson } from '@/lib/topics'
 
 // What the dashboard shows (plan/16 §12). All reads use the USER-SCOPED client. Every number is counted from real rows;
 // anything that cannot be counted is left out rather than made up.
@@ -145,7 +145,7 @@ function thisWeek(m: Material, sessions: ClassSession[], attended: Set<string>, 
     const mins = l.durationSeconds ? ` · ${Math.max(1, Math.round(l.durationSeconds / 60))} min` : ''
     return l.pct > 0
       ? { key: l.id, state: 'half', title: `Finish ${l.title}`, detail: `${l.pct}% done`, href: href(l.id), action: 'Resume' }
-      : { key: l.id, state: 'todo', title: l.title, detail: `${KIND[l.type] ?? 'Lesson'}${mins}`, href: href(l.id), action }
+      : { key: l.id, state: 'todo', title: l.title, detail: `${KIND[l.type] ?? 'Topic'}${mins}`, href: href(l.id), action }
   }
 
   const classes = sessions.filter((s) => { const t = new Date(s.startsAt).getTime(); return t >= from && t < to })

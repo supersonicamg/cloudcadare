@@ -21,7 +21,7 @@ export default async function PrintNotes() {
       <PrintNow />
       <header className="np-head">
         <h1>My notes</h1>
-        <p>{a.memberName} · {r.counts.all} {r.counts.all === 1 ? 'note' : 'notes'} from {r.lessons} {r.lessons === 1 ? 'lesson' : 'lessons'} · {dateLong(new Date(nowMs()))}</p>
+        <p>{a.memberName} · {r.counts.all} {r.counts.all === 1 ? 'note' : 'notes'} from {r.lessons} {r.lessons === 1 ? 'topic' : 'topics'} · {dateLong(new Date(nowMs()))}</p>
       </header>
       {r.groups.map((g) => (
         <section key={g.lessonId} className="np-grp">

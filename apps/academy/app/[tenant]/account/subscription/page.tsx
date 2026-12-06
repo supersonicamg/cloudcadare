@@ -139,7 +139,7 @@ export default async function SubscriptionPage() {
         <div>
           <dt>Progress</dt>
           <dd>{row.lessons_completed} of {row.lessons_total} lessons <span>· {Math.round(Number(row.progress_pct))}%</span></dd>
-          {course?.slug && !ended ? <Link className="link link-s" href={`/learn/${course.slug}/material`} style={{ minHeight: 0 }}>Open my course</Link> : <span />}
+          {course?.slug && !ended ? <Link className="link link-s" href={`/learn/${course.slug}/topics`} style={{ minHeight: 0 }}>Open my course</Link> : <span />}
         </div>
         <div><dt>After it ends</dt><dd><span>Lessons lock. You keep your notes for 30 days and your certificate for good.</span></dd><span /></div>
       </dl>

@@ -48,7 +48,7 @@ async function build(bundle: TenantBundle): Promise<Access | null> {
 /** Server Components: tenant from the [tenant] root param. Cached per request. */
 export const getAccess = cache(async () => build(await requireTenantBundle()))
 
-async function tenantFromHost(): Promise<TenantBundle | null> {
+export async function tenantFromHost(): Promise<TenantBundle | null> {
   const r = await resolveHost((await headers()).get('host'), {
     baseDomain: process.env.BASE_DOMAIN ?? 'localhost',
     map: domainMapFromEnv(),

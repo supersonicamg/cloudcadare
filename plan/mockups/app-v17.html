@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudCadre learner app v16 · after log in, In motion look</title>
+<!--
+  app-v17: the learner flow and the staff editor, rebuilt around TOPICS (owner, 6 Dec 2026).
+  A topic is one video plus the study material that belongs to it (PDFs, pictures, reading, a lab, a class recording).
+  Learners study by topic number: 2.5 means month 2, topic 5. Built on app-v16 and the version 13 look
+  (plan/15-design-and-ux-guide.md, home-v15.html hero 1). Nothing here is built in the app yet; the plan is plan/18-topics-model-and-migration.md.
+
+  Open it in a browser. The toolbar picks the screen, its state, the width (Desktop / Tablet 820 / Phone 390) and shows
+  the "Notes" drawer (route, one job, one filled button, data, migration). Direct links: app-v17.html#topics, #topic/video,
+  #topic/pdf, #topic/image, #curriculum, #edit, #type, #flow.
+
+  WHAT CHANGED FROM v16
+    1. The unit is the topic, not the file. "Course material" (a list of every video, PDF and picture) is now "Topics":
+       one numbered row per topic. The lesson page is now the topic page: the video first, then its study material, then your notes.
+    2. Numbers. Every topic has a number (2.5). Lists, notes, recordings, the dashboard and WhatsApp support all use it.
+    3. Staff edit a topic in one place (S2): video, study material in order, rules for "done". S1 lists the month's topics.
+    4. Hierarchy. Six levels of type and three surfaces (screen T1). Titles got bigger, meta got quieter, boxes inside boxes went flat.
+
+  PLACEHOLDERS (INVENTED): the learner "Priya Nair", every topic title and its contents, the counts (46 topics: 12, 11, 14, 9),
+  dates, file names and sizes, the 38 learners who opened a topic, and the "old lessons were grouped" banner numbers.
+  No stock photos: avatars are initials, thumbnails are drawn. PDF and picture are drawn stand-ins.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app-v17.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.2v14H7zM13.8 5H17v14h-3.2z"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></symbol>
+  <symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/></symbol>
+  <symbol id="i-lab" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.5 10a1.5 1.5 0 0 0 1.3 2.2h12.4a1.5 1.5 0 0 0 1.3-2.2L14 9V3M7.5 15h9"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M8 9h8M8 13h4"/></symbol>
+  <symbol id="i-bm" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+  <symbol id="i-hl" viewBox="0 0 24 24"><path d="m4 20 4-1 11-11-3-3L5 16z"/><path d="m13 6 5 5"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol>
+  <symbol id="i-cert" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="m9 13-1 8 4-2 4 2-1-8"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4h11l-1.5 4L16 12H5"/></symbol>
+  <symbol id="i-device" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></symbol>
+</svg>
+
+<div class="tb" role="toolbar" aria-label="Review toolbar">
+  <div class="grp"><span class="lbl">Learner</span>
+    <a href="#flow" data-scr="flow">Flow map</a>
+    <a href="#login" data-scr="login">Log in</a>
+    <a href="#dashboard" data-scr="dashboard">Dashboard</a>
+    <a href="#topics" data-scr="topics">Topics</a>
+    <a href="#topic" data-scr="topic">Topic</a>
+    <a href="#live" data-scr="live">Live classes</a>
+    <a href="#notes" data-scr="notes">Notes</a>
+    <a href="#progress" data-scr="progress">Progress</a>
+    <a href="#account" data-scr="account">Account</a>
+  </div>
+  <div class="grp"><span class="lbl">Staff</span>
+    <a href="#curriculum" data-scr="curriculum">Curriculum</a>
+    <a href="#edit" data-scr="edit">Edit topic</a>
+  </div>
+  <div class="grp"><a href="#type" data-scr="type">Type scale</a></div>
+  <div class="grp" id="tb-sub" hidden><span class="lbl" id="tb-sub-l">State</span></div>
+  <div class="grp"><span class="lbl">Width</span>
+    <button type="button" data-w="1440" aria-pressed="true">Desktop</button>
+    <button type="button" data-w="820" aria-pressed="false">Tablet 820</button>
+    <button type="button" data-w="390" aria-pressed="false">Phone 390</button>
+  </div>
+  <div class="grp sp"><button type="button" id="tb-notes" aria-pressed="false">Notes</button></div>
+</div>
+
+<aside class="notes" id="notes-drawer" aria-label="Notes for this screen"></aside>
+
+<div class="stage"><div class="frame" id="frame"><div class="app anim" id="app">
+
+<!-- ================= Header (signed in) ================= -->
+<header class="hd" id="hd">
+  <div class="wrap in">
+    <a class="brand" href="#dashboard"><img src="../../apps/academy/public/cloudcadre/brand/finops-mark.webp" alt=""><span><b>FinOps Trainings</b><small>by CloudCadre</small></span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="#dashboard" data-nav="dashboard">Dashboard</a>
+      <a href="#topics" data-nav="topics">Topics</a>
+      <a href="#live" data-nav="live">Live classes</a>
+      <a href="#notes" data-nav="notes">Notes</a>
+    </nav>
+    <div class="r">
+      <a class="circ wa-b" href="https://wa.me/" target="_blank" rel="noopener noreferrer" aria-label="Ask your mentor on WhatsApp"><svg class="ico fill"><use href="#i-wa"/></svg></a>
+      <button class="me" id="me" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="menu"><span class="av">PN</span><b>Priya</b><svg class="ico"><use href="#i-down"/></svg></button>
+      <div class="menu" id="menu" hidden>
+        <div class="who"><span class="av">PN</span><div><b>Priya Nair</b><span>priya.nair@example.com</span></div></div>
+        <a href="#account/profile"><svg class="ico"><use href="#i-user"/></svg>Profile</a>
+        <a href="#account/subscription"><svg class="ico"><use href="#i-flag"/></svg>Subscription</a>
+        <a href="#account/payments"><svg class="ico"><use href="#i-card"/></svg>Payments and receipts</a>
+        <a href="#progress"><svg class="ico"><use href="#i-chart"/></svg>My progress</a>
+        <a href="#progress"><svg class="ico"><use href="#i-cert"/></svg>Certificate</a>
+        <a href="#account/security"><svg class="ico"><use href="#i-shield"/></svg>Password and devices</a>
+        <hr>
+        <a href="#login"><svg class="ico"><use href="#i-out"/></svg>Log out</a>
+      </div>
+    </div>
+  </div>
+</header>
+<nav class="linkrow" id="linkrow" aria-label="Main">
+  <a href="#dashboard" data-nav="dashboard">Dashboard</a>
+  <a href="#topics" data-nav="topics">Topics</a>
+  <a href="#live" data-nav="live"><span class="lg">Live classes</span><span class="sm">Live</span></a>
+  <a href="#notes" data-nav="notes">Notes</a>
+</nav>
+
+<header class="hd" id="hs" hidden>
+  <div class="wrap in">
+    <a class="brand" href="#curriculum"><img src="../../apps/academy/public/cloudcadre/brand/finops-mark.webp" alt=""><span><b>FinOps Trainings</b><small>Staff</small></span></a>
+    <nav class="nav" aria-label="Staff">
+      <a href="#curriculum" data-snav="curriculum">Curriculum</a>
+      <a href="#curriculum" data-snav="x1">Learners</a>
+      <a href="#curriculum" data-snav="x2">Payments</a>
+      <a href="#curriculum" data-snav="x3">Batches</a>
+    </nav>
+    <div class="r">
+      <a class="btn btn-line sm" href="#topics">View as a learner</a>
+      <span class="av" title="Signed in as staff">AK</span>
+    </div>
+  </div>
+</header>
+<nav class="linkrow" id="linkrow-s" hidden aria-label="Staff">
+  <a href="#curriculum" data-snav="curriculum">Curriculum</a>
+  <a href="#curriculum" data-snav="x1">Learners</a>
+  <a href="#curriculum" data-snav="x2">Payments</a>
+  <a href="#curriculum" data-snav="x3">Batches</a>
+</nav>
+
+<!-- ================= F0 · Flow map ================= -->
+<section class="scr" id="s-flow" data-screen="flow">
+<main class="main"><div class="wrap stack">
+  <div class="pt"><div>
+    <h1 class="h1">Study by topic</h1>
+    <p class="lead">One topic is one video and the study material that goes with it. Learners follow topic numbers, from 1.1 to 4.9. Click any box to open it.</p>
+  </div></div>
+
+  <div class="pn">
+    <div class="pn-h"><h2 class="h2">How the content is grouped</h2><span class="label">Replaces "a flat list of videos, PDFs and pictures"</span></div>
+    <div class="mdl">
+      <div class="m1"><span class="label">Month</span><b>A smaller cloud bill</b><span class="label">Month 2 · 11 topics</span></div>
+      <div class="cn" aria-hidden="true"></div>
+      <div class="m2"><span class="tno cur"><span>2.5</span></span><b>Find idle servers in a real bill</b><span class="label">One topic. One page. One number to say out loud.</span></div>
+      <div class="cn" aria-hidden="true"></div>
+      <ul class="m3">
+        <li><span class="ty video"><svg class="ico"><use href="#i-video"/></svg></span><div><b>Its own video</b><span class="label">25 min, resumes where you stopped</span></div></li>
+        <li><span class="ty pdf"><svg class="ico"><use href="#i-pdf"/></svg></span><div><b>Study material</b><span class="label">PDFs, pictures, a lab, a class recording</span></div></li>
+        <li><span class="ty note"><svg class="ico"><use href="#i-note"/></svg></span><div><b>Your notes</b><span class="label">Kept under the topic, wherever you wrote them</span></div></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pn">
+    <div class="pn-h"><h2 class="h2">The screens</h2><span class="label">Learner screens F1 to F8 · staff screens S1 and S2 · type scale T1</span></div>
+    <div class="fm">
+      <div class="col"><a class="nd" href="#login"><span class="k">F1</span><b>Log in</b><span class="s">Email and password</span></a></div>
+      <div class="cn" aria-hidden="true"></div>
+      <div class="col"><a class="nd main" href="#dashboard"><span class="k">F2</span><b>Dashboard</b><span class="s">Where you are and what is next, as a topic number</span></a></div>
+      <div class="cn" aria-hidden="true"></div>
+      <div class="col">
+        <a class="nd" href="#topics"><span class="k">F3</span><b>Topics</b><span class="s">Every topic of the month, numbered, with what is inside</span></a>
+        <a class="nd" href="#topic"><span class="k">F4</span><b>Topic</b><span class="s">The video, then its study material, then your notes</span></a>
+        <a class="nd" href="#live"><span class="k">F5</span><b>Live classes</b><span class="s">Scheduled on Teams. Recordings carry their topic number</span></a>
+        <a class="nd" href="#notes"><span class="k">F6</span><b>Notes</b><span class="s">Grouped by topic</span></a>
+        <a class="nd" href="#progress"><span class="k">F7</span><b>Progress and certificate</b><span class="s">From the avatar menu</span></a>
+        <a class="nd" href="#account"><span class="k">F8</span><b>Account</b><span class="s">From the avatar menu</span></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="cols c2e">
+    <div class="pn">
+      <div class="pn-h"><h2 class="h2">Staff</h2><span class="label">Same look, same rules</span></div>
+      <div class="col" style="display:grid;gap:12px">
+        <a class="nd" href="#curriculum"><span class="k">S1</span><b>Curriculum</b><span class="s">Topics of a month in order. Number, content, status</span></a>
+        <a class="nd" href="#edit"><span class="k">S2</span><b>Edit topic</b><span class="s">Video and study material in one place</span></a>
+      </div>
+    </div>
+    <div class="pn">
+      <div class="pn-h"><h2 class="h2">Type and hierarchy</h2><span class="label">Proposal for the guide</span></div>
+      <div class="col" style="display:grid;gap:12px">
+        <a class="nd" href="#type"><span class="k">T1</span><b>Type scale and surfaces</b><span class="s">Six levels of type, three of surface, one spacing rhythm</span></a>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="h2 sec-h" style="margin-bottom:0">Four rules keep it clear</h2>
+  <ul class="rules">
+    <li><b>The topic is the unit</b><span>Every list, link, note and recording points to a topic number like 2.5.</span></li>
+    <li><b>Biggest thing first</b><span>Each screen has one title, one filled button and one sky block. All else is quieter.</span></li>
+    <li><b>Six levels of type</b><span>Title, section, item, body, meta, tag. A level is never skipped or invented.</span></li>
+    <li><b>Staff edit in one place</b><span>A topic's video and its material sit on one form, in the order learners see them.</span></li>
+  </ul>
+</div></main>
+</section>
+
+<!-- ================= F1 · Log in ================= -->
+<section class="scr" id="s-login" data-screen="login" hidden>
+<div class="hd min" style="position:static;border-bottom:1px solid var(--rule);background:#fff"><div class="wrap in">
+  <a class="brand" href="#flow"><img src="../../apps/academy/public/cloudcadre/brand/finops-mark.webp" alt=""><span><b>FinOps Trainings</b><small>by CloudCadre</small></span></a>
+  <a class="circ" href="https://wa.me/" target="_blank" rel="noopener noreferrer" aria-label="Message us on WhatsApp"><svg class="ico fill"><use href="#i-wa"/></svg></a>
+</div></div>
+<main class="auth">
+  <form class="card" onsubmit="location.hash='dashboard';return false">
+    <div><h1 class="h1">Welcome back</h1><p class="lead" style="margin-top:8px">Log in to carry on with your four months.</p></div>
+    <div class="fld"><label for="em">Email</label><input class="in-t" id="em" type="email" value="priya.nair@example.com" autocomplete="email"></div>
+    <div class="fld"><label for="pw">Password <a href="#login">Forgot it?</a></label><input class="in-t" id="pw" type="password" value="correct horse" autocomplete="current-password"></div>
+    <button class="btn" type="submit" style="width:100%">Log in</button>
+    <p class="foot">New here? <a class="link" href="#login">Create an account</a></p>
+  </form>
+</main>
+</section>
+
+<!-- ================= F2 · Dashboard ================= -->
+<section class="scr" id="s-dashboard" data-screen="dashboard" hidden>
+<main class="main"><div class="wrap stack">
+  <div class="pt"><div>
+    <h1 class="h1">
+      <span data-sub="learning">Hi Priya</span>
+      <span data-sub="before">You're in, Priya</span>
+      <span data-sub="list">Hi Priya, which batch are you in?</span>
+      <span data-sub="new">Hi Priya, your seat is one step away</span>
+      <span data-sub="checking">Thanks Priya, we're checking your payment</span>
+    </h1>
+    <p class="lead">
+      <span data-sub="learning">Month 2 of 4 · A smaller cloud bill. Month 3 opens on 7 Dec.</span>
+      <span data-sub="before">Your batch starts on 12 Jan. Here is how to get ready.</span>
+      <span data-sub="list">Your email is on our learner list for the running batch.</span>
+      <span data-sub="new">Join the next batch and start on 12 Jan.</span>
+      <span data-sub="checking">This usually takes under 3 hours, between 9 am and 9 pm.</span>
+    </p>
+  </div></div>
+
+  <!-- learning: Continue + next class -->
+  <div class="cols c2" data-sub="learning">
+    <div class="go-card">
+      <div class="thumb"><svg class="dr" viewBox="0 0 200 125" role="img" aria-label="A cloud bill with one idle server row"><rect x="8" y="8" width="184" height="109" rx="10" fill="#fff" stroke="#DCE4F5" stroke-width="1.5"/><rect x="22" y="22" width="70" height="8" rx="4" fill="#E3E8F3"/><rect x="22" y="40" width="156" height="18" rx="6" fill="#F1F4FA"/><rect x="22" y="64" width="156" height="18" rx="6" fill="#FFF4E5"/><rect x="30" y="70" width="60" height="6" rx="3" fill="#B54708" opacity=".6"/><rect x="22" y="88" width="156" height="18" rx="6" fill="#F1F4FA"/></svg></div>
+      <div>
+        <span class="label">Continue where you stopped</span>
+        <h2 class="t">Find idle servers in a real bill</h2>
+        <p class="tmeta"><span class="chip on">Topic 2.5</span><span class="label">Month 2 · Video 25 min · 5 study materials</span></p>
+        <div class="prog"><div class="row"><span>12 of 25 min watched</span><span>1 of 5 study materials opened</span></div><div class="bar" style="--v:50%"><i></i></div></div>
+        <div class="acts"><a class="btn" href="#topic/video">Resume topic 2.5</a><a class="link" href="#topics">Open all topics</a></div>
+      </div>
+    </div>
+    <div class="pn live-card">
+      <div class="pn-h" style="margin:0"><h2 class="h2">Next live class</h2><span class="chip on">Today</span></div>
+      <div class="when"><div class="date"><b>5</b><span>Dec</span></div><div><h3 class="h3">Reading a cloud bill, part 2</h3><span class="label">7:30 pm · Microsoft Teams</span></div></div>
+      <p class="small">Starts in <span class="cd" data-cd="134">2h 14m</span></p>
+      <div class="acts"><a class="btn btn-line sm" href="#live" aria-disabled="true" title="Opens 10 minutes before the class">Join class</a><a class="link" href="#live">All live classes</a></div>
+      <p class="hint">The button opens 10 minutes before the class.</p>
+    </div>
+  </div>
+
+  <!-- before the batch starts -->
+  <div class="cols c2" data-sub="before">
+    <div class="go-card" style="grid-template-columns:1fr">
+      <div>
+        <span class="label">Days until your batch starts</span>
+        <div class="num big-cd" style="margin:8px 0 18px"><span data-count="38">38</span> days</div>
+        <ul class="reqs" style="margin-bottom:24px">
+          <li><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span>Name on your certificate saved</li>
+          <li class="no"><span class="tick off"><svg class="ico"><use href="#i-check"/></svg></span><a class="link" href="#">Join the batch WhatsApp group</a></li>
+          <li class="no"><span class="tick off"><svg class="ico"><use href="#i-check"/></svg></span><a class="link" href="#">Open Microsoft Teams and sign in</a></li>
+          <li class="no"><span class="tick off"><svg class="ico"><use href="#i-check"/></svg></span>Watch the free preview topic</li>
+        </ul>
+        <a class="btn" href="#topic/video">Watch the preview topic</a>
+      </div>
+    </div>
+    <div class="pn live-card">
+      <div class="pn-h" style="margin:0"><h2 class="h2">First live class</h2></div>
+      <div class="when"><div class="date"><b>12</b><span>Jan</span></div><div><h3 class="h3">Welcome and your first AWS server</h3><span class="label">7:30 pm · Microsoft Teams</span></div></div>
+      <p class="small">The link appears here 10 minutes before.</p>
+      <div class="acts"><a class="link" href="#live">All live classes</a></div>
+    </div>
+  </div>
+
+  <!-- on the list -->
+  <div class="cols c2e" data-sub="list">
+    <div class="go-card" style="grid-template-columns:1fr"><div class="opt">
+      <div><span class="chip on">Current batch</span><h2 class="h2" style="margin-top:12px;font-size:26px">You seem to be in the Oct 2026 batch</h2><p class="small" style="margin-top:6px">Started 5 Oct · month 2 now. Months already open to the batch open for you.</p></div>
+      <div class="acts"><a class="btn" href="#dashboard/learning">Join my batch now</a><span class="hint">No payment. You can always ask us first.</span></div>
+    </div></div>
+    <div class="pn opt">
+      <div><span class="chip">Next batch</span><h2 class="h2" style="margin-top:12px;font-size:26px">Join the Jan 2027 batch instead</h2><p class="small" style="margin-top:6px">Starts 12 Jan. You pay by UPI and we check it.</p></div>
+      <div class="acts"><a class="btn btn-line" href="#dashboard/checking">Join the next batch</a></div>
+    </div>
+  </div>
+
+  <!-- new, not on a list -->
+  <div class="go-card" data-sub="new" style="grid-template-columns:1fr">
+    <div class="opt">
+      <div><span class="chip on">Next batch · starts 12 Jan</span><h2 class="h2" style="margin-top:12px;font-size:clamp(24px,2.2cqi,30px)">CloudCadre Elite Architect Program</h2></div>
+      <ul class="facts-r"><li><span class="num">4</span><span>months, live online</span></li><li><span class="num">34</span><span>labs a mentor checks</span></li><li><span class="num">2</span><span>mock interviews</span></li></ul>
+      <div class="acts"><a class="btn" href="#dashboard/checking">Join the next batch</a><a class="link" href="https://wa.me/" target="_blank" rel="noopener noreferrer">Ask on WhatsApp first</a></div>
+    </div>
+  </div>
+
+  <!-- payment being checked -->
+  <div class="cols c2" data-sub="checking">
+    <div class="pn">
+      <ol class="steps" aria-label="Where your payment is">
+        <li class="done" style="--i:0"><span class="k"><svg class="ico" style="width:18px;height:18px;stroke-width:2.6"><use href="#i-check"/></svg></span><b>You paid</b><span>Today, 11:42 am</span><span class="rail"></span></li>
+        <li class="on" style="--i:1"><span class="k">2</span><b>We check it</b><span>Usually under 3 hours</span><span class="rail"></span></li>
+        <li style="--i:2"><span class="k">3</span><b>Your seat is confirmed</b><span>We email you</span><span class="rail"></span></li>
+      </ol>
+      <div class="acts" style="display:flex;gap:22px;align-items:center;flex-wrap:wrap"><a class="btn" href="https://wa.me/" target="_blank" rel="noopener noreferrer">Send the screenshot on WhatsApp</a><a class="link" href="#account/payments">See my payment</a></div>
+    </div>
+    <div class="pn">
+      <div class="pn-h"><h2 class="h2">Open while you wait</h2></div>
+      <ul class="todo">
+        <li><span class="ibox"><svg class="ico"><use href="#i-video"/></svg></span><div><b>Preview topic 2.1: How a cloud bill is made</b><span class="s">Free · 14 min</span></div><a class="link" href="#topic/video">Watch</a></li>
+        <li><span class="ibox"><svg class="ico"><use href="#i-pdf"/></svg></span><div><b>Syllabus</b><span class="s">PDF · 4 months</span></div><a class="link" href="#">Open</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- the four months: with progress -->
+  <div class="pn" data-sub="learning">
+    <div class="pn-h"><h2 class="h2">Your four months</h2><a class="link" href="#topics">Open all topics</a></div>
+    <div class="mths" style="--p:.53">
+      <a class="mo done" href="#topics" style="--i:0"><span class="k"><svg class="ico"><use href="#i-check"/></svg></span><span class="m">Month 1</span><b>One app on three clouds</b><span class="s">12 of 12 topics</span></a>
+      <a class="mo cur" href="#topics" style="--i:1"><span class="k">2</span><span class="m">Month 2 · now</span><b>A smaller cloud bill</b><span class="s">4 of 11 topics</span><div class="bar" style="--v:36%"><i></i></div></a>
+      <a class="mo lock" href="#topics" style="--i:2"><span class="k"><svg class="ico"><use href="#i-lock"/></svg></span><span class="m">Month 3</span><b>Code to Kubernetes</b><span class="s">Opens 7 Dec</span></a>
+      <a class="mo lock" href="#topics" style="--i:3"><span class="k"><svg class="ico"><use href="#i-lock"/></svg></span><span class="m">Month 4</span><b>Design it, defend it</b><span class="s">Opens 4 Jan</span></a>
+    </div>
+  </div>
+
+  <!-- the four months: preview -->
+  <div class="pn" data-sub="before list new checking">
+    <div class="pn-h"><h2 class="h2">The four months</h2><span class="label">Each month ends with something you build</span></div>
+    <div class="mths" style="--p:0">
+      <div class="mo" style="--i:0"><span class="k">1</span><span class="m">Month 1</span><b>One app on three clouds</b><span class="s">12 topics</span></div>
+      <div class="mo" style="--i:1"><span class="k">2</span><span class="m">Month 2</span><b>A smaller cloud bill</b><span class="s">11 topics</span></div>
+      <div class="mo" style="--i:2"><span class="k">3</span><span class="m">Month 3</span><b>Code to Kubernetes</b><span class="s">14 topics</span></div>
+      <div class="mo" style="--i:3"><span class="k">4</span><span class="m">Month 4</span><b>Design it, defend it</b><span class="s">9 topics, capstone and interviews</span></div>
+    </div>
+  </div>
+
+  <!-- attention + certificate -->
+  <div class="cols c2e" data-sub="learning">
+    <div class="pn">
+      <div class="pn-h"><h2 class="h2">Needs your attention</h2></div>
+      <ul class="todo">
+        <li><span class="ibox"><svg class="ico"><use href="#i-msg"/></svg></span><div><b>Your mentor checked "Launch a web server on EC2"</b><span class="s">Two things to fix</span></div><a class="link" href="#topic/video">Read</a></li>
+        <li><span class="ibox"><svg class="ico"><use href="#i-flag"/></svg></span><div><b>Month 2 test</b><span class="s">Closes on 11 Dec</span></div><a class="link" href="#">Start</a></li>
+      </ul>
+    </div>
+    <div class="pn">
+      <div class="pn-h"><h2 class="h2">Your certificate</h2><a class="link" href="#progress">See what is left</a></div>
+      <div class="sub-n"><span class="num"><span data-count="2">2</span> of 5</span><span class="label">steps done</span></div>
+      <div class="bar" style="--v:40%;margin-bottom:18px"><i></i></div>
+      <ul class="reqs">
+        <li><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span>Month 1 test passed</li>
+        <li><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span>12 of 12 month 1 labs checked</li>
+        <li class="no"><span class="tick off"><svg class="ico"><use href="#i-check"/></svg></span>Month 2 and 3 tests</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pn" data-sub="before list new checking" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+    <div><h2 class="h2">Questions?</h2><p class="small" style="margin-top:4px">A real person answers on WhatsApp.</p></div>
+    <a class="btn btn-line" href="https://wa.me/" target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>
+  </div>
+</div></main>
+</section>
+
+<!-- ================= F3 · Topics ================= -->
+<section class="scr" id="s-topics" data-screen="topics" hidden>
+<main class="main"><div class="wrap">
+  <div class="pt"><div>
+    <h1 class="h1">Topics</h1>
+    <p class="lead">One video and its study material in each topic. Go in order, from 1.1 to 4.9.</p>
+  </div></div>
+  <div class="p4">
+    <nav class="mt" aria-label="Months">
+      <a class="done" href="#topics"><span class="k"><svg class="ico" style="width:20px;height:20px;stroke-width:2.4"><use href="#i-check"/></svg></span><b>One app on three clouds</b><span class="s">Month 1 · 12 of 12 topics</span></a>
+      <a href="#topics" aria-current="true"><span class="k">2</span><b>A smaller cloud bill</b><span class="s">Month 2 · 4 of 11 topics</span></a>
+      <a class="lock" href="#topics"><span class="k"><svg class="ico" style="width:20px;height:20px"><use href="#i-lock"/></svg></span><b>Code to Kubernetes</b><span class="s">Month 3 · opens 7 Dec</span></a>
+      <a class="lock" href="#topics"><span class="k"><svg class="ico" style="width:20px;height:20px"><use href="#i-lock"/></svg></span><b>Design it, defend it</b><span class="s">Month 4 · opens 4 Jan</span></a>
+    </nav>
+    <div class="pn">
+      <div class="pt2"><h2 class="h2">A smaller cloud bill</h2><span class="label">4 of 11 topics done</span></div>
+      <div class="bar" style="--v:36%;margin:14px 0 22px"><i></i></div>
+      <div class="bar-row">
+        <label class="find"><svg class="ico"><use href="#i-search"/></svg><input id="mq" type="search" placeholder="Search, or type 2.7" aria-label="Search topics"></label>
+        <div class="tray" id="mf" role="group" aria-label="Show">
+          <button type="button" data-f="all" aria-selected="true">All</button>
+          <button type="button" data-f="prog" aria-selected="false">In progress</button>
+          <button type="button" data-f="new" aria-selected="false">Not started</button>
+          <button type="button" data-f="done" aria-selected="false">Done</button>
+        </div>
+      </div>
+      <ul class="tlist" id="mparts">
+        <li data-st="done"><a class="trow done" href="#topic/video"><span class="tno"><span>2.1</span></span><div class="tb2"><b>How a cloud bill is made</b><span class="mix"><span class="mx video"><svg class="ico"><use href="#i-video"/></svg>Video 14 min</span><span class="mx pdf"><svg class="ico"><use href="#i-pdf"/></svg>PDF</span><span class="mx lab"><svg class="ico"><use href="#i-lab"/></svg>Lab</span></span></div><span class="st-r ok"><svg class="ico"><use href="#i-check"/></svg><span class="t">Done</span></span></a></li>
+        <li data-st="done"><a class="trow done" href="#topic/video"><span class="tno"><span>2.2</span></span><div class="tb2"><b>Tags and cost allocation</b><span class="mix"><span class="mx video"><svg class="ico"><use href="#i-video"/></svg>Video 12 min</span><span class="mx pdf"><svg class="ico"><use href="#i-pdf"/></svg>PDF</span></span></div><span class="st-r ok"><svg class="ico"><use href="#i-check"/></svg><span class="t">Done</span></span></a></li>
+        <li data-st="done"><a class="trow done" href="#topic/video"><span class="tno"><span>2.3</span></span><div class="tb2"><b>Cost Explorer walkthrough</b><span class="mix"><span class="mx rec"><svg class="ico"><use href="#i-rec"/></svg>Class recording 1 h 48 min</span><span class="mx pdf"><svg class="ico"><use href="#i-pdf"/></svg>PDF</span></span></div><span class="st-r ok"><svg class="ico"><use href="#i-check"/></svg><span class="t">Done</span></span></a></li>
+        <li data-st="done"><a class="trow done" href="#topic/video"><span class="tno"><span>2.4</span></span><div class="tb2"><b>Budgets and alerts on AWS</b><span class="mix"><span class="mx video"><svg class="ico"><use href="#i-video"/></svg>Video 16 min</span><span class="mx img"><svg class="ico"><use href="#i-img"/></svg>Picture</span><span class="mx lab"><svg class="ico"><use href="#i-lab"/></svg>Lab</span></span></div><span class="st-r ok"><svg class="ico"><use href="#i-check"/></svg><span class="t">Done</span></span></a></li>
+        <li data-st="prog"><a class="trow cur" href="#topic/video"><span class="tno"><span>2.5</span></span><div class="tb2"><b>Find idle servers in a real bill</b><span class="mix"><span class="mx video"><svg class="ico"><use href="#i-video"/></svg>Video 25 min</span><span class="mx rec"><svg class="ico"><use href="#i-rec"/></svg>Class recording</span><span class="mx pdf"><svg class="ico"><use href="#i-pdf"/></svg>2 PDFs</span><span class="mx img"><svg class="ico"><use href="#i-img"/></svg>Picture</span><span class="mx lab"><svg class="ico"><use href="#i-lab"/></svg>Lab</span></span></div><span class="st-r go"><svg class="ico"><use href="#i-play"/></svg><span class="t">Resume at 12:40</span></span></a></li>
+        <li data-st="new"><a class="trow " href="#topic/video"><span class="tno"><span>2.6</span></span><div class="tb2"><b>Right-size your servers</b><span class="mix"><span class="mx video"><svg class="ico"><use href="#i-video"/></svg>Video 18 min</span><span class="mx pdf"><svg class="ico"><use href="#i-pdf"/></svg>PDF</span></span></div><span class="st-r"><span class="t">Not started</span></span></a></li>
+        <li data-st="new"><a class="trow " href="#topic/video"><span class="tno"><span>2.7</span></span><div class="tb2"><b>Tag every resource</b><span class="mix"><span class="mx video"><svg class="ico"><use href="#i-video"/></svg>Video 12 min</span><span class="mx pdf"><svg class="ico"><use href="#i-pdf"/></svg>PDF</span><span class="mx lab"><svg class="ico"><use href="#i-lab"/></svg>Lab</span></span></div><span class="st-r"><span class="t">Not started</span></span></a></li>
+        <li data-st="new"><a class="trow " href="#topic/video"><span class="tno"><span>2.8</span></span><div class="tb2"><b>Azure Cost Management tour</b><span class="mix"><span class="mx video"><svg class="ico"><use href="#i-video"/></svg>Video 16 min</span><span class="mx img"><svg class="ico"><use href="#i-img"/></svg>2 pictures</span></span></div><span class="st-r"><span class="t">Not started</span></span></a></li>
+        <li data-st="new"><a class="trow " href="#topic/video"><span class="tno"><span>2.9</span></span><div class="tb2"><b>Azure budgets and alerts</b><span class="mix"><span class="mx rec"><svg class="ico"><use href="#i-rec"/></svg>Class recording, opens after the class</span><span class="mx pdf"><svg class="ico"><use href="#i-pdf"/></svg>PDF</span></span></div><span class="st-r"><span class="t">Not started</span></span></a></li>
+        <li data-st="new"><a class="trow " href="#topic/video"><span class="tno"><span>2.10</span></span><div class="tb2"><b>Savings plans and reserved instances</b><span class="mix"><span class="mx video"><svg class="ico"><use href="#i-video"/></svg>Video 22 min</span><span class="mx pdf"><svg class="ico"><use href="#i-pdf"/></svg>PDF</span><span class="mx lab"><svg class="ico"><use href="#i-lab"/></svg>Lab</span></span></div><span class="st-r"><span class="t">Not started</span></span></a></li>
+        <li data-st="new"><a class="trow " href="#topic/video"><span class="tno"><span>2.11</span></span><div class="tb2"><b>Month 2 build: cut a bill by 30%</b><span class="mix"><span class="mx video"><svg class="ico"><use href="#i-video"/></svg>Video 20 min</span><span class="mx lab"><svg class="ico"><use href="#i-lab"/></svg>Lab</span></span></div><span class="st-r"><span class="t">Not started</span></span></a></li>
+      </ul>
+      <p class="empty" id="mempty" hidden>Nothing matches. Try another word or choose All.</p>
+    </div>
+  </div>
+</div></main>
+</section>
+
+<!-- ================= F4 · Live classes ================= -->
+<section class="scr" id="s-live" data-screen="live" hidden>
+<main class="main"><div class="wrap stack">
+  <div class="pt"><div>
+    <h1 class="h1">Live classes</h1>
+    <p class="lead">Classes run on Microsoft Teams. Every recording is attached to its topic the same night.</p>
+  </div>
+  <div class="tray" role="tablist" aria-label="Live classes">
+    <a href="#live/scheduled" role="tab" data-livetab="scheduled">Scheduled <em>3</em></a>
+    <a href="#live/recorded" role="tab" data-livetab="recorded">Recorded <em>24</em></a>
+  </div></div>
+
+  <div data-sub="scheduled" class="stack">
+    <div class="next">
+      <div class="date big"><b>5</b><span>Dec</span></div>
+      <div>
+        <span class="chip on">Today · starts in <span class="cd" data-cd="134">2h 14m</span></span>
+        <h2 class="t" style="font-weight:700;font-size:clamp(22px,2cqi,28px);line-height:1.2;letter-spacing:-.02em;color:var(--ink);margin:10px 0 6px">Reading a cloud bill, part 2</h2>
+        <span class="label">7:30 to 9:30 pm · Microsoft Teams</span>
+      </div>
+      <div class="acts"><a class="btn btn-line" href="#live/scheduled" aria-disabled="true">Join class</a><span class="hint">Opens 10 minutes before</span></div>
+    </div>
+    <div class="pn">
+      <div class="pn-h"><h2 class="h2">Coming up</h2><a class="link" href="#"><svg class="ico"><use href="#i-cal"/></svg>Add all to my calendar</a></div>
+      <ul class="list">
+        <li><div class="row"><div class="date"><b>9</b><span>Dec</span></div><div><b>Azure budgets and alerts</b><span class="m">7:30 pm · Microsoft Teams</span></div><a class="link" href="#">Add to calendar</a></div></li>
+        <li><div class="row"><div class="date"><b>12</b><span>Dec</span></div><div><b>Savings plans and reserved instances</b><span class="m">7:30 pm · Microsoft Teams</span></div><a class="link" href="#">Add to calendar</a></div></li>
+      </ul>
+    </div>
+  </div>
+
+  <div data-sub="recorded" hidden>
+    <div class="pn">
+      <div class="bar-row"><label class="find"><svg class="ico"><use href="#i-search"/></svg><input type="search" placeholder="Search recordings or a topic number" aria-label="Search recordings"></label></div>
+      <h3 class="grp-h">This week</h3>
+      <ul class="list">
+        <li><a class="row rec" href="#topic/video"><span class="rec-t"><svg class="ico fill"><use href="#i-play"/></svg><small>1:48:12</small></span><div><b>Cost Explorer walkthrough</b><span class="m"><span class="tchip">Topic 2.3</span>2 Dec · 3 notes</span></div><span class="st-r ok"><svg class="ico"><use href="#i-check"/></svg><span class="t">Watched</span></span></a></li>
+        <li><a class="row rec" href="#topic/video"><span class="rec-t"><svg class="ico fill"><use href="#i-play"/></svg><small>2:03:40</small></span><div><b>Finding idle servers</b><span class="m"><span class="tchip">Topic 2.5</span>30 Nov · New</span></div><span class="st-r go"><svg class="ico"><use href="#i-play"/></svg><span class="t">Resume at 48:10</span></span></a></li>
+      </ul>
+      <h3 class="grp-h">Month 1</h3>
+      <ul class="list">
+        <li><a class="row rec" href="#topic/video"><span class="rec-t"><svg class="ico fill"><use href="#i-play"/></svg><small>1:55:02</small></span><div><b>Three clouds, one app: wrap-up</b><span class="m"><span class="tchip">Topic 1.12</span>3 Nov</span></div><span class="st-r ok"><svg class="ico"><use href="#i-check"/></svg><span class="t">Watched</span></span></a></li>
+        <li><a class="row rec" href="#"><span class="rec-t tm"><svg class="ico"><use href="#i-ext"/></svg></span><div><b>Google Cloud basics</b><span class="m"><span class="tchip">Topic 1.8</span>27 Oct · Opens in Microsoft Teams</span></div><span class="st-r"><svg class="ico"><use href="#i-ext"/></svg><span class="t">Open in Teams</span></span></a></li>
+      </ul>
+    </div>
+  </div>
+</div></main>
+</section>
+
+<!-- ================= F4 · Topic ================= -->
+<section class="scr" id="s-topic" data-screen="topic" hidden>
+<main class="main"><div class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="#topics">Topics</a><svg class="ico"><use href="#i-right"/></svg><a href="#topics">Month 2 · A smaller cloud bill</a><svg class="ico"><use href="#i-right"/></svg><span>Topic 2.5</span></nav>
+
+  <div class="th">
+    <span class="tno lg cur" id="tno-h"><span>2.5</span></span>
+    <div>
+      <h1 class="h1">Find idle servers in a real bill</h1>
+      <p class="label meta">Topic 5 of 11 · Video 25 min · 5 study materials</p>
+    </div>
+    <div class="go"><button class="btn" type="button" id="done">Mark topic complete</button></div>
+  </div>
+
+  <div class="lsn">
+    <div class="stack">
+      <!-- The viewer shows the video, or one study material. The list below switches it. -->
+      <div class="view" data-sub="video" id="vid">
+        <div class="stage-v">
+          <div class="slide" role="img" aria-label="Slide: team web's monthly bill, with an idle server costing ₹38,000">
+            <div class="tt"><span>Team "web" · monthly bill</span><b>₹1,84,000</b></div>
+            <ul style="display:grid;gap:8px"><li><span>web-1 · app server</span><b>₹64,000</b></li><li class="w"><span>web-2 · idle server</span><b>₹38,000</b></li><li><span>db-main · database</span><b>₹82,000</b></li></ul>
+          </div>
+          <button class="playbig" type="button" id="playbig" aria-label="Play"><span><svg class="ico fill" style="width:30px;height:30px;color:#fff"><use href="#i-play"/></svg></span></button>
+        </div>
+        <div class="ctl">
+          <button class="cb" type="button" id="pp" aria-label="Play"><svg class="ico fill"><use href="#i-play"/></svg></button>
+          <span class="tm"><span id="tcur">12:40</span> / 25:12</span>
+          <div class="scrub" id="scrub" style="--p:50.3%" role="slider" aria-label="Position" aria-valuemin="0" aria-valuemax="1512" aria-valuenow="760" tabindex="0"><span class="fillv"></span><span class="mk bm" style="--x:20.6%" title="Bookmark 5:12"></span><span class="mk" style="--x:50.3%" title="Note 12:40"></span><span class="mk" style="--x:71.4%" title="Note 18:03"></span><span class="knob"></span></div>
+          <button class="cb cc" type="button" aria-label="Speed 1×"><b style="font-size:15px">1×</b></button>
+          <button class="cb" type="button" aria-label="Full screen"><svg class="ico"><use href="#i-plus"/></svg></button>
+        </div>
+      </div>
+
+      <div class="view" data-sub="pdf" hidden>
+        <div class="v-tools">
+          <span class="pg ttl">Reading a bill, line by line</span>
+          <button class="cb" type="button" id="pg-prev" aria-label="Previous page"><svg class="ico"><use href="#i-left"/></svg></button>
+          <span class="pg">Page <b id="pgn">3</b> of 18</span>
+          <button class="cb" type="button" id="pg-next" aria-label="Next page"><svg class="ico"><use href="#i-right"/></svg></button>
+          <span class="sp"></span>
+          <button class="cb" type="button" aria-label="Zoom out"><svg class="ico"><use href="#i-minus"/></svg></button>
+          <button class="cb" type="button" aria-label="Zoom in"><svg class="ico"><use href="#i-plus"/></svg></button>
+          <button class="cb" type="button" aria-label="Download this PDF"><svg class="ico"><use href="#i-dl"/></svg></button>
+          <button class="cb" type="button" aria-pressed="false" aria-label="Highlight tool" onclick="this.setAttribute('aria-pressed',this.getAttribute('aria-pressed')!=='true')"><svg class="ico"><use href="#i-hl"/></svg></button>
+        </div>
+        <div class="paper"><div class="pg-sheet" role="img" aria-label="Page 3: Reading the line items, with the idle line item highlighted">
+          <h3>3. Reading the line items</h3>
+          <div class="ln"></div><div class="ln s"></div>
+          <table><thead><tr><th>Service</th><th>Usage</th><th>Cost</th></tr></thead><tbody>
+            <tr><td>EC2 · web-1</td><td>720 h</td><td>₹64,000</td></tr>
+            <tr class="hl"><td>EC2 · web-2</td><td>0.4 % CPU</td><td>₹38,000</td></tr>
+            <tr><td>RDS · db-main</td><td>720 h</td><td>₹82,000</td></tr>
+          </tbody></table>
+          <div class="ln"></div><div class="ln s"></div>
+        </div></div>
+        <div class="pbar"><span>Opened. Highlights go to your notes.</span><div class="bar" style="--v:17%"><i></i></div><span>3 / 18</span></div>
+      </div>
+
+      <div class="view" data-sub="image" hidden>
+        <div class="v-tools">
+          <span class="pg ttl">Architecture of the sample app</span><span class="sp"></span>
+          <button class="cb" type="button" aria-label="Zoom out"><svg class="ico"><use href="#i-minus"/></svg></button>
+          <button class="cb" type="button" aria-label="Zoom in"><svg class="ico"><use href="#i-plus"/></svg></button>
+          <button class="cb" type="button" aria-pressed="false" aria-label="Pin a note" onclick="this.setAttribute('aria-pressed',this.getAttribute('aria-pressed')!=='true')"><svg class="ico"><use href="#i-note"/></svg></button>
+        </div>
+        <div class="img-v">
+          <svg class="dg" viewBox="0 0 640 360" role="img" aria-label="Diagram: users, a load balancer, two web servers, a NAT gateway and a database">
+            <g fill="none" stroke="#C9D2E6" stroke-width="2"><path d="M110 180H190M290 180H350M290 180L350 100M290 180L350 260M450 100H520M450 260H520"/></g>
+            <g font-family="Figtree,system-ui,sans-serif" font-size="15" font-weight="600" text-anchor="middle">
+              <rect x="20" y="150" width="90" height="60" rx="12" fill="#EEF3FF"/><text x="65" y="186" fill="#0C1226">Users</text>
+              <rect x="190" y="150" width="100" height="60" rx="12" fill="#0C1226"/><text x="240" y="186" fill="#fff">Load balancer</text>
+              <rect x="350" y="70" width="100" height="60" rx="12" fill="#fff" stroke="#DCE4F5" stroke-width="2"/><text x="400" y="106" fill="#0C1226">web-1</text>
+              <rect x="350" y="230" width="100" height="60" rx="12" fill="#fff" stroke="#DCE4F5" stroke-width="2"/><text x="400" y="266" fill="#0C1226">web-2</text>
+              <rect x="520" y="70" width="100" height="60" rx="12" fill="#EEF3FF"/><text x="570" y="106" fill="#0C1226">NAT gateway</text>
+              <rect x="520" y="230" width="100" height="60" rx="12" fill="#EEF3FF"/><text x="570" y="266" fill="#0C1226">db-main</text>
+            </g>
+          </svg>
+          <span class="pin" style="--x:37.5%;--y:52%">1</span><span class="pin" style="--x:89%;--y:33%">2</span>
+        </div>
+      </div>
+
+      <!-- What is in this topic: the video first, then its study material -->
+      <section class="blk" aria-labelledby="in-topic">
+        <div class="pn-h"><h2 class="h2" id="in-topic">In this topic</h2><span class="label">1 video · 5 study materials · 1 opened</span></div>
+        <ul class="mats">
+          <li class="wide"><a class="mat" data-m="video" href="#topic/video"><span class="ty video"><svg class="ico"><use href="#i-video"/></svg></span><div><b>Find idle servers in a real bill</b><span class="m">Video · 25 min · resume at 12:40</span><div class="bar" style="--v:50%"><i></i></div></div><span class="vw">Viewing</span></a></li>
+        </ul>
+        <h3 class="h3 sub-h">Study material</h3>
+        <ul class="mats">
+          <li><a class="mat" data-m="pdf" href="#topic/pdf"><span class="ty pdf"><svg class="ico"><use href="#i-pdf"/></svg></span><div><b>Reading a bill, line by line</b><span class="m">PDF · 18 pages</span></div><span class="vw">Viewing</span><span class="op"><svg class="ico"><use href="#i-check"/></svg>Opened</span></a></li>
+          <li><a class="mat" data-m="pdf2" href="#topic/pdf"><span class="ty pdf"><svg class="ico"><use href="#i-pdf"/></svg></span><div><b>Idle server checklist</b><span class="m">PDF · 4 pages</span></div><span class="vw">Viewing</span><span class="op no">Not opened</span></a></li>
+          <li><a class="mat" data-m="image" href="#topic/image"><span class="ty img"><svg class="ico"><use href="#i-img"/></svg></span><div><b>Architecture of the sample app</b><span class="m">Picture</span></div><span class="vw">Viewing</span><span class="op no">Not opened</span></a></li>
+          <li><a class="mat" data-m="rec" href="#topic/video"><span class="ty rec"><svg class="ico"><use href="#i-rec"/></svg></span><div><b>Class recording: Finding idle servers</b><span class="m">Recording · 2 h 03 min · 30 Nov</span></div><span class="op no">Not opened</span></a></li>
+          <li><a class="mat" data-m="lab" href="#topic/video"><span class="ty lab"><svg class="ico"><use href="#i-lab"/></svg></span><div><b>Lab: Find idle servers</b><span class="m">A mentor checks it</span></div><span class="op no">Not started</span></a></li>
+        </ul>
+      </section>
+
+      <section class="blk" aria-labelledby="my-notes">
+        <div class="pn-h"><h2 class="h2" id="my-notes">Your notes <span class="cnt" id="ncount"></span></h2><span class="label">Kept under topic 2.5. Only you can see them.</span></div>
+        <div class="compose">
+          <textarea id="nbody" placeholder="Write a note" aria-label="Write a note"></textarea>
+          <div class="r"><span class="at"><svg class="ico"><use href="#i-clock"/></svg><span id="nwhere">Video 12:40</span></span>
+            <span style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn btn-line sm" type="button" id="bmbtn"><svg class="ico"><use href="#i-bm"/></svg>Bookmark</button><button class="btn btn-line sm" type="button" id="nsave">Save note</button></span></div>
+        </div>
+        <ul class="ns" id="nlist">
+          <li class="nt"><a class="at" href="#topic/video" data-t="1083">Video 18:03</a><div><p>Ask Ananya: does tagging matter for reserved instances?</p><p class="d">Today</p></div><button class="more" type="button" aria-label="Note options"><svg class="ico fill"><use href="#i-more"/></svg></button></li>
+          <li class="nt"><a class="at" href="#topic/image">Picture pin 2</a><div><p>The NAT gateway costs money every hour, even with no traffic.</p><p class="d">Today</p></div><button class="more" type="button" aria-label="Note options"><svg class="ico fill"><use href="#i-more"/></svg></button></li>
+          <li class="nt"><a class="at" href="#topic/video" data-t="760">Video 12:40</a><div><p>Idle means under 5% CPU for 14 days. Check this before stopping anything.</p><p class="d">Yesterday</p></div><button class="more" type="button" aria-label="Note options"><svg class="ico fill"><use href="#i-more"/></svg></button></li>
+          <li class="nt"><a class="at" href="#topic/pdf"><svg class="ico"><use href="#i-hl"/></svg>PDF p. 3</a><div><p>"EC2 · web-2 · 0.4 % CPU · ₹38,000"</p><p class="d">Yesterday</p></div><button class="more" type="button" aria-label="Note options"><svg class="ico fill"><use href="#i-more"/></svg></button></li>
+          <li class="nt"><a class="at" href="#topic/video" data-t="312"><svg class="ico"><use href="#i-bm"/></svg>Video 5:12</a><div><p>Where he opens Cost Explorer</p><p class="d">Yesterday</p></div><button class="more" type="button" aria-label="Note options"><svg class="ico fill"><use href="#i-more"/></svg></button></li>
+        </ul>
+      </section>
+    </div>
+
+    <aside class="side" aria-label="Topics in this month">
+      <div class="pn">
+        <div class="pn-h" style="margin-bottom:10px"><h2 class="h2" style="font-size:20px">Month 2 topics</h2><span class="label">4 of 11</span></div>
+        <div class="bar" style="--v:36%;margin-bottom:8px"><i></i></div>
+        <ol class="tl">
+          <li><a href="#topic/video" class="done"><span class="n">2.1</span><span class="t">How a cloud bill is made</span><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span></a></li>
+          <li><a href="#topic/video" class="done"><span class="n">2.2</span><span class="t">Tags and cost allocation</span><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span></a></li>
+          <li><a href="#topic/video" class="done"><span class="n">2.3</span><span class="t">Cost Explorer walkthrough</span><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span></a></li>
+          <li><a href="#topic/video" class="done"><span class="n">2.4</span><span class="t">Budgets and alerts on AWS</span><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span></a></li>
+          <li><a href="#topic/video" class="cur" aria-current="true"><span class="n">2.5</span><span class="t">Find idle servers in a real bill</span><span class="st-r go"><svg class="ico"><use href="#i-play"/></svg></span></a></li>
+          <li><a href="#topic/video" class=""><span class="n">2.6</span><span class="t">Right-size your servers</span><span class="tick off"><svg class="ico"><use href="#i-check"/></svg></span></a></li>
+          <li><a href="#topic/video" class=""><span class="n">2.7</span><span class="t">Tag every resource</span><span class="tick off"><svg class="ico"><use href="#i-check"/></svg></span></a></li>
+          <li><a href="#topic/video" class=""><span class="n">2.8</span><span class="t">Azure Cost Management tour</span><span class="tick off"><svg class="ico"><use href="#i-check"/></svg></span></a></li>
+          <li><a href="#topic/video" class=""><span class="n">2.9</span><span class="t">Azure budgets and alerts</span><span class="tick off"><svg class="ico"><use href="#i-check"/></svg></span></a></li>
+          <li><a href="#topic/video" class=""><span class="n">2.10</span><span class="t">Savings plans and reserved instances</span><span class="tick off"><svg class="ico"><use href="#i-check"/></svg></span></a></li>
+          <li><a href="#topic/video" class=""><span class="n">2.11</span><span class="t">Month 2 build: cut a bill by 30%</span><span class="tick off"><svg class="ico"><use href="#i-check"/></svg></span></a></li>
+        </ol>
+        <div class="pn-nav"><a class="link" href="#topic/video"><svg class="ico"><use href="#i-left"/></svg>2.4</a><a class="link" href="#topics">All topics</a><a class="link" href="#topic/video">2.6<svg class="ico"><use href="#i-right"/></svg></a></div>
+      </div>
+    </aside>
+  </div>
+</div></main>
+</section>
+
+<!-- ================= F6 · My notes ================= -->
+<section class="scr" id="s-notes" data-screen="notes" hidden>
+<main class="main"><div class="wrap stack">
+  <div class="pt"><div>
+    <h1 class="h1">Notes</h1>
+    <p class="lead">Every note, bookmark and highlight, kept under its topic. Only you can see them.</p>
+  </div><a class="btn btn-line sm" href="#"><svg class="ico"><use href="#i-dl"/></svg>Download as PDF</a></div>
+  <div class="bar-row" style="margin:0">
+    <label class="find"><svg class="ico"><use href="#i-search"/></svg><input id="nq" type="search" placeholder="Search notes or type 2.5" aria-label="Search your notes"></label>
+    <div class="tray" id="nf" role="group" aria-label="Show">
+      <button type="button" data-f="all" aria-selected="true">All <em>9</em></button>
+      <button type="button" data-f="note" aria-selected="false">Notes <em>5</em></button>
+      <button type="button" data-f="bm" aria-selected="false">Bookmarks <em>2</em></button>
+      <button type="button" data-f="hl" aria-selected="false">Highlights <em>2</em></button>
+    </div>
+  </div>
+  <div class="ng" id="ngroups">
+    <div class="pn" data-g>
+      <div class="gh"><a class="gt" href="#topic/video"><span class="tno sm"><span>2.5</span></span><h2 class="h2">Find idle servers in a real bill</h2></a><span class="label">Month 2 · 6 notes</span></div>
+      <ul class="ns" style="margin-top:6px">
+        <li class="nt" data-k="note"><span class="kind"><svg class="ico"><use href="#i-note"/></svg></span><div><p>Ask Ananya: does tagging matter for reserved instances?</p><p class="d">Today</p></div><a class="at" href="#topic/video">Video 18:03</a></li>
+        <li class="nt" data-k="note"><span class="kind"><svg class="ico"><use href="#i-note"/></svg></span><div><p>Load balancer: charged per hour. Is web-2 behind it for nothing?</p><p class="d">Today</p></div><a class="at" href="#topic/image">Picture pin 1</a></li>
+        <li class="nt" data-k="note"><span class="kind"><svg class="ico"><use href="#i-note"/></svg></span><div><p>The NAT gateway costs money every hour, even with no traffic.</p><p class="d">Today</p></div><a class="at" href="#topic/image">Picture pin 2</a></li>
+        <li class="nt" data-k="note"><span class="kind"><svg class="ico"><use href="#i-note"/></svg></span><div><p>Idle means under 5% CPU for 14 days. Check this before stopping anything.</p><p class="d">Yesterday</p></div><a class="at" href="#topic/video">Video 12:40</a></li>
+        <li class="nt" data-k="hl"><span class="kind hl"><svg class="ico"><use href="#i-hl"/></svg></span><div><p>"EC2 · web-2 · 0.4 % CPU · ₹38,000"</p><p class="d">Yesterday</p></div><a class="at" href="#topic/pdf">PDF p. 3</a></li>
+        <li class="nt" data-k="hl"><span class="kind hl"><svg class="ico"><use href="#i-hl"/></svg></span><div><p>"Reserved instance charges show up as a separate line."</p><p class="d">Yesterday</p></div><a class="at" href="#topic/pdf">PDF p. 7</a></li>
+        <li class="nt" data-k="bm"><span class="kind bm"><svg class="ico"><use href="#i-bm"/></svg></span><div><p>Where he opens Cost Explorer</p><p class="d">Yesterday</p></div><a class="at" href="#topic/video">Video 5:12</a></li>
+      </ul>
+    </div>
+    <div class="pn" data-g>
+      <div class="gh"><a class="gt" href="#topic/video"><span class="tno sm"><span>2.3</span></span><h2 class="h2">Cost Explorer walkthrough</h2></a><span class="label">Month 2 · 2 notes</span></div>
+      <ul class="ns" style="margin-top:6px">
+        <li class="nt" data-k="bm"><span class="kind bm"><svg class="ico"><use href="#i-bm"/></svg></span><div><p>Filter by tag, then group by service</p><p class="d">2 Dec</p></div><a class="at" href="#topic/video">Recording 41:20</a></li>
+        <li class="nt" data-k="note"><span class="kind"><svg class="ico"><use href="#i-note"/></svg></span><div><p>Cost Explorer is delayed by about a day. Check budgets for live alerts.</p><p class="d">2 Dec</p></div><a class="at" href="#topic/video">Recording 1:02:15</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="empty pn" id="nempty" hidden>No notes match. Try another word or choose All.</p>
+</div></main>
+</section>
+
+<!-- ================= F7 · Progress and certificate ================= -->
+<section class="scr" id="s-progress" data-screen="progress" hidden>
+<main class="main"><div class="wrap stack">
+  <div class="pt"><div>
+    <h1 class="h1">Your progress</h1>
+    <p class="lead">Measured against the topics your batch has been given, never against other learners.</p>
+  </div><a class="btn" href="#topic/video">Resume topic 2.5</a></div>
+
+  <div class="pn"><ul class="big3">
+    <li><span class="num"><span data-count="16">16</span> of 46</span><span>topics done</span></li>
+    <li><span class="num"><span data-count="17">17</span> of 34</span><span>labs a mentor checked</span></li>
+    <li><span class="num"><span data-count="9">9</span> of 10</span><span>live classes attended</span></li>
+  </ul></div>
+
+  <div class="cols c2">
+    <div class="pn">
+      <div class="pn-h"><h2 class="h2">Topic by topic</h2><span class="label">A topic counts when its video is watched</span></div>
+      <ul class="mb">
+        <li><b>1 · Three clouds</b><div class="bar" style="--v:100%"><i></i></div><span>12 of 12 topics</span></li>
+        <li><b>2 · Cloud bill</b><div class="bar" style="--v:36%"><i></i></div><span>4 of 11 topics</span></li>
+        <li><b>3 · Kubernetes</b><div class="bar" style="--v:0%"><i></i></div><span>Opens 7 Dec</span></li>
+        <li><b>4 · Capstone</b><div class="bar" style="--v:0%"><i></i></div><span>Opens 4 Jan</span></li>
+      </ul>
+    </div>
+    <div class="pn">
+      <div class="pn-h"><h2 class="h2">Your certificate</h2><span class="chip">2 of 5 done</span></div>
+      <ul class="reqs">
+        <li><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span>Month 1 test passed</li>
+        <li><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span>All month 1 labs checked</li>
+        <li class="no"><span class="tick off"><svg class="ico"><use href="#i-check"/></svg></span>Month 2 and 3 tests passed</li>
+        <li class="no"><span class="tick off"><svg class="ico"><use href="#i-check"/></svg></span>Capstone defended to a panel</li>
+        <li class="no"><span class="tick off"><svg class="ico"><use href="#i-check"/></svg></span>Two mock interviews done</li>
+      </ul>
+      <p class="hint" style="margin-top:18px">Your certificate appears here the day the last step is done.</p>
+    </div>
+  </div>
+</div></main>
+</section>
+
+<!-- ================= F8 · Account ================= -->
+<section class="scr" id="s-account" data-screen="account" hidden>
+<main class="main"><div class="wrap stack">
+  <div class="pt"><div><h1 class="h1">Account</h1><p class="lead">Your details, your access and how you paid.</p></div></div>
+  <div class="acc">
+    <nav class="an" aria-label="Account">
+      <a href="#account/profile" data-ac="profile"><svg class="ico"><use href="#i-user"/></svg>Profile</a>
+      <a href="#account/subscription" data-ac="subscription"><svg class="ico"><use href="#i-flag"/></svg>Subscription</a>
+      <a href="#account/payments" data-ac="payments"><svg class="ico"><use href="#i-card"/></svg>Payments</a>
+      <a href="#account/security" data-ac="security"><svg class="ico"><use href="#i-shield"/></svg>Password and devices</a>
+    </nav>
+
+    <div class="pn" data-sub="profile">
+      <div class="pn-h"><h2 class="h2">Profile</h2></div>
+      <form class="form" onsubmit="return false">
+        <div style="display:flex;gap:16px;align-items:center"><span class="av" style="width:64px;height:64px;font-size:22px">PN</span><a class="link" href="#">Change photo</a></div>
+        <div class="g2"><div class="fld"><label for="fn">Full name</label><input class="in-t" id="fn" value="Priya Nair"></div><div class="fld"><label for="ph">WhatsApp number</label><input class="in-t" id="ph" value="+91 98765 43210"></div></div>
+        <div class="g2"><div class="fld"><label for="em2">Email</label><input class="in-t" id="em2" value="priya.nair@example.com" readonly><span class="hint">To change it, ask us on WhatsApp.</span></div><div class="fld"><label for="ct">City</label><input class="in-t" id="ct" value="Pune"></div></div>
+        <div class="fld"><label for="cn">Name on your certificate</label><input class="in-t" id="cn" value="Priya Nair"><span class="hint">Check the spelling now. It locks when your certificate is issued.</span></div>
+        <div><h3 class="h3" style="margin-bottom:4px">Reminders</h3>
+          <div class="sw"><div><b>Email me before a live class</b><span class="s">1 hour before</span></div><label class="tg"><input type="checkbox" checked aria-label="Email me before a live class"><i></i></label></div>
+          <div class="sw"><div><b>WhatsApp me before a live class</b><span class="s">10 minutes before</span></div><label class="tg"><input type="checkbox" checked aria-label="WhatsApp me before a live class"><i></i></label></div>
+          <div class="sw"><div><b>Tell me when a mentor checks my lab</b><span class="s">Email</span></div><label class="tg"><input type="checkbox" checked aria-label="Tell me when a mentor checks my lab"><i></i></label></div>
+        </div>
+        <div><button class="btn" type="submit">Save changes</button></div>
+      </form>
+    </div>
+
+    <div class="pn" data-sub="subscription" hidden>
+      <div class="pn-h"><h2 class="h2">Subscription</h2><span class="chip ok"><svg class="ico"><use href="#i-check"/></svg>Active</span></div>
+      <ul class="kv">
+        <li><span>Program</span><b>CloudCadre Elite Architect Program</b></li>
+        <li><span>Batch</span><b>Oct 2026 · started 5 Oct</b></li>
+        <li><span>Access until</span><b>5 Aug 2027 <span class="label" style="font-weight:400">(6 months after your batch ends)</span></b></li>
+        <li><span>How you got access</span><b>Paid by UPI on 28 Sep, order CC-1042</b></li>
+      </ul>
+      <p class="hint" style="margin-top:18px">Notes and your certificate stay available after access ends.</p>
+      <div style="margin-top:20px"><a class="btn btn-line" href="https://wa.me/" target="_blank" rel="noopener noreferrer">Ask about my plan on WhatsApp</a></div>
+    </div>
+
+    <div class="pn" data-sub="payments" hidden>
+      <div class="pn-h"><h2 class="h2">Payments and receipts</h2></div>
+      <div class="pay">
+        <div class="h"><div><b style="color:var(--ink)">Order CC-1042</b><div class="label">CloudCadre Elite Architect Program</div></div><span class="chip ok"><svg class="ico"><use href="#i-check"/></svg>Paid</span></div>
+        <div class="b"><div><b style="color:var(--ink);font-weight:600">₹80,000 · UPI</b><div class="label">Paid 28 Sep · checked and verified 28 Sep</div></div><span class="num" style="font-size:20px">₹80,000</span><a class="link" href="#"><svg class="ico"><use href="#i-dl"/></svg>Receipt</a></div>
+      </div>
+      <p class="hint" style="margin-top:16px">Something looks wrong? Message us on WhatsApp with the order number.</p>
+    </div>
+
+    <div class="pn" data-sub="security" hidden>
+      <div class="pn-h"><h2 class="h2">Password and devices</h2></div>
+      <form class="form" onsubmit="return false">
+        <div class="fld"><label for="p0">Current password</label><input class="in-t" id="p0" type="password"></div>
+        <div class="g2"><div class="fld"><label for="p1">New password</label><input class="in-t" id="p1" type="password"></div><div class="fld"><label for="p2">Repeat new password</label><input class="in-t" id="p2" type="password"></div></div>
+        <div><button class="btn" type="submit">Update password</button></div>
+      </form>
+      <h3 class="h3" style="margin:32px 0 6px">Where you are logged in</h3>
+      <div>
+        <div class="dev"><span class="ibox"><svg class="ico"><use href="#i-device"/></svg></span><div><b>Chrome on Windows <span class="chip on" style="margin-left:6px;height:24px">This device</span></b><span class="s">Pune · now</span></div><span></span></div>
+        <div class="dev"><span class="ibox"><svg class="ico"><use href="#i-phone"/></svg></span><div><b>Safari on iPhone</b><span class="s">Pune · yesterday</span></div><button class="btn btn-line sm" type="button">End session</button></div>
+      </div>
+      <p style="margin-top:14px"><a class="link" href="#">Log out of all other devices</a></p>
+    </div>
+  </div>
+</div></main>
+</section>
+
+<!-- ================= S1 · Curriculum (staff) ================= -->
+<section class="scr" id="s-curriculum" data-screen="curriculum" hidden>
+<main class="main"><div class="wrap stack">
+  <div class="pt"><div>
+    <h1 class="h1">Curriculum</h1>
+    <p class="lead">Topics in the order learners see them. A topic's number follows its place in the month.</p>
+  </div><a class="btn" href="#edit">Add topic</a></div>
+
+  <div class="info" role="note">
+    <span class="ibox"><svg class="ico"><use href="#i-link"/></svg></span>
+    <div><b>Your old lessons are now grouped into topics</b><span>12 loose PDFs and pictures moved into the topic before them. 3 topics need a look.</span></div>
+    <a class="link" href="#curriculum">Show the 3</a>
+  </div>
+
+  <div class="p4">
+    <nav class="mt" aria-label="Months">
+      <a href="#curriculum"><span class="k">1</span><b>One app on three clouds</b><span class="s">12 topics · all published</span></a>
+      <a href="#curriculum" aria-current="true"><span class="k">2</span><b>A smaller cloud bill</b><span class="s">11 topics · 2 drafts</span></a>
+      <a href="#curriculum"><span class="k">3</span><b>Code to Kubernetes</b><span class="s">14 topics · 5 drafts</span></a>
+      <a href="#curriculum"><span class="k">4</span><b>Design it, defend it</b><span class="s">9 topics · all drafts</span></a>
+    </nav>
+    <div class="pn">
+      <div class="pt2"><h2 class="h2">A smaller cloud bill</h2><span class="label">11 topics · 9 published · 2 drafts</span></div>
+      <div class="bar-row" style="margin-top:14px">
+        <button class="btn btn-line sm" type="button"><svg class="ico"><use href="#i-upload"/></svg>Upload videos in bulk</button>
+        <span class="label">One draft topic per video, named from the file.</span>
+      </div>
+      <ul class="tlist cur-l">
+        <li class="crow"><span class="grip" title="Drag to move"><svg class="ico"><use href="#i-grip"/></svg></span><span class="tno sm"><span>2.1</span></span><div class="tb2"><b>How a cloud bill is made</b><span class="mix"><span class="mx video"><svg class="ico"><use href="#i-video"/></svg>Video 14 min</span><span class="mx pdf"><svg class="ico"><use href="#i-pdf"/></svg>PDF</span><span class="mx lab"><svg class="ico"><use href="#i-lab"/></svg>Lab</span></span></div><span class="chip ok"><svg class="ico"><use href="#i-check"/></svg>Published</span><a class="btn btn-line sm" href="#edit">Edit</a></li>
+        <li class="crow"><span class="grip" title="Drag to move"><svg class="ico"><use href="#i-grip"/></svg></span><span class="tno sm"><span>2.2</span></span><div class="tb2"><b>Tags and cost allocation</b><span class="mix"><span class="mx video"><svg class="ico"><use href="#i-video"/></svg>Video 12 min</span><span class="mx pdf"><svg class="ico"><use href="#i-pdf"/></svg>PDF</span></span></div><span class="chip ok"><svg class="ico"><use href="#i-check"/></svg>Published</span><a class="btn btn-line sm" href="#edit">Edit</a></li>
+        <li class="crow"><span class="grip" title="Drag to move"><svg class="ico"><use href="#i-grip"/></svg></span><span class="tno sm"><span>2.3</span></span><div class="tb2"><b>Cost Explorer walkthrough</b><span class="mix"><span class="mx rec"><svg class="ico"><use href="#i-rec"/></svg>Class recording 1 h 48 min</span><span class="mx pdf"><svg class="ico"><use href="#i-pdf"/></svg>PDF</span></span></div><span class="chip ok"><svg class="ico"><use href="#i-check"/></svg>Published</span><a class="btn btn-line sm" href="#edit">Edit</a></li>
+        <li class="crow"><span class="grip" title="Drag to move"><svg class="ico"><use href="#i-grip"/></svg></span><span class="tno sm"><span>2.4</span></span><div class="tb2"><b>Budgets and alerts on AWS</b><span class="mix"><span class="mx video"><svg class="ico"><use href="#i-video"/></svg>Video 16 min</span><span class="mx img"><svg class="ico"><use href="#i-img"/></svg>Picture</span><span class="mx lab"><svg class="ico"><use href="#i-lab"/></svg>Lab</span></span></div><span class="chip ok"><svg class="ico"><use href="#i-check"/></svg>Published</span><a class="btn btn-line sm" href="#edit">Edit</a></li>
+        <li class="crow"><span class="grip" title="Drag to move"><svg class="ico"><use href="#i-grip"/></svg></span><span class="tno sm"><span>2.5</span></span><div class="tb2"><b>Find idle servers in a real bill</b><span class="mix"><span class="mx video"><svg class="ico"><use href="#i-video"/></svg>Video 25 min</span><span class="mx rec"><svg class="ico"><use href="#i-rec"/></svg>Class recording</span><span class="mx pdf"><svg class="ico"><use href="#i-pdf"/></svg>2 PDFs</span><span class="mx img"><svg class="ico"><use href="#i-img"/></svg>Picture</span><span class="mx lab"><svg class="ico"><use href="#i-lab"/></svg>Lab</span></span></div><span class="chip ok"><svg class="ico"><use href="#i-check"/></svg>Published</span><a class="btn btn-line sm" href="#edit">Edit</a></li>
+        <li class="crow"><span class="grip" title="Drag to move"><svg class="ico"><use href="#i-grip"/></svg></span><span class="tno sm"><span>2.6</span></span><div class="tb2"><b>Right-size your servers</b><span class="mix"><span class="mx video"><svg class="ico"><use href="#i-video"/></svg>Video 18 min</span><span class="mx pdf"><svg class="ico"><use href="#i-pdf"/></svg>PDF</span></span></div><span class="chip ok"><svg class="ico"><use href="#i-check"/></svg>Published</span><a class="btn btn-line sm" href="#edit">Edit</a></li>
+        <li class="crow"><span class="grip" title="Drag to move"><svg class="ico"><use href="#i-grip"/></svg></span><span class="tno sm"><span>2.7</span></span><div class="tb2"><b>Tag every resource</b><span class="mix"><span class="mx video"><svg class="ico"><use href="#i-video"/></svg>Video 12 min</span><span class="mx pdf"><svg class="ico"><use href="#i-pdf"/></svg>PDF</span><span class="mx lab"><svg class="ico"><use href="#i-lab"/></svg>Lab</span></span></div><span class="chip ok"><svg class="ico"><use href="#i-check"/></svg>Published</span><a class="btn btn-line sm" href="#edit">Edit</a></li>
+        <li class="crow"><span class="grip" title="Drag to move"><svg class="ico"><use href="#i-grip"/></svg></span><span class="tno sm"><span>2.8</span></span><div class="tb2"><b>Azure Cost Management tour</b><span class="mix"><span class="mx video"><svg class="ico"><use href="#i-video"/></svg>Video 16 min</span><span class="mx img"><svg class="ico"><use href="#i-img"/></svg>2 pictures</span></span></div><span class="chip ok"><svg class="ico"><use href="#i-check"/></svg>Published</span><a class="btn btn-line sm" href="#edit">Edit</a></li>
+        <li class="crow"><span class="grip" title="Drag to move"><svg class="ico"><use href="#i-grip"/></svg></span><span class="tno sm"><span>2.9</span></span><div class="tb2"><b>Azure budgets and alerts</b><span class="mix"><span class="mx rec"><svg class="ico"><use href="#i-rec"/></svg>Class recording, opens after the class</span><span class="mx pdf"><svg class="ico"><use href="#i-pdf"/></svg>PDF</span></span></div><span class="chip ok"><svg class="ico"><use href="#i-check"/></svg>Published</span><a class="btn btn-line sm" href="#edit">Edit</a></li>
+        <li class="crow"><span class="grip" title="Drag to move"><svg class="ico"><use href="#i-grip"/></svg></span><span class="tno sm"><span>2.10</span></span><div class="tb2"><b>Savings plans and reserved instances</b><span class="mix"><span class="mx video"><svg class="ico"><use href="#i-video"/></svg>Video 22 min</span><span class="mx pdf"><svg class="ico"><use href="#i-pdf"/></svg>PDF</span><span class="mx lab"><svg class="ico"><use href="#i-lab"/></svg>Lab</span></span></div><span class="chip">Draft</span><a class="btn btn-line sm" href="#edit">Edit</a></li>
+        <li class="crow"><span class="grip" title="Drag to move"><svg class="ico"><use href="#i-grip"/></svg></span><span class="tno sm"><span>2.11</span></span><div class="tb2"><b>Month 2 build: cut a bill by 30%</b><span class="mix"><span class="mx miss">No video yet</span><span class="mx lab"><svg class="ico"><use href="#i-lab"/></svg>Lab</span></span></div><span class="chip">Draft</span><a class="btn btn-line sm" href="#edit">Edit</a></li>
+      </ul>
+      <p class="hint" style="margin-top:14px">Drag a row by its handle to move it. Numbers update at once and learners' notes stay with their topic.</p>
+    </div>
+  </div>
+</div></main>
+</section>
+
+<!-- ================= S2 · Edit topic (staff) ================= -->
+<section class="scr" id="s-edit" data-screen="edit" hidden>
+<main class="main"><div class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="#curriculum">Curriculum</a><svg class="ico"><use href="#i-right"/></svg><a href="#curriculum">Month 2 · A smaller cloud bill</a><svg class="ico"><use href="#i-right"/></svg><span>Topic 2.5</span></nav>
+
+  <div class="th">
+    <span class="tno lg"><span>2.5</span></span>
+    <div>
+      <h1 class="h1">Edit topic</h1>
+      <p class="label meta">Month 2 · Published · 38 learners have opened it</p>
+    </div>
+    <div class="go"><button class="btn" type="button">Save changes</button></div>
+  </div>
+
+  <div class="lsn">
+    <div class="stack">
+      <section class="pn">
+        <div class="pn-h"><h2 class="h2">Topic</h2></div>
+        <form class="form" onsubmit="return false" style="max-width:none">
+          <div class="fld"><label for="tt">Title</label><input class="in-t" id="tt" value="Find idle servers in a real bill"></div>
+          <div class="fld"><label for="ts">One line for the topic list</label><input class="in-t" id="ts" value="Read a bill, spot the server nobody uses, and prove it with CPU numbers."><span class="hint">Shown under the title in Topics. At most 15 words.</span></div>
+          <div class="g2">
+            <div class="fld"><label for="tm">Month</label><select class="in-t" id="tm"><option>Month 2 · A smaller cloud bill</option><option>Month 1 · One app on three clouds</option><option>Month 3 · Code to Kubernetes</option></select></div>
+            <div class="fld"><span class="l">Topic number</span><div class="in-t ro"><b>2.5</b><span class="label">5th of 11. Drag in Curriculum to move it.</span></div></div>
+          </div>
+        </form>
+      </section>
+
+      <section class="pn">
+        <div class="pn-h"><h2 class="h2">Video</h2><span class="label">What learners watch first</span></div>
+        <div class="tray" role="group" aria-label="Where the video comes from" style="margin-bottom:16px;width:fit-content">
+          <button type="button" aria-selected="true">Upload</button>
+          <button type="button" aria-selected="false">File on the video server</button>
+          <button type="button" aria-selected="false">Teams recording link</button>
+        </div>
+        <div class="file">
+          <span class="ty video"><svg class="ico"><use href="#i-video"/></svg></span>
+          <div><b>idle-servers-final.mp4</b><span class="m">25:12 · 612 MB · uploaded 3 Dec</span></div>
+          <button class="btn btn-line sm" type="button">Replace</button>
+          <button class="ib" type="button" aria-label="Remove the video"><svg class="ico"><use href="#i-trash"/></svg></button>
+        </div>
+      </section>
+
+      <section class="pn">
+        <div class="pn-h"><h2 class="h2">Study material <span class="cnt">5</span></h2><span class="label">In the order learners see it</span></div>
+        <ul class="mrows">
+          <li class="mrow"><span class="grip"><svg class="ico"><use href="#i-grip"/></svg></span><span class="ty pdf"><svg class="ico"><use href="#i-pdf"/></svg></span><div><b>Reading a bill, line by line</b><span class="m">PDF · 18 pages · 3.1 MB</span></div><label class="sw2"><span>Download</span><span class="tg"><input type="checkbox" checked aria-label="Learners can download Reading a bill, line by line"><i></i></span></label><button class="ib" type="button" aria-label="Remove"><svg class="ico"><use href="#i-trash"/></svg></button></li>
+          <li class="mrow"><span class="grip"><svg class="ico"><use href="#i-grip"/></svg></span><span class="ty pdf"><svg class="ico"><use href="#i-pdf"/></svg></span><div><b>Idle server checklist</b><span class="m">PDF · 4 pages · 220 KB</span></div><label class="sw2"><span>Download</span><span class="tg"><input type="checkbox" aria-label="Learners can download Idle server checklist"><i></i></span></label><button class="ib" type="button" aria-label="Remove"><svg class="ico"><use href="#i-trash"/></svg></button></li>
+          <li class="mrow"><span class="grip"><svg class="ico"><use href="#i-grip"/></svg></span><span class="ty img"><svg class="ico"><use href="#i-img"/></svg></span><div><b>Architecture of the sample app</b><span class="m">Picture · 1600 × 900</span></div><label class="sw2"><span>Download</span><span class="tg"><input type="checkbox" aria-label="Learners can download Architecture of the sample app"><i></i></span></label><button class="ib" type="button" aria-label="Remove"><svg class="ico"><use href="#i-trash"/></svg></button></li>
+          <li class="mrow"><span class="grip"><svg class="ico"><use href="#i-grip"/></svg></span><span class="ty rec"><svg class="ico"><use href="#i-rec"/></svg></span><div><b>Class recording: Finding idle servers</b><span class="m">Recording · from the 30 Nov live class</span></div><span class="sw2 off">Watch only</span><button class="ib" type="button" aria-label="Remove"><svg class="ico"><use href="#i-trash"/></svg></button></li>
+          <li class="mrow"><span class="grip"><svg class="ico"><use href="#i-grip"/></svg></span><span class="ty lab"><svg class="ico"><use href="#i-lab"/></svg></span><div><b>Lab: Find idle servers</b><span class="m">Lab · a mentor checks it</span></div><span class="sw2 off">Not a file</span><button class="ib" type="button" aria-label="Remove"><svg class="ico"><use href="#i-trash"/></svg></button></li>
+        </ul>
+        <div class="drop"><svg class="ico"><use href="#i-upload"/></svg><div><b>Drop PDFs and pictures here</b><span class="m">Or add something else below.</span></div></div>
+        <div class="addrow" role="group" aria-label="Add study material">
+          <button class="btn btn-line sm" type="button"><svg class="ico"><use href="#i-plus"/></svg>PDF</button>
+          <button class="btn btn-line sm" type="button"><svg class="ico"><use href="#i-plus"/></svg>Picture</button>
+          <button class="btn btn-line sm" type="button"><svg class="ico"><use href="#i-plus"/></svg>Reading</button>
+          <button class="btn btn-line sm" type="button"><svg class="ico"><use href="#i-plus"/></svg>Link</button>
+          <button class="btn btn-line sm" type="button"><svg class="ico"><use href="#i-plus"/></svg>Lab</button>
+          <button class="btn btn-line sm" type="button"><svg class="ico"><use href="#i-plus"/></svg>Class recording</button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="side" aria-label="Topic settings">
+      <div class="pn">
+        <div class="pn-h"><h2 class="h2" style="font-size:20px">Publishing</h2><span class="chip ok"><svg class="ico"><use href="#i-check"/></svg>Published</span></div>
+        <div class="sw"><div><b>Free preview</b><span class="s">Anyone can open this topic without joining</span></div><label class="tg"><input type="checkbox" aria-label="Free preview"><i></i></label></div>
+        <fieldset class="rad">
+          <legend class="h3" style="margin:16px 0 8px">The topic counts as done when</legend>
+          <label><input type="radio" name="done" checked><span><b>The video is watched to 90%</b><span class="s">Study material is recommended, never required</span></span></label>
+          <label><input type="radio" name="done"><span><b>The learner marks it done</b><span class="s">For topics without a video</span></span></label>
+          <label><input type="radio" name="done"><span><b>A mentor checks the lab</b><span class="s">Video and lab both needed</span></span></label>
+        </fieldset>
+        <div class="fld" style="margin-top:18px"><label for="un">Opens</label><select class="in-t" id="un"><option>With its month</option><option>7 days after the batch starts</option><option>On a date I choose</option></select></div>
+        <p style="margin-top:20px;display:flex;gap:22px;flex-wrap:wrap"><a class="link" href="#topic/video">View as a learner</a><a class="link muted" href="#curriculum">Delete topic</a></p>
+      </div>
+    </aside>
+  </div>
+</div></main>
+</section>
+
+
+<!-- ================= T1 · Type scale and surfaces ================= -->
+<section class="scr" id="s-type" data-screen="type" hidden>
+<main class="main"><div class="wrap stack">
+  <div class="pt"><div>
+    <h1 class="h1">Type scale and surfaces</h1>
+    <p class="lead">Six levels of type, three surfaces and one spacing rhythm. Every screen in this mockup uses only these.</p>
+  </div></div>
+
+  <div class="pn">
+    <div class="pn-h"><h2 class="h2">Six levels of type</h2><span class="label">Figtree 400, 600, 700. Sizes are real.</span></div>
+    <ul class="spec">
+      <li><span class="lv">1</span><div class="sm1"><span class="h1" style="display:block">Find idle servers in a real bill</span></div><div class="sp"><b>Page title</b><span>44 / 700 · ink · one per page</span></div></li>
+      <li><span class="lv">2</span><div class="sm1"><span class="h2" style="display:block">In this topic</span></div><div class="sp"><b>Section title</b><span>24 / 700 · ink · starts a block</span></div></li>
+      <li><span class="lv">3</span><div class="sm1"><span class="h3" style="display:block;font-size:18px">Reading a bill, line by line</span></div><div class="sp"><b>Item title</b><span>18 / 600 · ink · topic rows and cards (16 / 600 in compact lists)</span></div></li>
+      <li><span class="lv">4</span><div class="sm1"><span style="font-size:16px;line-height:1.55;color:var(--body);display:block;max-width:44ch">Idle means under 5% CPU for 14 days. Check this before stopping anything.</span></div><div class="sp"><b>Body</b><span>16 / 400 · body colour · sentences and notes</span></div></li>
+      <li><span class="lv">5</span><div class="sm1"><span class="label">Video 25 min · 2 PDFs · 1 lab</span></div><div class="sp"><b>Meta</b><span>14 / 400 · muted · lengths, counts, dates</span></div></li>
+      <li><span class="lv">6</span><div class="sm1"><span class="chip on">Topic 2.5</span> <span class="chip ok" style="margin-left:6px">Done</span></div><div class="sp"><b>Tag</b><span>13–14 / 600 · on a tint · chips and states</span></div></li>
+      <li><span class="lv">#</span><div class="sm1"><span class="num" style="font-size:32px">2.5</span></div><div class="sp"><b>Number</b><span>20–48 / 700, tabular · topic numbers and counts</span></div></li>
+    </ul>
+  </div>
+
+  <div class="cols c2e">
+    <div class="pn">
+      <div class="pn-h"><h2 class="h2">Before and after</h2><span class="label">The same topic</span></div>
+      <h3 class="grp-h" style="margin-top:0">Before · version 16</h3>
+      <div class="row" style="pointer-events:none;border:1px solid var(--rule)"><span class="ty video"><svg class="ico"><use href="#i-video"/></svg></span><div><b style="font-size:16.5px">Find idle servers in a real bill</b><span class="m">Video · 25 min</span></div><span class="st-r go"><svg class="ico"><use href="#i-play"/></svg><span class="t">Resume at 12:40</span></span></div>
+      <p class="small" style="margin-top:8px;font-size:14px;color:var(--muted)">Four rows for one idea. Title, type and state are all the same weight. No number to say out loud.</p>
+      <h3 class="grp-h">After · version 17</h3>
+      <ul class="tlist" style="pointer-events:none"><li><a class="trow cur" href="#type"><span class="tno cur"><span>2.5</span></span><div class="tb2"><b>Find idle servers in a real bill</b><span class="mix"><span class="mx video"><svg class="ico"><use href="#i-video"/></svg>Video 25 min</span><span class="mx pdf"><svg class="ico"><use href="#i-pdf"/></svg>2 PDFs</span><span class="mx img"><svg class="ico"><use href="#i-img"/></svg>Picture</span><span class="mx lab"><svg class="ico"><use href="#i-lab"/></svg>Lab</span></span></div><span class="st-r go"><svg class="ico"><use href="#i-play"/></svg><span class="t">Resume at 12:40</span></span></a></li></ul>
+      <p class="small" style="margin-top:8px;font-size:14px;color:var(--muted)">One row. The number leads, the title is the loudest text, the contents are quiet, the state sits apart.</p>
+    </div>
+    <div class="pn">
+      <div class="pn-h"><h2 class="h2">Three surfaces</h2><span class="label">One job each</span></div>
+      <ul class="surf">
+        <li><span class="sw3" style="background:var(--paper);box-shadow:inset 0 0 0 1px var(--rule)"></span><div><b>Paper</b><span class="m">The page. Quiet. Lists sit straight on it or inside white panels.</span></div></li>
+        <li><span class="sw3" style="background:#fff;box-shadow:inset 0 0 0 1px var(--rule)"></span><div><b>White panel</b><span class="m">A group of related things. Radius 20. One border, no shadow.</span></div></li>
+        <li><span class="sw3" style="background:var(--sky)"></span><div><b>Sky block</b><span class="m">The one thing to do now: Continue, the next class. At most one per screen.</span></div></li>
+      </ul>
+      <h3 class="h3" style="margin:26px 0 8px">Spacing rhythm</h3>
+      <ul class="rhy">
+        <li><b>8</b><span>between a title and its meta</span></li>
+        <li><b>16</b><span>between rows and between cards</span></li>
+        <li><b>24</b><span>inside a panel, and between panels</span></li>
+        <li><b>40</b><span>between a page header and the first block</span></li>
+        <li><b>64</b><span>above a new section on a long page</span></li>
+      </ul>
+    </div>
+  </div>
+</div></main>
+</section>
+
+
+</div></div></div>
+<script src="app-v17.js"></script>
+</body>
+</html>

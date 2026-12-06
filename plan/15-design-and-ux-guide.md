@@ -13,7 +13,7 @@
 >
 > When a rule here is unclear, copy what `home-v15.html` (hero 1) does. Where an older mockup disagrees on **visuals**, this guide wins. Older mockups are still valid for **structure** of screens not redesigned yet.
 >
-> **Port status (2026-12-05):** the **home page, header and footer are ported** (`packages/themes/aurora/src/home.tsx`, `home-client.tsx`, `diagrams.tsx`, `topics.tsx`, `mk.css`; copy in `apps/academy/lib/aurora-content.ts`). `/pricing`, the program page, the catalog (only shown with two or more programs) and "page not found" are ported too, with the version 12 structure and version 13 tokens (§16 step 5).
+> **Port status (2026-12-05):** the **home page, header and footer are ported** (`packages/themes/aurora/src/home.tsx`, `home-client.tsx`, `diagrams.tsx`, `topics.tsx`, `mk.css`; copy in `apps/academy/lib/aurora-content.ts`). `/pricing`, the program page, the catalog (only shown with two or more programs) and "page not found" are ported too, with the version 12 structure and version 13 tokens (§16 step 5). **`/about` is ported (2026-12-06)** from `mockups/about-v18.html`, direction 1 "The bridge" with the grouped companies wall: `about.tsx`, `about-client.tsx`, `.mk-about` in `mk.css`, copy in `auroraAbout` (`lib/aurora-content.ts`), logos in `apps/academy/public/cloudcadre/clients/`.
 
 ---
 
@@ -127,6 +127,7 @@ Sections are full-width bands. Content sits in a `1360px` wrapper (§7).
 **Other marketing pages** keep their version 12 structure until redesigned, moved to the version 13 tokens (§5–7), header and footer:
 - `/pricing`: H1 "Pricing" → batch ticket (date, week, fee) → questions about paying + WhatsApp. This is where when and how much are answered.
 - Program page `/courses/ceap`: unchanged structure; the date and fee live here and on `/pricing`.
+- `/about` (§10.13): goal hero with the bridge card, numbers, three rules, timeline, people, companies in labelled rows, closing band.
 
 ---
 
@@ -230,6 +231,8 @@ Motion is part of the design now, with rules. The page must still read completel
 | How you learn | Active step has a 3px bar filling; when full, the next step lights | 2.8s per step, loops | Only while the section is on screen | Hover pauses it |
 | Lab terminals | Commands type letter by letter, output lines appear | 34ms a letter, 190ms a line, cards 250ms apart | First time visible | Plays once |
 | Learners | One row of all 15 learners slides left, endless (the list is repeated once for the seam) | 120s a loop | On load | Hover, focus, the "Pause sliding" button |
+| About: goal card | Two blocks (theory, the job); three planks land one by one and build a bridge; the learner crosses; a green "Ready for day one" pill appears (§10.13) | Pillars 0.1s, planks 0.65 / 1.25 / 1.85s, crossing from 2.6s (1.6s long), pill 4.4s | On load | Plays once, with a replay button. Not a loop |
+| About: timeline | The line draws (across on a wide page, down on a narrow one); the four steps rise 0.22s apart | Line 1.2s / 0.9s; items 0.5s | First time 40% visible | Plays once |
 | Buttons, tabs, cards | Colour change; lab cards lift 4px; month tabs nudge 4px right | 0.15–0.2s | Hover | — |
 
 **Never:** parallax, fade-up of whole sections, bouncing on loop, motion that hides content until it plays (content must be in the HTML and readable if JavaScript fails).
@@ -251,7 +254,7 @@ Motion is part of the design now, with rules. The page must still read completel
 Labels are a verb plus an object. No arrows. "Join the program" leads to `/pricing` (where the date and fee are); never "Join the 12 Jan batch" on the home page. **Everything that can go deeper is a link:** each fact number, each tool, the "You build" box in the story card, each how-you-learn card, each lab card and the FAQ answers link to the part of the page or the page they are about (`#month-N` opens month N in the program section).
 
 ### 10.2 Header
-White, sticky, 68px (58px on phones), 1px bottom rule. Logo mark (40px) + "FinOps Trainings" (600, 17px) over "by CloudCadre" (12px muted). Links: **Program, Labs, Learners, Pricing, FAQ** (anchors on the home page, `/pricing`). Right: a 42px round WhatsApp icon button (1px rule ring), "Log in" (600), outline "Sign up". On phones the WhatsApp button hides but **"Log in" stays** (a learner must be able to sign in at any width, plan/16 §7).
+White, sticky, 68px (58px on phones), 1px bottom rule. Logo mark (40px) + "FinOps Trainings" (600, 17px) over "by CloudCadre" (12px muted). Links: **Program, Labs, Learners, Pricing, About** (anchors on the home page, `/pricing`, `/about`). About took FAQ's slot on 2026-12-06; the FAQ stays on the home page and in the footer. A signed-out visitor sees the link of the page they are on marked (`aria-current`). Right: a 42px round WhatsApp icon button (1px rule ring), "Log in" (600), outline "Sign up". On phones the WhatsApp button hides but **"Log in" stays** (a learner must be able to sign in at any width, plan/16 §7).
 
 ### 10.3 Hero with the story card (the centrepiece)
 - **Left:** H1 "Become a cloud engineer in 4 months." → Lead "One program, live online. Learn AWS, Azure, Google Cloud, FinOps and DevOps, build each of them in real labs, and finish with a capstone and mock interviews." → filled "Join the program" + text link "See the 4 months" (`#program`). No facts row, no class times.
@@ -306,11 +309,21 @@ Left: H2 "Questions before you join", Lead "A real person answers on WhatsApp.",
 Blue band. H2 "Ready for the four months?" (white) + Lead "Live classes, real labs and a mentor who checks your work, start to finish." Right: white filled "Join the program" + white text link "Ask a question first" (WhatsApp). The one filled button of its view.
 
 ### 10.11 Footer
-Paper. Logo + "Become a cloud engineer in 4 months." · Program (The 4 months, Labs, Learners) · Help (FAQ, Verify a certificate) · Contact (WhatsApp, Log in). Bottom rule: "© 2026 CloudCadre. AWS, Azure, Google Cloud, Kubernetes and other marks belong to their owners." and Privacy · Terms · Refunds.
+Paper. Logo + "Become a cloud engineer in 4 months." · Program (The 4 months, Labs, Learners, Pricing) · Company (About us, Our story, People, Companies) · Help (FAQ, Verify a certificate, Log in) · Contact (WhatsApp). Bottom rule: "© 2026 CloudCadre. AWS, Azure, Google Cloud, Kubernetes and other marks belong to their owners." and Privacy · Terms · Refunds.
 
 ### 10.12 Logo
 **FinOps Trainings by CloudCadre**, files in `apps/academy/public/cloudcadre/brand/`. Never recolour or redraw. Mark + typed name in the header and footer (`Brand` in `parts.tsx`). The full artwork (`finops-lockup.webp`) has white lettering: dark surfaces only, so it is not used on the version 13 marketing pages. Tab icons unchanged.
 
+
+### 10.13 About page (`/about`)
+Reference build: `plan/mockups/about-v18.html`, direction 1 "The bridge", companies "Grouped". One job: say what we are here to do and why to trust us, then send the visitor to the program. One filled button ("Join the program"), a text link "Meet the people". Surfaces: header white → **hero sky** → numbers white → three rules **paper** → story white → people **sky** → companies **paper** → closing band blue → footer paper.
+- **Hero:** H1 "We teach cloud the way the job works." + Lead + button and link. Right: the **goal card** (the raised card of §7): label "Our goal", title "From knowing it to doing it", a replay button, the drawing (§11): a light "Theory" block and an ink "The job" block with a dashed "The gap" between; three blue numbered planks (Real labs, Mentor checks, Mock interviews) land and close the gap, an ink dot (the learner) crosses, a green "Ready for day one" pill appears. Under it a legend of the three planks that lights in step, and the sky "Our goal: you can do the work, and show it in an interview." box. Plays once (§9); the final state is what the server and reduced motion show.
+- **Numbers:** the §10.4 facts strip with five counted numbers, each a link: 2,000+ learners and alumni · 20+ working engineers teach · 15+ years average trainer experience · 100+ corporate clients · 5,000+ hiring company contacts (**all unconfirmed**, §17).
+- **How we get you there:** three rule cards (a drawn icon in a sky circle, H3, one line): Build it, don't just watch it · Learn from people who do the job · Judged by where you get to. Radius 18, like the step cards.
+- **How we got here:** four steps, a year (Number size) over a 52px node with a drawn icon over a title and one line: 2018 A job alert group · Then A hiring community · 2023 Training begins · Today One program. A row at 901px and wider (the blue line draws across), a column below (the line draws down).
+- **The people behind it:** a card per leader (radius 20): a 96px circle (the photo when there is one, initials until then, marked placeholder), name (24px/700), role.
+- **Companies that work with us:** four labelled rows (IT services, Technology, Consulting and banking, Energy, industry and public sector), a 1.5px ink top rule and hairlines between rows; logos in white tiles (84px tall, radius 14, 1px rule) in their own colours, each at a height that evens out its weight (`height` in the content). Tiles are not links: no hover. Seven tiles per row on a wide page, four ≤ 1100px, two ≤ 560px. "Logos belong to their owners."
+- **Left out on purpose:** the old site's "30+ years", "30,000+ students" (they contradict the numbers) and "99.1% success" (reads as a job promise), the long welcome text, and the four-card "Practical / Career / Expert / Community" list.
 ---
 
 ## 11. Drawings and diagrams
@@ -402,6 +415,7 @@ Built in code (inline SVG or HTML/CSS), never generated images.
 - **"Other courses" FAQ answer:** wording to confirm with the owner.
 - **Batch and price** (on `/pricing` only): the date "12 Jan" is invented; the first instalment ₹80,000 and class times came from the owner.
 - **Certificate:** the existing image prints "CloudEdufy" and must be redrawn.
+- **About page:** the five numbers (2,000+, 20+, 15+, 100+, 5,000+) and "working engineers with 15+ years" come from the old site and are unconfirmed; the years 2018 and 2023 (the old site gave both as the start); "taught from Pune"; whether all 20 companies are real clients and allow their logos (Microsoft, Google, Adobe and the NHS have strict rules; Dell, Google, Shell and the United Nations are marks, not wordmarks); "Vinod Sir" (full name, and whether "Sir" stays); leader photos (initials stand in); a line of our own for each leader; whether to drop FAQ from the header for good.
 
 ---
 
@@ -437,6 +451,7 @@ Built in code (inline SVG or HTML/CSS), never generated images.
 | — | 2026-12-05 | [`mockups/home-v13.html`](mockups/home-v13.html) | From scratch: Library, Learn by doing, Roadmap, Class library | **A · Library** picked |
 | — | 2026-12-05 | [`mockups/home-v14.html`](mockups/home-v14.html) | Four livelier Libraries: Colour blocks, Campus, Sticker, In motion | **4 · In motion** picked |
 | **13** | **2026-12-05** | [`mockups/home-v15.html`](mockups/home-v15.html) **hero 1** | In motion reshaped for one program; hero 1 "Four months" story card; owner asked for months that grab attention and no still pause | **Current** |
+| — | 2026-12-06 | [`mockups/about-v18.html`](mockups/about-v18.html) | The About page in three directions (The bridge, Three results, Meet us) and three companies layouts (Grouped, Sliding row, Grid) | **1 · The bridge with Grouped picked and built** (§10.13) |
 | — | 2026-12-05 | [`mockups/app-v16.html`](mockups/app-v16.html) | The learner area after log in (flow map, log in, dashboard in 5 states, course material, live classes, lesson with notes, my notes, progress, account) in the version 13 look. Four tidy rules: one filled button per screen, a fixed 4-link bar, one avatar menu, one lesson page | **Proposal, awaiting owner review.** Until approved the learner area keeps version 12 |
 
 **How to version:** a new mockup gets the next number (`home-v16.html`). When the owner approves it, archive this guide under `plan/archive/`, update it, bump the version, add a row here and to §20, and update the pointers in `AGENTS.md` and `plan/README.md`.
@@ -467,3 +482,5 @@ Rows marked *superseded* are kept for history.
 | 2026-12-05 | **One program on the home page:** no search, topics or paths while CEAP is the only program | Owner: "for initial few months we are gonna serve only one MVP course" |
 | 2026-12-05 | Hero = the **"Four months" story card** (v15 hero 1), not the terminal or the learner deck | Owner pick |
 | 2026-12-05 | Story card: eye-catching month tabs (solid blue active pill with a time sweep), about 3.8s a month with motion throughout, a **pause button instead of pause-on-hover** | Owner: "the months need to grab the attention and the pause is too much" |
+| 2026-12-06 | **About page = direction 1 "The bridge" with the companies in labelled rows**; About replaces FAQ in the header | Owner pick from `about-v18.html`. The old About content (four pages, contradicting numbers) is said once, in one order |
+| 2026-12-06 | "30+ years", "30,000+ students" and "99.1% success" are not shown | They contradict the other numbers; a success rate reads as a job promise |

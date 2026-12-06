@@ -284,6 +284,12 @@ export async function updateLesson(courseId: string, lessonId: string, _s: FormS
     let replacedAsset: string | null = null
     let replacedFile: string | null = null
 
+    // The done rule. "default" leaves it as the topic type sets it (video: watched to 90%).
+    const completion = String(form.get('completion') ?? 'default')
+    if (completion === 'watch') patch.completion_rule = { type: 'watch_pct', pct: 90 }
+    else if (completion === 'view') patch.completion_rule = { type: 'view' }
+    else if (completion === 'manual') patch.completion_rule = { type: 'manual' }
+
     // Drip: "open N days after the learner enrolled". Only academies with the feature can change it.
     if (isEnabled(a.bundle.features, 'learning.drip')) {
       const days = optional(form.get('drip_days'))

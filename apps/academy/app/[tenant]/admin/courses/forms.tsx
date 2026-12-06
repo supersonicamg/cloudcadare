@@ -76,7 +76,7 @@ export function EditCourseForm({ id, v }: { id: string; v: CourseFormValues }) {
       <Group title="Who can join, and the rules">
         <div className="grid gap-3">
           <Check name="open_enrolment" defaultChecked={v.openEnrolment} title="Anyone can join for free" hint="Leave off for paid or invite-only courses. It stops applying once you set a price." />
-          <Check name="sequential" defaultChecked={v.sequential} title="Students must finish lessons in order" />
+          <Check name="sequential" defaultChecked={v.sequential} title="Students must finish topics in order" />
           {v.certificate !== null && <Check name="certificate" defaultChecked={v.certificate} title="Give a certificate when a student finishes" />}
         </div>
       </Group>
@@ -119,13 +119,13 @@ export function AddLessonForm({ courseId, sectionId, quizzes = false }: { course
   return (
     <form action={action} className="grid gap-3">
       <div className="grid gap-3 sm:grid-cols-[1fr_14rem_auto] sm:items-end">
-        <Field id={`new-${sectionId}`} label="Lesson name"><input id={`new-${sectionId}`} name="title" required className={inputSm} /></Field>
+        <Field id={`new-${sectionId}`} label="Topic name"><input id={`new-${sectionId}`} name="title" required className={inputSm} /></Field>
         <Field id={`type-${sectionId}`} label="What is it?">
           <select id={`type-${sectionId}`} name="type" className={inputSm}>
             {[['article', 'Reading page'], ['external_link', 'Web link'], ...(quizzes ? [['quiz', 'Quiz']] : []), ['video', 'Video from a link (YouTube, Teams…)'], ['live', 'Class recording']].map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
         </Field>
-        <button className={buttonOutline} disabled={pending} aria-busy={pending}>{pending ? 'Adding…' : 'Add lesson'}</button>
+        <button className={buttonOutline} disabled={pending} aria-busy={pending}>{pending ? 'Adding…' : 'Add topic'}</button>
       </div>
       <Status s={s} done="Added. Open it in the list above to put its content in." />
     </form>

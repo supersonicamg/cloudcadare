@@ -27,7 +27,7 @@ export function Glance({ id, slug, published, canPublish, manage, stats, months,
   return (
     <aside aria-label="Course summary" className="grid content-start gap-4 lg:sticky lg:top-6">
       <section className="rounded-[20px] bg-white p-5 shadow-[0_1px_2px_rgba(12,18,38,.06)] ring-1 ring-border">
-        <p className="t-label !text-fg">{stats.lessons ? (need ? 'Lessons with content' : 'Every lesson has its content') : 'No lessons yet'}</p>
+        <p className="t-label !text-fg">{stats.lessons ? (need ? 'Topics with content' : 'Every topic has its content') : 'No topics yet'}</p>
         {stats.lessons > 0 && (
           <>
             <p className="mt-2 flex items-baseline gap-2"><span className="t-num">{stats.ready}</span><span className="t-body tnum">of {stats.lessons}</span></p>
@@ -38,14 +38,14 @@ export function Glance({ id, slug, published, canPublish, manage, stats, months,
         )}
         {need > 0 && (
           <p className="mt-3 t-small">
-            {need === 1 ? '1 lesson is' : `${need} lessons are`} still empty.{' '}
-            <Link href={filtered ? base : `${base}?show=empty`} className="inline-flex min-h-11 items-center t-label !text-primary underline underline-offset-4">{filtered ? 'Show all lessons' : 'Show only these'}</Link>
+            {need === 1 ? '1 topic is' : `${need} topics are`} still empty.{' '}
+            <Link href={filtered ? base : `${base}?show=empty`} className="inline-flex min-h-11 items-center t-label !text-primary underline underline-offset-4">{filtered ? 'Show all topics' : 'Show only these'}</Link>
           </p>
         )}
 
         <ul className="mt-4 grid gap-3 border-t border-border pt-4">
           <Fact icon="calendar">{months.length === 1 ? '1 month or topic' : `${months.length} months or topics`}</Fact>
-          {stats.seconds > 0 && <Fact icon="clock">{minutesText(stats.seconds)} of lessons</Fact>}
+          {stats.seconds > 0 && <Fact icon="clock">{minutesText(stats.seconds)} of video</Fact>}
           {commerceOn && (
             <Fact icon="briefcase">
               {selling ? <>{money(sale!.price!)}{sale!.compareAt ? <s className="ml-1 text-mute">{money(sale!.compareAt)}</s> : null}</> : 'Not on sale'}

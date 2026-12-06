@@ -10,6 +10,7 @@ import { Card, PageHeader, Tabs } from '../../_components/ui'
 import { ConfirmButton } from '../../_components/confirm'
 import { stopSelling } from '../actions'
 import { EditCourseForm, PriceForm } from '../forms'
+import { contentsLine, type ItemKind } from '@/lib/topic-items'
 import { Glance, type Sale } from './glance'
 import { Outline, lacksContent, type LessonRow, type SectionRow } from './outline'
 
@@ -42,15 +43,22 @@ export default async function EditCourse({ params, searchParams }: PageProps<'/[
   const canUpload = manage && Boolean(videoUploadDirFromEnv() && videoServerFromEnv())
     && isEnabled(a.bundle.features, 'core.media') && isEnabled(a.bundle.features, 'content.video') && can(a, 'content.upload')
 
+  // Months only: the "parts" a course used to have inside a month are kept in the database but hidden (plan/18).
   const [secs, lessonData, sale] = await Promise.all([
-    a.db.from('course_sections').select('id, label, title, position').eq('course_id', id).is('deleted_at', null).order('position'),
-    a.db.from('lessons').select('id, section_id, title, type, duration_seconds, is_preview, media_asset_id, external_url, written:body->>format')
+    a.db.from('course_sections').select('id, label, title, position, is_published').eq('course_id', id).is('parent_id', null).is('deleted_at', null).order('position'),
+    a.db.from('lessons').select('id, section_id, title, type, duration_seconds, is_preview, media_asset_id, external_url, written:body->>format, is_published, needs_look')
       .eq('course_id', id).is('deleted_at', null).order('position'),
     commerceOn ? loadSale(a, id) : Promise.resolve(null),
   ])
   const sections: SectionRow[] = secs.data ?? []
-  const lessons: LessonRow[] = lessonData.data ?? []
-  const onlyEmpty = query.show === 'empty' && tab === 'lessons'
+  const lessonIds = (lessonData.data ?? []).map((l) => l.id)
+  const resData = lessonIds.length ? await a.db.from('lesson_resources').select('lesson_id, kind').in('lesson_id', lessonIds).is('deleted_at', null) : { data: [] as { lesson_id: string; kind: string }[] }
+  const kinds = new Map<string, Partial<Record<ItemKind, number>>>()
+  for (const r of resData.data ?? []) { const m = kinds.get(r.lesson_id) ?? {}; m[r.kind as ItemKind] = (m[r.kind as ItemKind] ?? 0) + 1; kinds.set(r.lesson_id, m) }
+  const sectionIds = new Set(sections.map((s) => s.id))
+  const lessons: LessonRow[] = (lessonData.data ?? []).filter((l) => sectionIds.has(l.section_id)).map((l) => ({ ...l, contents: contentsLine(kinds.get(l.id)) }))
+  const mode = tab === 'lessons' ? (query.show === 'empty' ? 'empty' : query.show === 'look' ? 'look' : null) : null
+  const onlyEmpty = mode === 'empty'
 
   return (
     <>
@@ -58,7 +66,7 @@ export default async function EditCourse({ params, searchParams }: PageProps<'/[
         lead={<span className={chipClass(statusTone[course.status as keyof typeof statusTone] ?? 'quiet')}>{STATUS[course.status] ?? course.status}</span>} />
 
       <Tabs label="Course" current={tab === 'lessons' ? base : `${base}?tab=${tab}`} items={[
-        { href: base, label: 'Lessons and files' },
+        { href: base, label: 'Topics' },
         ...(manage ? [{ href: `${base}?tab=details`, label: 'Course details' }] : []),
         ...(commerceOn ? [{ href: `${base}?tab=price`, label: 'Price' }] : []),
       ]} />
@@ -88,7 +96,7 @@ export default async function EditCourse({ params, searchParams }: PageProps<'/[
             </Card>
           )}
           {tab === 'price' && <Price id={id} a={a} sale={sale} />}
-          {tab === 'lessons' && <Outline courseId={id} a={a} sections={sections} lessons={lessons} manage={manage} canUpload={canUpload} onlyEmpty={onlyEmpty} base={base} />}
+          {tab === 'lessons' && <Outline courseId={id} a={a} sections={sections} lessons={lessons} manage={manage} canUpload={canUpload} mode={mode} base={base} />}
         </div>
       </div>
     </>

@@ -1,6 +1,6 @@
 # 18 · Topics: one video plus its study material (model, migration, build order)
 
-> **Status:** mockup `plan/mockups/app-v17.html` written 2026-12-06, **awaiting owner review. Nothing below is built.**
+> **Status (2026-12-06):** the owner accepted the six defaults in §7 and asked to build. **Built:** migrations 37 and 38, learner Topics and Topic page, staff Curriculum and Edit topic. **Differences from the proposal below:** the number is derived in the app (no `topic_numbers` view), there is no `move_topic` (up and down moves rewrite positions as before), the fold's rule changed in migration 38 (a run of four or more loose files is never folded), and staff can attach a loose topic with `attach_lesson_to_topic`. The learner shell is still the v11 look.
 > **Asked by the owner (2026-12-06):** videos and every other study material are grouped under a **topic**. A topic has its own video and its attached study material. Learners study by topic or lesson number. Staff must be able to edit this properly. Redo the UI/UX with the version 13 guide, with a clearer visual and font hierarchy.
 > **Look:** [15-design-and-ux-guide.md](15-design-and-ux-guide.md) version 13. The v17 type ladder and surfaces (screen T1) are a **proposal** for the learner and staff part of the guide; port them to the guide only after approval.
 
@@ -37,8 +37,8 @@ The number **2.5** is shown, never stored: month = position of the section among
    - index `(lesson_id, position) where deleted_at is null`
 2. **`topic_item_views`** `(tenant_id, member_id, resource_id, first_opened_at, last_opened_at)`, primary key `(member_id, resource_id)`. Written only by `public.record_resource_view(p_resource uuid)` (security definer; checks the learner can read the lesson, idempotent). Feeds "Opened / Not opened" and "1 of 5 opened". **Never** blocks completion.
 3. **`lesson_notes.resource_id`** nullable FK to `lesson_resources` (`on delete set null`); constraint: `page_no` only when the resource is a PDF; `position_seconds` only on the video or a recording.
-4. **`public.topic_numbers`** view or function: `(course_id, lesson_id, month_no, topic_no, label)` for published, non-deleted lessons. Used by the learner list, notes, live and the admin list.
-5. **Reorder** `public.move_topic(p_lesson uuid, p_section uuid, p_position int)`: one call, shifts siblings, staff only (`course.manage`).
+4. ~~`public.topic_numbers`~~ (not built; derived in `lib/learn.ts` and the staff outline): view or function: `(course_id, lesson_id, month_no, topic_no, label)` for published, non-deleted lessons. Used by the learner list, notes, live and the admin list.
+5. ~~`public.move_topic`~~ (not built; the existing up/down actions renumber the month).
 6. **Fold the old lessons into topics** (data step, see §4), with `public.lesson_fold_log (old_lesson_id, topic_id, resource_id, reason)` kept for rollback and for redirecting old links.
 7. `lessons.lesson_count` trigger: no change in meaning (it now counts topics). Check `my_access` and the dashboard counts after the fold.
 8. RLS: `lesson_resources` already uses `rls_member_read_staff_write`; confirm a learner reads a resource only when RLS lets them read its lesson (free previews included). Add the same for `topic_item_views` (owner only).
@@ -65,7 +65,7 @@ For each folded lesson:
 
 "Needs a look" = reading-only topics, topics that took 6 or more folded items, and any topic whose folded items had learner progress. The staff banner in S1 lists them.
 
-**Risk is low today:** the cloud project holds CEAP with four month sections and no lessons (PROGRESS.md, 2026-12-04). Write the fold anyway and test it on a seeded course, because a second program will not be empty.
+**What really happened:** the dev project holds CEAP with 20 lessons (6 class recordings, 14 PDFs). Migration 37's rule (every PDF after a video belongs to it) put 13 PDFs, uploaded in one batch, under the last recording. Migration 38 undid that and added the rule: **a run of four or more loose material lessons is never folded**; each stays a flagged topic and staff attach it by hand.
 
 ## 5. App changes
 

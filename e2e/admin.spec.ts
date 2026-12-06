@@ -28,7 +28,7 @@ test.describe.serial('academy owner publishes a course', () => {
     await page.getByLabel('Lesson title').fill('IAM users, roles and policies')
     await page.getByLabel('Minutes', { exact: true }).fill('42')
     await page.getByLabel('Free preview').check()
-    await page.getByRole('button', { name: 'Add lesson' }).click()
+    await page.getByRole('button', { name: 'Add topic' }).click()
     await expect(page.getByText('IAM users, roles and policies')).toBeVisible()
 
     // anonymous visitor: the draft is not listed

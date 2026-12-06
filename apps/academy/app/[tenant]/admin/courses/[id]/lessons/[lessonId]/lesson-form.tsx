@@ -8,6 +8,8 @@ import { updateLesson } from '../../../actions'
 
 export interface LessonFormValues {
   title: string; summary: string | null; type: string; minutes: number | null; isPreview: boolean
+  /** The topic's done rule: 'watch_pct' (watched to 90%), 'view' (opened), 'manual' (the learner presses a button), 'auto'. */
+  completion: string
   text: string; externalUrl: string; canAddVideo: boolean
   /** The academy's folder on our video server, or null when no video server is set up. */
   videoFolder: string | null
@@ -59,7 +61,7 @@ export function LessonForm({ courseId, lessonId, v, children }: { courseId: stri
                     <Field id="video_value" label="Link, ID or file name"><input id="video_value" name="video_value" className={input} autoComplete="off" /></Field>
                   </div>
                   <label className="flex min-h-11 items-center gap-3 t-label !text-fg"><input type="checkbox" name="mux_signed" className="h-5 w-5" /> Mux playback uses a signed policy</label>
-                  <p className={hint}>A direct link must be https and end in .mp4, .webm or .m3u8.{v.videoFolder ? ` A server file must already be in the “${v.videoFolder}” folder.` : ''} Press Save lesson to use it.</p>
+                  <p className={hint}>A direct link must be https and end in .mp4, .webm or .m3u8.{v.videoFolder ? ` A server file must already be in the “${v.videoFolder}” folder.` : ''} Press Save topic to use it.</p>
                 </>
               ) : (
                 <>
@@ -79,10 +81,20 @@ export function LessonForm({ courseId, lessonId, v, children }: { courseId: stri
       </div>
 
       <aside className="grid gap-4 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1">
-        <section aria-label="Lesson settings" className="grid gap-5 rounded-[20px] bg-white p-5 shadow-[0_1px_2px_rgba(12,18,38,.06)] ring-1 ring-border">
-          <Field id="title" label="Lesson name"><input id="title" name="title" defaultValue={v.title} required className={input} /></Field>
+        <section aria-label="Topic settings" className="grid gap-5 rounded-[20px] bg-white p-5 shadow-[0_1px_2px_rgba(12,18,38,.06)] ring-1 ring-border">
+          <Field id="title" label="Topic name"><input id="title" name="title" defaultValue={v.title} required className={input} /></Field>
           <Field id="summary" label="Short description" hint="Shown under the name." optional><textarea id="summary" name="summary" rows={3} defaultValue={v.summary ?? ''} className={input} /></Field>
-          <Check name="is_preview" defaultChecked={v.isPreview} title="Free for everyone" hint="Anyone can open this lesson from the course page, without joining." />
+          <Check name="is_preview" defaultChecked={v.isPreview} title="Free for everyone" hint="Anyone can open this topic from the course page, without joining." />
+          {v.type !== 'quiz' && (
+            <Field id="completion" label="The topic is done when" hint="Study material is never required.">
+              <select id="completion" name="completion" defaultValue={v.completion === 'watch_pct' ? 'watch' : v.completion === 'manual' ? 'manual' : v.completion === 'view' ? 'view' : 'default'} className={input}>
+                <option value="default">The usual: video watched to 90%, otherwise opened</option>
+                {isVideo && <option value="watch">The video is watched to 90%</option>}
+                <option value="view">It is opened</option>
+                <option value="manual">The student presses “Mark complete”</option>
+              </select>
+            </Field>
+          )}
           <Field id="minutes" label="Length in minutes" hint={isVideo ? 'Filled in automatically when you upload a video.' : undefined} optional>
             <input key={v.minutes ?? ''} id="minutes" name="minutes" inputMode="numeric" defaultValue={v.minutes ?? ''} className={`${input} max-w-40`} />
           </Field>
@@ -95,8 +107,8 @@ export function LessonForm({ courseId, lessonId, v, children }: { courseId: stri
           {s.error && <p role="alert" className="rounded-xl bg-danger-bg px-4 py-3 t-label !text-danger-ink">{s.error}</p>}
           {s.saved && <p role="status" className="rounded-xl bg-ok-bg px-4 py-3 t-label !text-ok-ink">Saved.</p>}
           <div className="grid gap-2">
-            <button className={`${buttonSm} w-full`} disabled={pending} aria-busy={pending}>{pending ? 'Saving…' : 'Save lesson'}</button>
-            {v.uploadsItself && <p className="t-small">The file or video above is saved as soon as it is uploaded. Save lesson is for these settings.</p>}
+            <button className={`${buttonSm} w-full`} disabled={pending} aria-busy={pending}>{pending ? 'Saving…' : 'Save topic'}</button>
+            {v.uploadsItself && <p className="t-small">The file or video above is saved as soon as it is uploaded. Save topic is for these settings.</p>}
           </div>
         </section>
       </aside>

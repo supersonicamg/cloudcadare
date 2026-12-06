@@ -30,7 +30,7 @@ test.describe.serial('progress, certificates and email', () => {
     for (const name of ['Part one', 'Part two']) {
       await page.getByLabel('Lesson title').fill(name)
       await page.getByLabel('Type').selectOption({ label: 'Reading' })
-      await page.getByRole('button', { name: 'Add lesson' }).click()
+      await page.getByRole('button', { name: 'Add topic' }).click()
       await expect(page.getByRole('link', { name })).toBeVisible()
     }
     await page.getByRole('button', { name: 'Publish' }).click()

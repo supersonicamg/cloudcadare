@@ -8,10 +8,11 @@ import { Card, Empty, PageHeader } from '../../../../_components/ui'
 import { FileDrop } from '../../../../_components/file-drop'
 import { VideoUploader } from '../../../../_components/video-uploader'
 import { LessonForm } from './lesson-form'
+import { StudyMaterial, type MaterialRow } from './study-material'
 
-export const metadata = { title: 'Lesson' }
+export const metadata = { title: 'Topic' }
 
-const TYPE: Record<string, string> = { video: 'Video lesson', live: 'Class recording', article: 'Reading page', external_link: 'Web link', pdf: 'PDF', download: 'File to download' }
+const TYPE: Record<string, string> = { video: 'Video topic', live: 'Class recording', article: 'Reading page', external_link: 'Web link', pdf: 'PDF', download: 'File to download', image: 'Picture', lab: 'Lab', document: 'Document' }
 
 export default async function EditLesson({ params }: PageProps<'/[tenant]/admin/courses/[id]/lessons/[lessonId]'>) {
   const { id, lessonId } = await params
@@ -39,13 +40,26 @@ export default async function EditLesson({ params }: PageProps<'/[tenant]/admin/
   const hasVideo = Boolean(l.media_asset_id || l.external_url)
   const base = `/admin/courses/${id}`
 
+  // Study material under this topic, and the other topics of the course that look like study material (to move in).
+  const [resData, others] = await Promise.all([
+    a.db.from('lesson_resources').select('id, kind, title, media_asset_id, external_url, body, allow_download').eq('lesson_id', lessonId).is('deleted_at', null).order('position').order('created_at'),
+    a.db.from('lessons').select('id, title, type, section_id, position').eq('course_id', id).is('deleted_at', null).neq('id', lessonId).order('position'),
+  ])
+  const material: MaterialRow[] = (resData.data ?? []).map((r) => ({
+    id: r.id, kind: r.kind, title: r.title, hasFile: Boolean(r.media_asset_id), externalUrl: r.external_url,
+    text: ((r.body ?? {}) as { text?: string }).text ?? '', allowDownload: r.allow_download,
+  }))
+  const MOVABLE = ['pdf', 'image', 'article', 'external_link', 'lab', 'document', 'download', 'live']
+  const loose = (others.data ?? []).filter((o) => MOVABLE.includes(o.type)).map((o) => ({ id: o.id, label: `${TYPE[o.type] ?? o.type}: ${o.title}` }))
+  const mayFiles = isEnabled(f, 'core.media') && can(a, 'content.upload') && (isEnabled(f, 'content.documents') || isEnabled(f, 'content.downloads'))
+
   return (
     <>
-      <PageHeader title={l.title} back={{ href: base, label: 'Back to the course' }}
+      <PageHeader title={l.title} back={{ href: base, label: 'Back to the curriculum' }}
         lead={<span className="flex flex-wrap items-center gap-3"><span className={chipClass(hasContent ? 'ok' : 'warn')}>{hasContent ? 'Ready' : 'Needs content'}</span><span>{TYPE[l.type] ?? l.type}</span></span>} />
 
       <LessonForm courseId={id} lessonId={lessonId} v={{
-        title: l.title, summary: l.summary, type: l.type, minutes: l.duration_seconds ? Math.round(l.duration_seconds / 60) : null,
+        title: l.title, summary: l.summary, type: l.type, completion: ((l.completion_rule ?? {}) as { type?: string }).type ?? 'auto', minutes: l.duration_seconds ? Math.round(l.duration_seconds / 60) : null,
         isPreview: l.is_preview, text, externalUrl: l.external_url ?? '',
         canAddVideo: mayVideo, videoFolder: videoServerFromEnv() ? a.bundle.tenant.slug : null,
         dripAvailable: isEnabled(f, 'learning.drip'),
@@ -87,6 +101,11 @@ export default async function EditLesson({ params }: PageProps<'/[tenant]/admin/
           </Card>
         )}
       </LessonForm>
+
+      {/* Outside the settings form (forms cannot nest). Same width as the left column of the form above. */}
+      <div className="mt-6 lg:mr-[19.5rem]">
+        <StudyMaterial courseId={id} topicId={lessonId} rows={material} canUpload={mayFiles} loose={loose} />
+      </div>
     </>
   )
 }

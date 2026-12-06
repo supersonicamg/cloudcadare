@@ -22,7 +22,7 @@ async function createCourse(page: Page, title: string) {
 async function addLesson(page: Page, title: string, type: 'Video' | 'Reading') {
   await page.getByLabel('Lesson title').fill(title)
   await page.getByLabel('Type').selectOption({ label: type })
-  await page.getByRole('button', { name: 'Add lesson' }).click()
+  await page.getByRole('button', { name: 'Add topic' }).click()
   await expect(page.getByRole('link', { name: title })).toBeVisible()
 }
 
@@ -57,14 +57,14 @@ test.describe.serial('free enrolment and learning', () => {
     await page.getByRole('link', { name: 'Welcome to the course' }).click()
     await page.waitForURL(/\/lessons\//)
     await page.getByLabel('Reading', { exact: true }).fill('## Why this matters\n\nYou will learn the **shared responsibility model**.\n\n<script>window.pwned = 1</script>')
-    await page.getByRole('button', { name: 'Save lesson' }).click()
+    await page.getByRole('button', { name: 'Save topic' }).click()
     await expect(saved(page)).toBeVisible()
 
     await page.goto(editUrl)
     await page.getByRole('link', { name: 'Shared responsibility' }).click()
     await page.waitForURL(/\/lessons\//)
     await page.getByLabel('Reading', { exact: true }).fill('The provider secures the cloud; you secure what you put in it.')
-    await page.getByRole('button', { name: 'Save lesson' }).click()
+    await page.getByRole('button', { name: 'Save topic' }).click()
     await expect(saved(page)).toBeVisible()
 
     await page.goto(editUrl)
@@ -72,10 +72,10 @@ test.describe.serial('free enrolment and learning', () => {
     await page.waitForURL(/\/lessons\//)
     await page.getByLabel('Source').selectOption('url')
     await page.getByLabel('Link or ID').fill('http://insecure.example.com/tour.mp4')
-    await page.getByRole('button', { name: 'Save lesson' }).click()
+    await page.getByRole('button', { name: 'Save topic' }).click()
     await expect(page.getByText('That video address is not valid')).toBeVisible()
     await page.getByLabel('Link or ID').fill('https://cdn.example.com/tour.mp4')
-    await page.getByRole('button', { name: 'Save lesson' }).click()
+    await page.getByRole('button', { name: 'Save topic' }).click()
     await expect(saved(page)).toBeVisible()
     await expect(page.getByText('Current video:')).toBeVisible()
 

@@ -41,7 +41,7 @@ test.describe.serial('quizzes', () => {
     await expect(page.getByRole('heading', { name: /Check yourself/ })).toBeVisible()
     await page.getByLabel('Lesson title').fill('Cloud quiz')
     await page.getByLabel('Type').selectOption({ label: 'Quiz' })
-    await page.getByRole('button', { name: 'Add lesson' }).click()
+    await page.getByRole('button', { name: 'Add topic' }).click()
     await page.getByRole('link', { name: 'Cloud quiz' }).click()
     await page.waitForURL(/\/quiz\//)
     await expect(page.getByRole('heading', { name: 'Cloud quiz' })).toBeVisible()

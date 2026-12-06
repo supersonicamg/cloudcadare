@@ -17,7 +17,7 @@ async function addLesson(page: Page, name: string, type: 'Reading' | 'PDF' | 'Do
   await page.getByLabel('Type').selectOption({ label: type })
   if (preview) await page.getByLabel('Free preview', { exact: true }).check()
   else await page.getByLabel('Free preview', { exact: true }).uncheck()
-  await page.getByRole('button', { name: 'Add lesson' }).click()
+  await page.getByRole('button', { name: 'Add topic' }).click()
   await expect(page.getByRole('link', { name })).toBeVisible()
   ids[name] = (await page.getByRole('link', { name }).getAttribute('href'))!.split('/').pop()!
 }
@@ -65,15 +65,15 @@ test.describe.serial('files, previews, ordering and unlock rules', () => {
 
     await openLesson(page, 'Alpha')
     await page.getByLabel('Reading', { exact: true }).fill('## Welcome\n\nThis is the free first lesson.')
-    await page.getByRole('button', { name: 'Save lesson' }).click()
+    await page.getByRole('button', { name: 'Save topic' }).click()
     await expect(saved(page)).toBeVisible()
 
     await openLesson(page, 'Later')
     await page.getByLabel('Opens after (days)').fill('7')
-    await page.getByRole('button', { name: 'Save lesson' }).click()
+    await page.getByRole('button', { name: 'Save topic' }).click()
     await expect(saved(page)).toBeVisible()
     await page.getByLabel('Opens after (days)').fill('-2')
-    await page.getByRole('button', { name: 'Save lesson' }).click()
+    await page.getByRole('button', { name: 'Save topic' }).click()
     await expect(page.getByText('Days must be a whole number')).toBeVisible()
 
     // files: the wrong kind is refused, the right one is attached

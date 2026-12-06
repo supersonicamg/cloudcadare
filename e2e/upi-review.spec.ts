@@ -54,8 +54,8 @@ test.describe.serial('UPI review and notes', () => {
     await expect(page.getByRole('status').filter({ hasText: 'Verified.' })).toBeVisible()
 
     // ---- learner: unlocked; the order is paid
-    await l.goto(`/learn/${slug}/material`)
-    await expect(l.getByRole('heading', { level: 1, name: 'My course' })).toBeVisible()
+    await l.goto(`/learn/${slug}/topics`)
+    await expect(l.getByRole('heading', { level: 1, name: 'Topics' })).toBeVisible()
     await l.getByRole('link', { name: /First reading/ }).click()
     await l.waitForURL(/\/learn\/[^/]+\/[0-9a-f-]{36}/)
 
@@ -102,8 +102,8 @@ test.describe.serial('UPI review and notes', () => {
     await expect(l.getByRole('heading', { level: 1, name: 'We could not match your payment' })).toBeVisible()
     await expect(l.getByText('We saw 500 rupees.')).toBeVisible()
     // nothing unlocked
-    await l.goto(`/learn/${slug}/material`)
-    await expect(l.getByRole('heading', { level: 1, name: 'My course' })).toHaveCount(0)
+    await l.goto(`/learn/${slug}/topics`)
+    await expect(l.getByRole('heading', { level: 1, name: 'Topics' })).toHaveCount(0)
     await ctx.close()
   })
 })

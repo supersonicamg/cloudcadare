@@ -153,7 +153,7 @@ export function Faq({ c, brand }: { c: NonNullable<Content['talk']>; brand: Bran
 }
 
 /** 8. Closing band: the last call to act, the page's second view of the one filled button. */
-function End({ c, join, wa }: { c: NonNullable<Content['end']>; join: Content['hero']['primaryCta']; wa: string | null }) {
+export function End({ c, join, wa }: { c: NonNullable<Content['end']>; join: Content['hero']['primaryCta']; wa: string | null }) {
   return (
     <section className="end" aria-labelledby="end-h">
       <div className="wrap">

@@ -74,7 +74,9 @@ export function SiteHeader({ brand, nav, account, whatsapp }: { brand: BrandInfo
 
   // Signed in: the link of the page the learner is on, marked for screen readers and drawn with an underline.
   const here = (href: string) => {
-    if (!viewer || viewer.homeButton) return undefined
+    // Signed out: a link to a page of its own (/about, /pricing) is marked on that page. Links to a part of the home page never are.
+    if (!viewer) return href.startsWith('/') && !href.includes('#') && pathname === href ? 'page' : undefined
+    if (viewer.homeButton) return undefined
     // Only the most specific link is marked: "My notes" (/learn/notes) must not light up beside a deeper link too.
     const match = (h: string) => pathname === h || (h !== '/' && pathname.startsWith(`${h}/`))
     const best = nav.filter((n) => match(n.href)).sort((x, y) => y.href.length - x.href.length)[0]

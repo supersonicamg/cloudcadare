@@ -212,6 +212,57 @@ export interface HomeContent {
   }
 }
 
+/**
+ * About page copy (plan/15 v13, mockup plan/mockups/about-v18.html, direction 1 "The bridge"). Like `HomeContent`, every
+ * figure and name is content, never theme code. Numbers that count up and the company logos carry their own links and sizes.
+ */
+export interface AboutContent {
+  hero: {
+    /** The H1: at most 8 words, says what we are here to do. */
+    headline: string
+    lead: string
+    /** The one filled button. */
+    primaryCta: NavItem
+    /** The text link beside it. */
+    more: NavItem
+    /** The goal, drawn: theory on one side, the job on the other, three things that build the bridge between them. */
+    goal: {
+      /** Small label above the card title: "Our goal". */
+      label: string
+      title: string
+      /** The label of the empty stretch before the bridge is built: "The gap". */
+      gap: string
+      theory: string
+      job: string
+      /** Green pill when the learner has crossed: "Ready for day one". */
+      ready: string
+      /** Exactly three, in the order the planks land. */
+      steps: [string, string, string]
+      /** The goal in one sentence, in the blue box under the drawing. */
+      line: string
+    }
+  }
+  /** Counted numbers. `suffix` follows the number ("+"). */
+  numbers: { label: string; items: Array<{ value: number; suffix?: string; label: string; href: string }> }
+  rules: { title: string; lead: string; items: Array<{ icon: 'build' | 'people' | 'result'; title: string; text: string }> }
+  story: { title: string; lead: string; items: Array<{ year: string; icon: 'bell' | 'people' | 'terminal' | 'flag'; title: string; text: string }> }
+  people: {
+    title: string
+    lead: string
+    /** `photo` is optional: without one, `initials` stand in. */
+    items: Array<{ initials: string; name: string; role: string; photo?: string }>
+  }
+  clients: {
+    title: string
+    lead: string
+    footnote?: string
+    /** Each group is a labelled row. `height` is the logo's height in px, chosen so every logo has the same visual weight. */
+    groups: Array<{ title: string; note?: string; items: Array<{ name: string; logo: string; height: number }> }>
+  }
+  /** Closing band: same shape as the home page's. */
+  end: NonNullable<HomeContent['end']>
+}
+
 /** Chrome-free wrapper for focus pages (lesson player, quiz): the theme's font and colours, no site menu. */
 export interface FocusLayoutProps {
   brand: BrandInfo
@@ -223,6 +274,11 @@ export interface FocusLayoutProps {
 export interface HomePageProps {
   brand: BrandInfo
   content?: HomeContent
+}
+
+export interface AboutPageProps {
+  brand: BrandInfo
+  content: AboutContent
 }
 
 // DTOs the app hands to themes. They mirror what @educore/core returns, but are declared here so that
@@ -312,6 +368,8 @@ export interface ThemeContract {
   CoursePage: ComponentType<CoursePageProps>
   /** Optional: without it there is no /pricing page. Takes the same content as the home page. */
   PricingPage?: ComponentType<HomePageProps>
+  /** Optional: without it there is no /about page. */
+  AboutPage?: ComponentType<AboutPageProps>
   /** Optional: without it the app draws its own plain "page not found". */
   NotFoundPage?: ComponentType<NotFoundPageProps>
 }

@@ -147,7 +147,7 @@ export function CountUp({ to, prefix = '', suffix = '' }: { to: number; prefix?:
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
   }, [armed, seen, still, to])
-  return <b ref={ref}>{prefix}{still ? to : n}{suffix}</b>
+  return <b ref={ref}>{prefix}{(still ? to : n).toLocaleString('en-IN')}{suffix}</b>
 }
 
 /* ------------------------------------------------------------------ the program, month by month */

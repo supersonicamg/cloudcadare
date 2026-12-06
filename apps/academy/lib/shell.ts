@@ -5,7 +5,7 @@ import { getTheme } from '@/lib/theme'
 import { brandInfo } from '@/lib/brand'
 import { platformName } from '@/lib/env'
 import { getAccess, getViewer, holds } from '@/lib/dal'
-import { auroraHome, auroraNav, auroraSite } from '@/lib/aurora-content'
+import { auroraAbout, auroraHome, auroraNav, auroraSite } from '@/lib/aurora-content'
 import { getLeadCourseSlug } from '@/lib/learn'
 import { catalogLink } from '@/lib/catalog'
 
@@ -72,7 +72,8 @@ export async function getShell(opts: { home?: boolean } = {}) {
   // Stand-in for CMS blocks: the aurora theme gets its copy from lib/aurora-content.ts
   const site = aurora ? auroraSite : undefined
   const home = aurora ? auroraHome : undefined
-  return { bundle, theme, brand, nav, account, site, home }
+  const about = aurora ? auroraAbout : undefined
+  return { bundle, theme, brand, nav, account, site, home, about }
 }
 
 export const TERMS = { course: 'Course', courses: 'Courses' }

@@ -1,4 +1,4 @@
-import type { HomeContent, NavItem, SiteContent } from '@educore/ui/theme'
+import type { AboutContent, HomeContent, NavItem, SiteContent } from '@educore/ui/theme'
 
 // Copy for the `aurora` theme (CloudCadre). It stands in for CMS blocks (plan/05 §4) until the block
 // editor exists; each key maps to one block type. The design rules are in plan/15-design-and-ux-guide.md (version 13)
@@ -29,13 +29,14 @@ const cld = (path: string) => `https://res.cloudinary.com/dqw5bkqgz/image/upload
 // `logo: logo('<file>')` here. (Do not use scraped favicons: they are blurry and do not match the wordmarks.)
 const logo = (file: string) => `/cloudcadre/logos/${file}.svg`
 
-// Order of the sections on the home page (plan/15 §4): program, how you learn, labs, learners, FAQ. Fees have their own page.
+// Order of the sections on the home page (plan/15 §4): program, labs, learners, then the pages of their own. About takes the
+// slot FAQ had (the FAQ is still on the home page and in the footer), which keeps the phone link row at five short tabs.
 export const auroraNav: NavItem[] = [
   { label: 'Program', href: '/#program' },
   { label: 'Labs', href: '/#labs' },
   { label: 'Learners', href: '/#learners' },
   { label: 'Pricing', href: '/pricing' },
-  { label: 'FAQ', href: '/#faq' },
+  { label: 'About', href: '/about' },
 ]
 
 export const auroraSite: SiteContent = {
@@ -45,6 +46,12 @@ export const auroraSite: SiteContent = {
       { label: 'Labs', href: '/#labs' },
       { label: 'Learners', href: '/#learners' },
       { label: 'Pricing', href: '/pricing' },
+    ] },
+    { title: 'Company', links: [
+      { label: 'About us', href: '/about' },
+      { label: 'Our story', href: '/about#story' },
+      { label: 'People', href: '/about#people' },
+      { label: 'Companies', href: '/about#clients' },
     ] },
     { title: 'Help', links: [
       { label: 'FAQ', href: '/#faq' },
@@ -233,4 +240,89 @@ export const auroraHome: HomeContent = {
       { question: 'Will there be other courses?', answer: 'Later, yes. For now we teach one program and put everything into it.', link: { label: 'See the program', href: '/courses/ceap' } },
     ],
   },
+}
+
+
+// Employer and client logos in apps/academy/public/cloudcadre/clients/ (SVG from Wikimedia Commons or Simple Icons; Aramco is a PNG drawn
+// from its Wikimedia vector because that file is 1.1 MB). They are trademarks of their owners, shown to say who works with us (the
+// footer disclaimer covers this). `height` keeps every logo at the same visual weight: marks are taller than wordmarks.
+const client = (file: string, name: string, height: number, ext: 'svg' | 'png' = 'svg') => ({ name, logo: `/cloudcadre/clients/${file}.${ext}`, height })
+
+// About page (plan/15 v13; mockup plan/mockups/about-v18.html, direction 1 "The bridge", clients grouped).
+//
+// CLAIMS FROM THE OLD SITE THAT THE OWNER MUST CONFIRM BEFORE LAUNCH (plan/15 §17), shown on the page as they stand:
+//   - the five numbers: 2,000+ learners and alumni, 20+ working engineers as trainers, 15+ years average trainer experience,
+//     100+ corporate clients, 5,000+ hiring company contacts;
+//   - "Our trainers are working engineers with 15+ years of experience" (same claim, in the first rule);
+//   - the years 2018 (a job alert group) and 2023 (training begins): the old site gave both as "the start";
+//   - "taught from Pune";
+//   - that each of the 20 companies is a real client, and that its brand rules allow its logo here.
+// LEFT OUT ON PURPOSE: "30+ years", "30,000+ students" (they contradict the numbers above) and "99.1% success" (reads as a job promise).
+// Leaders: no photos exist yet, so initials stand in. Add `photo` to each when there is one. "Vinod Sir": confirm the full name.
+export const auroraAbout: AboutContent = {
+  hero: {
+    headline: 'We teach cloud the way the job works.',
+    lead: 'Most courses stop at theory. We add real labs, a mentor who checks your work, and mock interviews.',
+    primaryCta: { label: 'Join the program', href: '/pricing' },
+    more: { label: 'Meet the people', href: '#people' },
+    goal: {
+      label: 'Our goal',
+      title: 'From knowing it to doing it',
+      gap: 'The gap',
+      theory: 'Theory',
+      job: 'The job',
+      ready: 'Ready for day one',
+      steps: ['Real labs', 'Mentor checks', 'Mock interviews'],
+      line: 'Our goal: you can do the work, and show it in an interview.',
+    },
+  },
+  numbers: {
+    label: 'FinOps Trainings in numbers',
+    items: [
+      { value: 2000, suffix: '+', label: 'learners and alumni', href: '/#learners' },
+      { value: 20, suffix: '+', label: 'working engineers teach', href: '#people' },
+      { value: 15, suffix: '+', label: 'years average trainer experience', href: '#people' },
+      { value: 100, suffix: '+', label: 'corporate clients', href: '#clients' },
+      { value: 5000, suffix: '+', label: 'hiring company contacts', href: '#clients' },
+    ],
+  },
+  rules: {
+    title: 'How we get you there',
+    lead: 'Three rules we keep in every class.',
+    items: [
+      { icon: 'build', title: 'Build it, don’t just watch it', text: 'Every topic ends in a real lab, in a real cloud account.' },
+      { icon: 'people', title: 'Learn from people who do the job', text: 'Our trainers are working engineers with 15+ years of experience.' },
+      { icon: 'result', title: 'Judged by where you get to', text: 'Mock interviews, CV and LinkedIn help, and introductions to hiring teams.' },
+    ],
+  },
+  story: {
+    title: 'How we got here',
+    lead: 'From a job alert group to one focused program.',
+    items: [
+      { year: '2018', icon: 'bell', title: 'A job alert group', text: 'Ganesh starts a small group that shares IT job openings.' },
+      { year: 'Then', icon: 'people', title: 'A hiring community', text: 'Job seekers and recruiters meet in one place, built on trust.' },
+      { year: '2023', icon: 'terminal', title: 'Training begins', text: 'The focus moves to closing the gap between theory and real work.' },
+      { year: 'Today', icon: 'flag', title: 'One program', text: 'CEAP: four months, live online, taught from Pune.' },
+    ],
+  },
+  people: {
+    title: 'The people behind it',
+    lead: 'The two leaders of FinOps Trainings.',
+    items: [
+      { initials: 'V', name: 'Vinod Sir', role: 'CEO' },
+      { initials: 'G', name: 'Ganesh G', role: 'Executive Director' },
+    ],
+  },
+  clients: {
+    title: 'Companies that work with us',
+    lead: 'Corporate training clients and hiring partners.',
+    footnote: 'Logos belong to their owners.',
+    groups: [
+      { title: 'IT services', note: 'Training and hiring', items: [client('tcs', 'TCS', 40), client('hcltech', 'HCLTech', 30), client('capgemini', 'Capgemini', 34), client('ntt-data', 'NTT Data', 30), client('cognizant', 'Cognizant', 30), client('infosys', 'Infosys', 36), client('wipro', 'Wipro', 44)] },
+      { title: 'Technology', items: [client('microsoft', 'Microsoft', 30), client('google', 'Google', 34), client('adobe', 'Adobe', 30), client('dell', 'Dell', 46)] },
+      { title: 'Consulting and banking', items: [client('pwc', 'PwC', 34), client('ey', 'EY', 52), client('hsbc', 'HSBC', 30)] },
+      { title: 'Energy, industry and public sector', items: [client('chevron', 'Chevron', 52), client('shell', 'Shell', 46), client('aramco', 'Aramco', 44, 'png'), client('ab-inbev', 'AB InBev', 30), client('nhs', 'NHS', 30), client('united-nations', 'United Nations', 54)] },
+    ],
+  },
+  end: auroraHome.end!,
 }

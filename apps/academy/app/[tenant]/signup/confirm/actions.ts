@@ -3,6 +3,7 @@
 import { safeNext } from '@educore/core/accounts'
 import { sendEmailCode } from '@educore/core/accounts/privileged'
 import { ActionDenied, requireMemberAction } from '@/lib/dal'
+import { JOINED_PATH, autoJoinListed } from '@/lib/list-claim'
 
 // Confirm the email with the 6-digit code (plan/16 §4). The code is created and mailed by the server; the database
 // checks it (10 minutes, 5 tries, single use) and is the only thing that can mark the email as confirmed.
@@ -19,7 +20,11 @@ export async function verifyCode(_prev: ConfirmState, form: FormData): Promise<C
     if (error) return { error: 'We could not check the code. Try again in a minute.' }
     const r = data as { status: string; attempts_left?: number; claim?: string }
     switch (r.status) {
-      case 'verified': return { done: afterConfirmed(r.claim, safeNext(form.get('next'))) }
+      case 'verified': {
+        // On the learner list: open the course now, no button to find (plan/16 §12). If that fails, the dashboard still offers it.
+        if (r.claim === 'listed' && (await autoJoinListed(a.db, a.bundle.tenant.id))) return { done: JOINED_PATH }
+        return { done: afterConfirmed(r.claim, safeNext(form.get('next'))) }
+      }
       case 'wrong': return { error: r.attempts_left ? `That code is not right. You have ${r.attempts_left} ${r.attempts_left === 1 ? 'try' : 'tries'} left.` : 'That code is not right. Ask for a new one.' }
       case 'locked': return { error: 'Too many wrong tries. Ask for a new code.' }
       default: return { error: 'That code has run out. Ask for a new one.' }
@@ -48,8 +53,8 @@ export async function resendCode(_prev: ConfirmState, _form: FormData): Promise<
 }
 
 /**
- * Where a learner goes once the email is confirmed (plan/16 §12): on the learner list -> the dashboard, which offers
- * "Join my batch now"; anyone else -> where they were heading, or the dashboard.
+ * Where a learner goes once the email is confirmed and nothing was opened for them: on the learner list but the
+ * automatic join failed -> the dashboard, which offers "Join my batch now"; anyone else -> where they were heading.
  */
 function afterConfirmed(claim: string | undefined, next: string) {
   return claim === 'listed' || next === '/' ? '/dashboard' : next

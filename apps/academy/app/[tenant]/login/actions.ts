@@ -7,6 +7,7 @@ import { sendEmailCode } from '@educore/core/accounts/privileged'
 import { domainMapFromEnv, resolveHost } from '@educore/tenancy'
 import { loadTenantBundle } from '@educore/tenancy/privileged/load-tenant'
 import { emailCodeRequired } from '@/lib/email-code'
+import { JOINED_PATH, autoJoinListed } from '@/lib/list-claim'
 
 // Server actions cannot read root params, so the tenant comes from the Host header via the same
 // resolver proxy.ts uses. The client never tells us which academy it is signing in to.
@@ -62,9 +63,10 @@ async function destination({ db, tenantId }: Connection, tenant: { planeId: stri
     db.from('enrollments').select('id').eq('member_id', memberId).in('status', ['active', 'paused', 'completed']).limit(1),
     db.from('member_roles').select('member_id').eq('member_id', memberId).limit(1),
   ])
-  // The dashboard is the signed-in default page; a safe `next` still wins. A learner-list match is never claimed here:
-  // the dashboard shows it with "Join my batch now" (plan/16 §12).
+  // The dashboard is the signed-in default page; a safe `next` still wins.
   const home = next === '/' ? '/dashboard' : next
+  // Confirmed, no course yet, not staff: a row staff added after sign-up opens the course now (plan/16 §12).
+  if (m.data?.email_verified_at && !enrolled.data?.length && !roles.data?.length && (await autoJoinListed(db, tenantId))) return JOINED_PATH
   if (roles.data?.length || m.data?.email_verified_at || enrolled.data?.length) return home
   if (!(await emailCodeRequired(db, tenantId))) return home
   await sendEmailCode({ memberId, tenantId, planeId: tenant.planeId }).catch((e) => console.error('email code failed:', e))

@@ -33,6 +33,8 @@ In hPanel: **Websites → Add website → Node.js Apps → Upload your website f
 
 **B. Hostinger builds from GitHub** (needs the Hostinger GitHub app authorised on the private repo `supersonicamg/cloudcadare`). Branch `main`, Node **22**, package manager pnpm, install `pnpm install --frozen-lockfile`, build command `bash scripts/hostinger/bundle.sh`, **Entry file `dist/hostinger/server.js`**. Use this only if A works and you want deploys on every push; the build may hit the plan's memory limit, in which case stay on A.
 
+**What the "Review build settings" checks wanted (found by trying):** the build must pass `npm install` (so the bundle has no `workspace:*` dependencies), the output directory `.next` must exist, and, with the Next.js preset, `.next/standalone/server.js` must exist. The bundle satisfies all three with stubs; the real server is the root `server.js`. If hPanel offers a non-Next.js preset ("Other", plain Node.js), prefer it: no stubs are needed. It works whether the root directory is `.` or `apps/academy` (tested by unzipping, `npm install`, `npm run start` in both).
+
 Updating the site later with A: rebuild, re-zip, upload again, restart. Keep the zip name and `BUILD.json` (commit hash and time) so you can tell which build is live.
 
 ## 4. Environment variables (hPanel → the app → Environment variables)

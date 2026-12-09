@@ -25,6 +25,11 @@ rm -rf "$OUT/apps/${APP}/node_modules"
 # The real .next is in apps/<app>/; this stub makes the check pass at the bundle root as well.
 mkdir -p "$OUT/.next"
 echo "Prebuilt bundle. The real build output is in apps/${APP}/.next. Nothing to build here." > "$OUT/.next/PREBUILT.txt"
+# hPanel's "Next.js" preset also looks for .next/standalone/server.js. Our real server is the launcher at the bundle root, so these
+# two stubs just hand over to it (one for each place the check may look: the bundle root and apps/<app>).
+mkdir -p "$OUT/.next/standalone" "$OUT/apps/${APP}/.next/standalone"
+echo "require('../../server.js') // hands over to the launcher at the bundle root" > "$OUT/.next/standalone/server.js"
+echo "require('../../../../server.js') // hands over to the launcher at the bundle root" > "$OUT/apps/${APP}/.next/standalone/server.js"
 # hPanel only offers `npm run <script>` for build and start, so the bundle needs a root package.json. Nothing to build or install.
 cp scripts/hostinger/package.json "$OUT/package.json"
 # The standalone copy of apps/<app>/package.json lists the monorepo's workspace:* packages, which npm cannot install. Replace it with

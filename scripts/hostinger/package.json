@@ -6,6 +6,6 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "build": "node -e \"console.log('prebuilt bundle: nothing to build')\"",
-    "start": "node server.js"
+    "start": "node .next/standalone/server.js"
   }
 }

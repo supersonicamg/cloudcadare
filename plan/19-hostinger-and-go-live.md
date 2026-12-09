@@ -41,7 +41,7 @@ Updating the site later with A: rebuild, re-zip, upload again, restart. Keep the
 
 ```
 NODE_ENV=production
-BASE_DOMAIN=finopstrainings.com
+BASE_DOMAIN=academy.finopstrainings.com
 SITE_URL=https://finopstrainings.com
 SUPABASE_URL=https://<production ref>.supabase.co
 SUPABASE_PUBLISHABLE_KEY=
@@ -50,9 +50,11 @@ RESEND_API_KEY=
 EMAIL_FROM_ADDRESS=noreply@finopstrainings.com
 CRON_SECRET=<openssl rand -hex 32>
 PLATFORM_NAME=CloudCadre
-EDUCORE_DOMAIN_MAP={"finopstrainings.com":{"tenantId":"<uuid>","slug":"cloudcadre","planeId":"pooled-1","frontend":"aurora","status":"active"},"www.finopstrainings.com":{"tenantId":"<uuid>","slug":"cloudcadre","planeId":"pooled-1","frontend":"aurora","status":"active"}}
+EDUCORE_DOMAIN_MAP={"finopstrainings.com":{"tenantId":"<uuid>","slug":"cloudcadre","planeId":"pooled-1","frontend":"default","status":"active"},"www.finopstrainings.com":{"tenantId":"<uuid>","slug":"cloudcadre","planeId":"pooled-1","frontend":"default","status":"active"}}
 ```
 
+- **`BASE_DOMAIN` must NOT be the domain visitors use.** `parseHost` (`packages/tenancy/src/host.ts`) treats the base domain itself as the platform's marketing address and `www.<base>` as a reserved platform name, and answers "This address isn't an academy" **before it looks at the map**. Found live on 2026-12-09 with `BASE_DOMAIN=finopstrainings.com`. Use an unused name such as `academy.finopstrainings.com`; then `finopstrainings.com` and `www.finopstrainings.com` count as custom domains and are looked up in `EDUCORE_DOMAIN_MAP`. (Mail links and the sender address do not use it: `SITE_URL` and `EMAIL_FROM_ADDRESS` do.)
+- `frontend` is the tenant's `frontend_template_key` (`default` for CloudCadre; the look comes from the branding theme `aurora`), not the theme name.
 - **One line, valid JSON** for `EDUCORE_DOMAIN_MAP`. Take `tenantId`, `slug` and `frontend` from the production project (`public.tenants`). Add the temporary `…hostingersite.com` host as a third entry while testing (the app only serves hosts it can map: the bare apex shows "This address isn't an academy" otherwise).
 - **Leave `UPSTASH_REDIS_REST_*` unset** (the map above is then used; only listed hosts are served).
 - **Never set `EDUCORE_FAKE_GATEWAY`.**

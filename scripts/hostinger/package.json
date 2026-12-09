@@ -1,0 +1,11 @@
+{
+  "name": "cloudcadre-academy-bundle",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Prebuilt academy bundle for Hostinger (made by scripts/hostinger/bundle.sh). Nothing to build or install.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node -e \"console.log('prebuilt bundle: nothing to build')\"",
+    "start": "node server.js"
+  }
+}

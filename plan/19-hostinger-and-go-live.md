@@ -29,7 +29,7 @@ bash scripts/hostinger/bundle.sh
 cd dist/hostinger && zip -qr ../academy-hostinger.zip . && cd ../..           # dist/ is git-ignored
 ```
 
-In hPanel: **Websites → Add website → Node.js Apps → Upload your website files**, choose the zip. Settings: Node version **22**, **Entry file `server.js`**, no build command, no install command (everything is inside the zip).
+In hPanel: **Websites → Add website → Node.js Apps → Upload your website files**, choose the zip. The "Review build settings" screen only offers `npm run <script>`, so the bundle carries its own root `package.json` (`build` does nothing, `start` runs `node server.js`). Set: Framework preset **Next.js** is fine or "Other", Node **22.x**, **Root directory `.`** (it auto-detects `apps/academy`, which is wrong), Build command **`npm run build`** (the no-op), Package manager **npm**, Output directory leave as is, start `npm run start` / entry file `server.js`. GitHub deploy is disabled on this account ("temporarily disabled while managing clients"), so B below is not available. Checked here: after `npm install` on a copy, `npm run start` still serves the pages (npm leaves `node_modules/.pnpm` alone).
 
 **B. Hostinger builds from GitHub** (needs the Hostinger GitHub app authorised on the private repo `supersonicamg/cloudcadare`). Branch `main`, Node **22**, package manager pnpm, install `pnpm install --frozen-lockfile`, build command `bash scripts/hostinger/bundle.sh`, **Entry file `dist/hostinger/server.js`**. Use this only if A works and you want deploys on every push; the build may hit the plan's memory limit, in which case stay on A.
 

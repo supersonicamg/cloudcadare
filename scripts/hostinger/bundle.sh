@@ -19,5 +19,7 @@ mkdir -p "$OUT/apps/${APP}/.next"
 cp -a "apps/${APP}/.next/static" "$OUT/apps/${APP}/.next/static"
 [ -d "apps/${APP}/public" ] && cp -a "apps/${APP}/public" "$OUT/apps/${APP}/public"
 cp scripts/hostinger/server.cjs "$OUT/server.js"
+# hPanel only offers `npm run <script>` for build and start, so the bundle needs a root package.json. Nothing to build or install.
+cp scripts/hostinger/package.json "$OUT/package.json"
 echo "{\"app\":\"${APP}\",\"builtAt\":\"$(date -u +%FT%TZ)\",\"commit\":\"$(git rev-parse --short HEAD)\"}" > "$OUT/BUILD.json"
 echo "Bundle ready: $OUT ($(du -sh "$OUT" | cut -f1))"

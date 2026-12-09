@@ -21,6 +21,10 @@ cp -a "apps/${APP}/.next/static" "$OUT/apps/${APP}/.next/static"
 cp scripts/hostinger/server.cjs "$OUT/server.js"
 # Only a link to next; the launcher finds it through node_modules/.pnpm/node_modules instead (see server.cjs).
 rm -rf "$OUT/apps/${APP}/node_modules"
+# hPanel checks that the output directory (.next) exists after the build step, wherever it considers the project root.
+# The real .next is in apps/<app>/; this stub makes the check pass at the bundle root as well.
+mkdir -p "$OUT/.next"
+echo "Prebuilt bundle. The real build output is in apps/${APP}/.next. Nothing to build here." > "$OUT/.next/PREBUILT.txt"
 # hPanel only offers `npm run <script>` for build and start, so the bundle needs a root package.json. Nothing to build or install.
 cp scripts/hostinger/package.json "$OUT/package.json"
 # The standalone copy of apps/<app>/package.json lists the monorepo's workspace:* packages, which npm cannot install. Replace it with

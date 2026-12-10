@@ -6,7 +6,7 @@ export const PASSWORD_MIN = 8
 /** Supabase Auth (bcrypt) ignores anything past 72 characters, so it rejects longer passwords. */
 export const PASSWORD_MAX = 72
 
-export type AccountField = 'name' | 'email' | 'whatsapp' | 'password'
+export type AccountField = 'name' | 'email' | 'whatsapp' | 'password' | 'code'
 export interface AccountError { error: string; field?: AccountField }
 type Parsed<T> = { ok: true; data: T } | ({ ok: false } & AccountError)
 
@@ -29,6 +29,11 @@ const text = (form: FormData, key: string) => String(form.get(key) ?? '')
 
 const email = z.string().trim().toLowerCase().pipe(z.email('Enter a valid email address.').max(254, 'Enter a valid email address.'))
 
+/** A password being chosen (sign-up or reset). */
+const newPassword = z.string()
+  .min(PASSWORD_MIN, `Use at least ${PASSWORD_MIN} characters.`)
+  .max(PASSWORD_MAX, `Use at most ${PASSWORD_MAX} characters.`)
+
 const signUpSchema = z.object({
   name: z.string().trim().min(2, 'Enter your full name.').max(80, 'Keep your name under 80 characters.'),
   email,
@@ -38,9 +43,15 @@ const signUpSchema = z.object({
     ctx.addIssue({ code: 'custom', message: 'Enter a 10-digit mobile number, or start with + and your country code.' })
     return z.NEVER
   }),
-  password: z.string()
-    .min(PASSWORD_MIN, `Use at least ${PASSWORD_MIN} characters.`)
-    .max(PASSWORD_MAX, `Use at most ${PASSWORD_MAX} characters.`),
+  password: newPassword,
+})
+
+const resetRequestSchema = z.object({ email })
+const resetSchema = z.object({
+  email,
+  // Spaces are dropped: a code copied from an email often brings one along.
+  code: z.string().transform((s) => s.replace(/\s/g, '')).pipe(z.string().regex(/^\d{6}$/, 'Enter the 6 digits from the email.')),
+  password: newPassword,
 })
 
 // No length rule beyond "not empty": an older password must still be able to sign in.
@@ -55,6 +66,8 @@ function parse<T>(schema: z.ZodType<T>, form: FormData, keys: AccountField[]): P
 
 export const parseSignUp = (form: FormData) => parse(signUpSchema, form, ['name', 'email', 'whatsapp', 'password'])
 export const parseLogin = (form: FormData) => parse(loginSchema, form, ['email', 'password'])
+export const parseResetRequest = (form: FormData) => parse(resetRequestSchema, form, ['email'])
+export const parseReset = (form: FormData) => parse(resetSchema, form, ['email', 'code', 'password'])
 
 /** What to tell the person when Supabase Auth refuses. */
 export function describeAuthError(e: { code?: string; status?: number }, during: 'signup' | 'login'): AccountError {

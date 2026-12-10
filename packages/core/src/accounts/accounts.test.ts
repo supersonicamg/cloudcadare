@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { describeAuthError, normaliseWhatsapp, parseLogin, parseSignUp, safeNext } from './index'
+import { describeAuthError, normaliseWhatsapp, parseLogin, parseSignUp, safeNext, parseReset, parseResetRequest } from './index'
 
 const form = (values: Record<string, string>) => {
   const f = new FormData()
@@ -51,4 +51,16 @@ describe('describeAuthError', () => {
     expect(describeAuthError({ code: 'invalid_credentials', status: 400 }, 'login')).toEqual({ error: 'Wrong email or password.' })
   })
   it('explains rate limiting', () => expect(describeAuthError({ status: 429 }, 'login').error).toMatch(/Too many/))
+})
+
+describe('parseReset', () => {
+  const form = (o: Record<string, string>) => { const f = new FormData(); for (const [k, v] of Object.entries(o)) f.set(k, v); return f }
+  it('accepts a code with stray spaces and lowercases the email', () => {
+    expect(parseReset(form({ email: ' A@X.test ', code: '123 456 ', password: 'long-enough' }))).toEqual({ ok: true, data: { email: 'a@x.test', code: '123456', password: 'long-enough' } })
+  })
+  it('names the field that is wrong', () => {
+    expect(parseReset(form({ email: 'a@x.test', code: '12345', password: 'long-enough' }))).toMatchObject({ ok: false, field: 'code' })
+    expect(parseReset(form({ email: 'a@x.test', code: '123456', password: 'short' }))).toMatchObject({ ok: false, field: 'password' })
+    expect(parseResetRequest(form({ email: 'nope' }))).toMatchObject({ ok: false, field: 'email' })
+  })
 })

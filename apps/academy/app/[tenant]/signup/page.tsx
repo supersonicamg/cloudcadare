@@ -1,15 +1,16 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
-import type { BrandInfo } from '@educore/ui/theme'
 import { getShell } from '@/lib/shell'
-import { AuthFrame, AuthTop } from '../login/auth-frame'
+import { waHref } from '../_components/v11-bars'
+import { AuthFoot } from '../login/auth-foot'
+import { AuthFrame } from '../login/auth-frame'
 import { entryContext, withNext } from '../login/context'
 import { SignUpForm } from './signup-form'
 
 export const metadata = { title: 'Create account' }
 
-async function Content({ searchParams, tenantId, brand, facts }: {
-  searchParams: PageProps<'/[tenant]/signup'>['searchParams']; tenantId: string; brand: BrandInfo; facts?: Array<{ label: string; value: string; note?: string }>
+async function Content({ searchParams, tenantId, facts }: {
+  searchParams: PageProps<'/[tenant]/signup'>['searchParams']; tenantId: string; facts?: Array<{ label: string; value: string; note?: string }>
 }) {
   const { next, email } = await searchParams
   // The link in the invite email carries the address that is on the learner list.
@@ -17,8 +18,8 @@ async function Content({ searchParams, tenantId, brand, facts }: {
   const entry = await entryContext(next, tenantId)
   return (
     <>
-      <AuthTop brand={brand}><span className="ask">Have an account? </span><Link className="link link-s" href={withNext('/login', entry.next)}>Log in</Link></AuthTop>
       <SignUpForm {...entry} invitedEmail={invitedEmail} facts={invitedEmail ? undefined : facts} />
+      <AuthFoot><p>Have an account? <Link className="link link-s" href={withNext('/login', entry.next)}>Log in</Link></p></AuthFoot>
     </>
   )
 }
@@ -33,9 +34,9 @@ export default async function SignUpPage(props: PageProps<'/[tenant]/signup'>) {
     ...(batch ? [{ label: batch.fee.title, value: batch.fee.amount, note: batch.fee.per }] : []),
   ]
   return (
-    <AuthFrame brand={brand} photo={home?.authPhoto}>
-      <Suspense fallback={<><AuthTop brand={brand} /><div className="auth-box" aria-busy /></>}>
-        <Content searchParams={props.searchParams} tenantId={bundle.tenant.id} brand={brand} facts={facts} />
+    <AuthFrame brand={brand} months={home?.program?.months} helpHref={waHref(brand, 'Hi, I need help creating my account.')}>
+      <Suspense fallback={<div className="auth-box" aria-busy />}>
+        <Content searchParams={props.searchParams} tenantId={bundle.tenant.id} facts={facts} />
       </Suspense>
     </AuthFrame>
   )

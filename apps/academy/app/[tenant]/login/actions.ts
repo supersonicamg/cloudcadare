@@ -1,6 +1,7 @@
 'use server'
 
 import { cookies, headers } from 'next/headers'
+import { after } from 'next/server'
 import { createServerDb, getPlane, hasPlaneEnv } from '@educore/auth'
 import { describeAuthError, parseLogin, parseSignUp, safeNext, type AccountError } from '@educore/core/accounts'
 import { sendEmailCode } from '@educore/core/accounts/privileged'
@@ -51,6 +52,11 @@ async function join({ db, tenantId }: Connection, fullName: unknown): Promise<{ 
   }
 }
 
+/** Sends the code after the answer has gone out, so the learner reaches the code screen without waiting for the mail server. */
+function sendCodeSoon(opts: Parameters<typeof sendEmailCode>[0]) {
+  after(() => sendEmailCode(opts).then(() => {}, (e) => console.error('email code failed:', e)))
+}
+
 const confirmPath = (next: string) => `/signup/confirm${next === '/' ? '' : `?next=${encodeURIComponent(next)}`}`
 
 /**
@@ -69,7 +75,7 @@ async function destination({ db, tenantId }: Connection, tenant: { planeId: stri
   if (m.data?.email_verified_at && !enrolled.data?.length && !roles.data?.length && (await autoJoinListed(db, tenantId))) return JOINED_PATH
   if (roles.data?.length || m.data?.email_verified_at || enrolled.data?.length) return home
   if (!(await emailCodeRequired(db, tenantId))) return home
-  await sendEmailCode({ memberId, tenantId, planeId: tenant.planeId }).catch((e) => console.error('email code failed:', e))
+  sendCodeSoon({ memberId, tenantId, planeId: tenant.planeId })
   return confirmPath(next)
 }
 
@@ -92,7 +98,7 @@ export async function signUp(_prev: AuthState, form: FormData): Promise<AuthStat
   const next = safeNext(form.get('next'))
   if (!(await emailCodeRequired(c.db, c.tenantId))) return { done: next === '/' ? '/dashboard' : next }
   // Nothing is granted until the email is confirmed (plan/16 §4.1): the code goes out now, whoever the address belongs to.
-  await sendEmailCode({ memberId: joined.memberId, tenantId: c.tenantId, planeId: c.planeId }).catch((e) => console.error('email code failed:', e))
+  sendCodeSoon({ memberId: joined.memberId, tenantId: c.tenantId, planeId: c.planeId })
   return { done: confirmPath(next) }
 }
 

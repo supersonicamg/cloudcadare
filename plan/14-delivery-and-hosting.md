@@ -45,7 +45,7 @@ Do not set `EDUCORE_FAKE_GATEWAY` on a client's server. Full list: `apps/academy
 
 ## 4. Things that behave differently from local
 
-- **Sign-in.** Email and password, so no mail is needed to sign in. There is no self-serve password reset: after checking who is asking, run `node --env-file=<that client's env file> scripts/set-password.mjs <email>` and send them the temporary password. Receipts and certificates are still emails; they need `RESEND_API_KEY`, and without it each attempt is recorded as `email_not_configured`.
+- **Sign-in.** Email and password, so no mail is needed to sign in. A forgotten password is reset by the learner at `/forgot-password` (a 6-digit code by email, migration 39). If mail is down: after checking who is asking, run `node --env-file=<that client's env file> scripts/set-password.mjs <email>` and send them the temporary password. Receipts and certificates are still emails; they need `RESEND_API_KEY`, and without it each attempt is recorded as `email_not_configured`.
 - **The e2e suite.** Sign-in now works through the Auth admin API plus the login form, but the receipt checks still read the local mail sink, so the full suite runs against the local stack only. Test cloud projects by hand.
 - **Never test against a client's project.** Use one dev project. The tests and manual checks create courses, users and orders.
 - **Scheduled mail.** `/api/cron/outbox` must be called every minute or so. On Vercel use a cron job; on a VPS use system cron or a systemd timer (`curl -H "Authorization: Bearer $CRON_SECRET" …`).

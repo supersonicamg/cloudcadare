@@ -1,0 +1,8 @@
+/* The error page (error-screen.tsx). Base classes are in v11.css. */
+.v11 .oops-bar{background:var(--dark);padding:12px var(--gutter)}
+.v11 .oops-bar a{display:inline-flex;align-items:center;min-height:44px}
+.v11 .oops-bar img{width:auto;height:44px}
+.v11 .oops{display:grid;justify-items:center;align-content:center;gap:16px;min-height:70vh;padding:48px var(--gutter) 72px;text-align:center}
+.v11 .oops-art{width:min(300px,76vw);height:auto;margin-bottom:12px;color:var(--ink)}
+.v11 .oops-act{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 28px;margin-top:16px}
+.v11 .oops > .t-label{margin-top:16px;overflow-wrap:anywhere}

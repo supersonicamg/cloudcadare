@@ -56,7 +56,7 @@ test('after five wrong codes the code is locked, and sending again is closed for
   await page.getByLabel('Digit 1').fill(real)
   await page.getByRole('button', { name: 'Confirm email' }).click()
   await expect(page.getByText('Too many wrong tries. Ask for a new code.')).toBeVisible()
-  await expect(page.getByRole('button', { name: /Send again in/ })).toBeDisabled()
+  await expect(page.getByRole('button', { name: /send again in/i })).toBeDisabled()
 })
 
 test('a wrong password is rejected without saying whether the account exists', async ({ page }) => {

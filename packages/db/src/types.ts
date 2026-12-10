@@ -2957,6 +2957,12 @@ isOneToOne: false
 "end_my_session":
 { Args: { "p_session_id": string }; Returns: boolean
                            },
+"issue_password_reset":
+{ Args: { "p_email": string,"p_tenant_id": string }; Returns: Json
+                           },
+"use_password_reset":
+{ Args: { "p_code": string,"p_email": string,"p_tenant_id": string }; Returns: Json
+                           },
 "issue_email_code":
 { Args: { "p_member_id": string }; Returns: Json
                            },

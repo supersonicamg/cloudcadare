@@ -6,7 +6,7 @@ import { requireMember } from '@/lib/dal'
 import { emailCodeRequired } from '@/lib/email-code'
 import { getShell } from '@/lib/shell'
 import { waHref } from '../../_components/v11-bars'
-import { AuthFrame, AuthTop } from '../../login/auth-frame'
+import { AuthFrame } from '../../login/auth-frame'
 import { ConfirmForm } from './confirm-form'
 
 export const metadata = { title: 'Confirm your email' }
@@ -39,8 +39,7 @@ async function Body({ searchParams, brand }: { searchParams: PageProps<'/[tenant
 export default async function ConfirmPage(props: PageProps<'/[tenant]/signup/confirm'>) {
   const { brand, home } = await getShell()
   return (
-    <AuthFrame brand={brand} photo={home?.authPhoto}>
-      <AuthTop brand={brand} />
+    <AuthFrame brand={brand} months={home?.program?.months} helpHref={waHref(brand, 'Hi, I did not get my email code.')}>
       <Suspense fallback={<div className="auth-box" aria-busy />}><Body searchParams={props.searchParams} brand={brand} /></Suspense>
     </AuthFrame>
   )

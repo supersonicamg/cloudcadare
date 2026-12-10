@@ -8,8 +8,11 @@ import { JOINED_PATH, autoJoinListed } from '@/lib/list-claim'
 // Confirm the email with the 6-digit code (plan/16 §4). The code is created and mailed by the server; the database
 // checks it (10 minutes, 5 tries, single use) and is the only thing that can mark the email as confirmed.
 
-/** `help`: the error asks the learner to message the academy, so the form adds the WhatsApp link. */
-export interface ConfirmState { error?: string; help?: boolean; done?: string; resent?: boolean; retryIn?: number }
+/**
+ * `help`: the error asks the learner to message the academy, so the form adds the WhatsApp link.
+ * `keep`: the code was never checked, so the boxes stay filled.
+ */
+export interface ConfirmState { error?: string; keep?: boolean; help?: boolean; done?: string; resent?: boolean; retryIn?: number }
 
 export async function verifyCode(_prev: ConfirmState, form: FormData): Promise<ConfirmState> {
   const code = String(form.get('code') ?? '').replace(/\s/g, '')

@@ -2,6 +2,8 @@
 
 import { startTransition, useActionState, useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from 'react'
 import { Ic, Wa } from '../../_components/v11'
+import { AuthFoot } from '../../login/auth-foot'
+import { NO_ANSWER } from '../../login/auth-fields'
 import { resendCode, verifyCode, type ConfirmState } from './actions'
 
 const LENGTH = 6
@@ -12,8 +14,10 @@ const blank = () => Array<string>(LENGTH).fill('')
  * all six; the server still receives one value (the hidden `code` field), so the form works the same as a single input.
  */
 export function ConfirmForm({ next, helpHref }: { next: string; helpHref: string | null }) {
-  const [state, verify, verifying] = useActionState<ConfirmState, FormData>(verifyCode, {})
-  const [again, resend, resending] = useActionState<ConfirmState, FormData>(resendCode, {})
+  const [state, verify, verifying] = useActionState<ConfirmState, FormData>(
+    (previous, form) => verifyCode(previous, form).catch((e) => { console.error(e); return { error: NO_ANSWER, keep: true } }), {})
+  const [again, resend, resending] = useActionState<ConfirmState, FormData>(
+    (previous, form) => resendCode(previous, form).catch((e) => { console.error(e); return { error: NO_ANSWER } }), {})
   const [digits, setDigits] = useState(blank)
   const boxes = useRef<Array<HTMLInputElement | null>>([])
   // Countdown: a tick counter and the tick at which "send again" opens. The code was sent a moment ago, so the
@@ -29,7 +33,7 @@ export function ConfirmForm({ next, helpHref }: { next: string; helpHref: string
   const [seenVerify, setSeenVerify] = useState(state)
   if (seenVerify !== state) {
     setSeenVerify(state)
-    if (state.error) setDigits(blank())
+    if (state.error && !state.keep) setDigits(blank())
   }
   const wait = Math.max(0, opensAt - tick)
   const done = state.done ?? again.done
@@ -37,7 +41,7 @@ export function ConfirmForm({ next, helpHref }: { next: string; helpHref: string
     const t = setInterval(() => setTick((n) => n + 1), 1000)
     return () => clearInterval(t)
   }, [])
-  useEffect(() => { if (state.error) boxes.current[0]?.focus() }, [state])
+  useEffect(() => { if (state.error && !state.keep) boxes.current[0]?.focus() }, [state])
   // A hard navigation, so the new state is read by the proxy and the server components.
   useEffect(() => { if (done) window.location.assign(done) }, [done])
 
@@ -83,7 +87,7 @@ export function ConfirmForm({ next, helpHref }: { next: string; helpHref: string
             {digits.map((d, i) => (
               <input key={i} ref={(el) => { boxes.current[i] = el }} value={d} aria-label={`Digit ${i + 1}`}
                 inputMode="numeric" pattern="[0-9]*" autoComplete={i === 0 ? 'one-time-code' : 'off'} autoFocus={i === 0}
-                aria-invalid={state.error ? true : undefined}
+                aria-invalid={state.error && !state.keep ? true : undefined}
                 onChange={(e) => change(i, e.target.value)} onKeyDown={(e) => key(i, e)} onPaste={(e) => paste(i, e)}
                 onFocus={(e) => e.currentTarget.select()} />
             ))}
@@ -93,19 +97,21 @@ export function ConfirmForm({ next, helpHref }: { next: string; helpHref: string
         <button className="btn btn-full" disabled={verifying || Boolean(done)} aria-busy={verifying || Boolean(done)}>{verifying || done ? 'Checking…' : 'Confirm email'}</button>
       </form>
 
+      <AuthFoot>
       <form action={resend}>
-        <p className="t-small" role="status">
+        <p role="status">
           {again.resent ? 'A new code is on its way. ' : 'No email after 2 minutes? Look in spam first, or '}
           <button type="submit" disabled={wait > 0 || resending} aria-busy={resending} className="link link-s">
-            {wait > 0 ? <>Send again in <span className="tnum">{Math.floor(wait / 60)}:{String(wait % 60).padStart(2, '0')}</span></> : resending ? 'Sending…' : 'send a new code'}
+            {wait > 0 ? <span>send again in <span className="tnum">{Math.floor(wait / 60)}:{String(wait % 60).padStart(2, '0')}</span></span> : resending ? 'Sending…' : 'send a new code'}
           </button>
         </p>
       </form>
       {again.help && helpHref && <p className="t-small"><a className="link link-s" href={helpHref} target="_blank" rel="noopener noreferrer"><Wa />Message us on WhatsApp</a></p>}
       <form action="/logout" method="post">
         <input type="hidden" name="next" value="/signup" />
-        <p className="t-small">Wrong email? <button type="submit" className="link link-s">Use a different email</button></p>
+        <p>Wrong email? <button type="submit" className="link link-s">Use a different email</button></p>
       </form>
+      </AuthFoot>
     </>
   )
 }

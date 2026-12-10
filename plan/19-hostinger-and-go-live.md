@@ -46,8 +46,12 @@ SITE_URL=https://finopstrainings.com
 SUPABASE_URL=https://<production ref>.supabase.co
 SUPABASE_PUBLISHABLE_KEY=
 SUPABASE_SECRET_KEY=
-RESEND_API_KEY=
-EMAIL_FROM_ADDRESS=noreply@finopstrainings.com
+AZURE_TENANT_ID=
+AZURE_CLIENT_ID=
+AZURE_CLIENT_SECRET=
+SMTP_HOST=smtp.office365.com
+SMTP_PORT=587
+EMAIL_FROM_ADDRESS=no-reply@finopstrainings.com
 CRON_SECRET=<openssl rand -hex 32>
 PLATFORM_NAME=CloudCadre
 EDUCORE_DOMAIN_MAP={"finopstrainings.com":{"tenantId":"<uuid>","slug":"cloudcadre","planeId":"pooled-1","frontend":"default","status":"active"},"www.finopstrainings.com":{"tenantId":"<uuid>","slug":"cloudcadre","planeId":"pooled-1","frontend":"default","status":"active"}}
@@ -75,7 +79,7 @@ Without it receipts and certificate mails stay queued and unpaid UPI orders are 
 
 1. **A production Supabase project**, not the dev one (`wifusvvxthehuyvxsskq` holds test data and archived courses). From `packages/db`: `npx supabase link --project-ref <ref>` then `npx supabase db push` (every migration, through `…38_b4_topics_fold_fix`). Create the tenant (slug `cloudcadre`, theme `aurora`) and the owner (14 §2 step 3, `scripts/set-password.mjs`).
 2. **Supabase Auth** (14 §2 step 4): email provider on, **"Confirm email" off**, phone and social off, minimum password 8, TOTP on, **Site URL `https://finopstrainings.com`**, redirect URLs include it and the temporary host. Review the sign-in rate limit: all sign-ins come from the Hostinger server's IP.
-3. **Resend**: add the domain `finopstrainings.com`, then at Namecheap add the DKIM records Resend shows and **merge** its SPF include into the existing record: `v=spf1 include:spf.protection.outlook.com include:amazonses.com -all` (use exactly what Resend shows). Do not create a second SPF record. Without working mail, new learners cannot sign up (the 6-digit code is emailed).
+3. **Mail through Microsoft 365** (the client's Azure app registration; no DNS change, SPF already covers Outlook). It sends over SMTP with an OAuth token: the Azure app has the Office 365 Exchange Online **application** permission `SMTP.SendAsApp` (checked 2026-12-10), and `no-reply@finopstrainings.com` must be a real mailbox. Check it from this repo with the values in `apps/academy/.env.local`: `node --env-file=apps/academy/.env.local scripts/check-mail.mjs you@example.com`. `SMTP_USER` is not needed (the app signs in as `EMAIL_FROM_ADDRESS`). The client secret expires (Azure shows the date): renew it before then or mail stops. Without working mail, new learners cannot sign up (the 6-digit code is emailed).
 4. **Staff MFA**: set `security.require_mfa_for_sensitive` to true for the production tenant; the owner enrols TOTP at `/admin/security`.
 5. **Payments** (decide before launch, real Razorpay has **never been called**, PROGRESS "Not verified" 000): either run in **coupon/UPI-only mode** (`tenant_settings.commerce.online_payments = "off"`), or test Razorpay with **test keys** end to end (create order, pay, webhook `https://finopstrainings.com/api/webhooks/razorpay/<tenant id>`, refund) before saving live keys. The page refuses a live account with a test key.
 6. **Content**: CEAP exists with four sections but **no price, no lessons, no batch** in the dev project. Re-create or copy it, set the price (owner gives it), upload or link lessons, and attach the 13 loose PDFs ("needs a look").
@@ -85,7 +89,7 @@ Without it receipts and certificate mails stay queued and unpaid UPI orders are 
 **Blocks** (a real visitor would see it):
 - **No privacy policy, terms or refund policy pages exist** in the app. The site takes sign-ups and money, so these are needed (the owner or the client supplies the text; Razorpay also asks for them).
 - **Placeholders listed in [15 §17](15-design-and-ux-guide.md)**: invented program numbers and drawings (the ₹1,84,000 bill, lab counts), the "12 Jan" batch date, the certificate image that still prints "CloudEdufy", unconfirmed About-page numbers ("2,000+", "5,000+"), company logos used without permission, "Vinod Sir". Either the owner confirms or those blocks are removed.
-- Mail (step 3 above) and one tested payment path (step 5).
+- Mail (§6 step 3) and one tested payment path (step 5).
 
 **Does not block:** the learner shell being in the older look (guide v12), Mux, GST invoices, console MFA, the console app itself.
 

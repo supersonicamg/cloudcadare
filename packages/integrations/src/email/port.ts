@@ -12,7 +12,7 @@ export interface EmailMessage {
 }
 
 export interface EmailSender {
-  readonly name: 'resend' | 'smtp-dev'
+  readonly name: 'microsoft365' | 'resend' | 'smtp-dev'
   send(m: EmailMessage): Promise<{ id: string | null }>
 }
 

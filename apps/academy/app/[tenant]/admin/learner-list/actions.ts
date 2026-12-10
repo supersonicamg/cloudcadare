@@ -3,14 +3,16 @@
 import { z } from 'zod'
 import { revalidatePath } from 'next/cache'
 import { parseLearnerList } from '@educore/core/accounts'
+import { queueListInvites } from '@educore/core/notifications'
 import { ActionDenied, MfaRequired, requireActionAccess } from '@/lib/dal'
+import { kickOutbox } from '@/lib/outbox'
 
 const NEED = { permission: 'enrollment.manage', feature: 'catalog.courses' } as const
 
 export interface AddResult {
   error?: string
   /** What happened to each address. Never silent: staff see every group. */
-  done?: { added: string[]; existing: string[]; hasAccess: string[]; invalid: string[]; repeats: string[]; expiresAt: string | null }
+  done?: { invited: boolean; added: string[]; existing: string[]; hasAccess: string[]; invalid: string[]; repeats: string[]; expiresAt: string | null }
 }
 
 function problem(e: unknown): string {
@@ -48,8 +50,17 @@ export async function addToList(_prev: AddResult, form: FormData): Promise<AddRe
     })
     if (error) return { error: dbError(error.message) }
     const r = data as { added: string[]; existing: string[]; has_access: string[]; invalid: string[]; expires_at: string | null }
+    // The people are on the list either way, so a failed invite is reported, not thrown.
+    let invited = false
+    try {
+      await queueListInvites({ tenantId: a.bundle.tenant.id, courseId: ids.data.course, emails: r.added })
+      invited = true
+      kickOutbox()
+    } catch (e) {
+      console.error('learner list invites:', e instanceof Error ? e.message : e)
+    }
     revalidatePath('/admin/learner-list')
-    return { done: { added: r.added, existing: r.existing, hasAccess: r.has_access, invalid: [...parsed.invalid, ...r.invalid], repeats: parsed.repeats, expiresAt: r.expires_at } }
+    return { done: { invited, added: r.added, existing: r.existing, hasAccess: r.has_access, invalid: [...parsed.invalid, ...r.invalid], repeats: parsed.repeats, expiresAt: r.expires_at } }
   } catch (e) {
     return { error: problem(e) }
   }

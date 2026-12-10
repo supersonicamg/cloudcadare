@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { renderTemplate, safeDisplayName, textToHtml } from './render'
+import { inviteEmail, renderTemplate, safeDisplayName, textToHtml } from './render'
 
 describe('renderTemplate', () => {
   it('fills known variables and blanks unknown ones', () => {
@@ -23,5 +23,21 @@ describe('safeDisplayName', () => {
   it('removes header-breaking characters', () => {
     expect(safeDisplayName('Cloud "Cadre" <x@y>\r\nBcc: z')).toBe('Cloud Cadre x@yBcc: z')
     expect(safeDisplayName('   ')).toBe('Academy')
+  })
+})
+
+describe('inviteEmail', () => {
+  const base = { academy: 'CloudCadre', course: 'CEAP', name: 'Asha Rao', email: 'asha+1@x.test', origin: 'https://a.test' }
+  it('links to sign-up with the address filled in', () => {
+    const m = inviteEmail(base)
+    expect(m.subject).toBe('You have access to CEAP')
+    expect(m.text).toContain('Hi Asha,')
+    expect(m.text).toContain('https://a.test/signup?email=asha%2B1%40x.test')
+    expect(m.html).toContain('href="https://a.test/signup?email=asha%2B1%40x.test"')
+  })
+  it('escapes names and course titles in the HTML', () => {
+    const m = inviteEmail({ ...base, name: '<img>', course: 'A <b> course' })
+    expect(m.html).not.toContain('<img>')
+    expect(m.html).not.toContain('<b>')
   })
 })

@@ -60,7 +60,7 @@ export default async function LearnerList(props: PageProps<'/[tenant]/admin/lear
 
   return (
     <>
-      <PageHeader title="Students" lead="Add the emails of people who already paid you. When they sign up, they can join their course without paying again." />
+      <PageHeader title="Students" lead="Add the emails of people who already paid you. We email them a link to sign up, and their course opens without paying again." />
       <Tabs label="Students" current="/admin/learner-list" items={studentPages(a)} />
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">

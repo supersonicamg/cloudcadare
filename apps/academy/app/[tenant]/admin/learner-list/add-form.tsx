@@ -54,7 +54,7 @@ export function AddForm({ courses, batches }: { courses: Option[]; batches: Opti
         <p role="status" className="t-label flex items-start gap-3 rounded-2xl bg-tint-2 p-3.5 !text-fg">
           <Icon name="info" className="mt-0.5 h-5 w-5 shrink-0" />
           <span>
-            <b className="font-bold">Check before adding:</b> <span className="tnum">{preview.valid.length}</span> will be added
+            <b className="font-bold">Check before adding:</b> <span className="tnum">{preview.valid.length}</span> will be added and emailed an invite
             {preview.invalid.length > 0 && <>, <span className="tnum">{preview.invalid.length}</span> look wrong ({preview.invalid.slice(0, 3).join(', ')})</>}
             {preview.repeats.length > 0 && <>, <span className="tnum">{preview.repeats.length}</span> repeated</>}.
           </span>
@@ -72,6 +72,9 @@ export function AddForm({ courses, batches }: { courses: Option[]; batches: Opti
       {state.done && (
         <div role="status" className="grid gap-3 border-t-2 border-fg pt-3">
           <p className="t-card flex items-center gap-2"><Icon name="check" className="h-5 w-5 text-primary" />{state.done.added.length ? `${state.done.added.length} added to the list` : 'Nothing new was added'}</p>
+          {state.done.added.length > 0 && (
+            <p className="t-small">{state.done.invited ? 'We are emailing each of them a link to sign up.' : 'The invite emails could not be sent. Ask them to sign up with that email.'}</p>
+          )}
           <ul className="grid gap-2.5">
             {group('Already on the list', state.done.existing)}
             {group('Already have access', state.done.hasAccess)}

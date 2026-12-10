@@ -6,7 +6,7 @@ import { isEnabled } from '@educore/features'
 import { emailSenderFromEnv, type EmailSender } from '@educore/integrations/email'
 import { loadTenantBundle } from '@educore/tenancy/privileged/load-tenant'
 import { REJECT_REASON_TEXT } from '../../commerce/upi'
-import { renderTemplate, safeDisplayName, textToHtml } from '../render'
+import { inviteEmail, renderTemplate, safeDisplayName, textToHtml } from '../render'
 
 // THE EMAIL WORKER. Domain events sit in `outbox_events` (written in the same transaction as the change they describe).
 // processOutbox claims a batch (each event is claimed by one worker at a time), turns the ones that mean "tell the
@@ -18,6 +18,15 @@ const db = () => createPrivilegedDb(getPlane(null))
 const STALE_MS = 2 * 24 * 3600 * 1000
 
 export interface OutboxResult { claimed: number; sent: number; skipped: number; failed: number }
+
+/** One invite per address staff just added to the learner list. The worker sends them, so a long paste does not hold up the page. */
+export async function queueListInvites(opts: { tenantId: string; courseId: string; emails: string[] }): Promise<void> {
+  if (!opts.emails.length) return
+  const { error } = await db().from('outbox_events').insert(opts.emails.map((email) => ({
+    tenant_id: opts.tenantId, event_type: 'whitelist.invited', aggregate_type: 'course', aggregate_id: opts.courseId, payload: { email },
+  })))
+  if (error) throw new Error(`queueing invites failed: ${error.message}`)
+}
 
 const inr = (minor: number, currency: string) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency, minimumFractionDigits: minor % 100 === 0 ? 0 : 2 }).format(minor / 100)
@@ -46,6 +55,7 @@ interface Mail { tenantId: string; memberId: string; eventKey: string; vars: Rec
 
 async function handle(ev: OutboxEvent, sender: EmailSender | null, origin: (slug: string) => string): Promise<'sent' | 'skipped'> {
   if (Date.now() - new Date(ev.created_at).getTime() > STALE_MS) return 'skipped' // do not mail about old news after an outage
+  if (ev.event_type === 'whitelist.invited') return sendInvite(ev, sender, origin)
   const d = db()
   const payload = (ev.payload ?? {}) as Record<string, unknown>
   const memberId = typeof payload.member_id === 'string' ? payload.member_id : null
@@ -102,12 +112,34 @@ async function handle(ev: OutboxEvent, sender: EmailSender | null, origin: (slug
   return sendTemplated(mail, sender)
 }
 
+/** The academy's settings, or null when it cannot send email (unknown, or the email module is off). */
+async function mailingAcademy(tenantId: string) {
+  const { data: tenant } = await db().from('tenants').select('slug').eq('id', tenantId).maybeSingle()
+  const bundle = tenant ? await loadTenantBundle(tenant.slug) : null
+  return bundle && isEnabled(bundle.features, 'comms.email') ? bundle : null
+}
+
+/** The invite to someone on the learner list. They may have no account yet, so it goes to the address, not to a member. */
+async function sendInvite(ev: OutboxEvent, sender: EmailSender | null, origin: (slug: string) => string): Promise<'sent' | 'skipped'> {
+  const email = (ev.payload as { email?: unknown } | null)?.email
+  if (typeof email !== 'string' || !ev.aggregate_id) return 'skipped'
+  // Only while the row is still waiting: staff may have removed it, or the person may have joined already.
+  const { data: row, error } = await db().from('access_whitelist').select('full_name, courses(title)')
+    .eq('tenant_id', ev.tenant_id).eq('course_id', ev.aggregate_id).eq('email_norm', email).eq('status', 'waiting').maybeSingle()
+  if (error) throw new Error(`invite lookup failed: ${error.message}`)
+  const academy = row ? await mailingAcademy(ev.tenant_id) : null
+  if (!row || !academy) return 'skipped'
+  const course = Array.isArray(row.courses) ? row.courses[0] : row.courses
+  const name = safeDisplayName(academy.branding.displayName)
+  const mail = inviteEmail({ academy: name, course: course?.title ?? 'your course', name: row.full_name, email, origin: origin(academy.tenant.slug) })
+  return deliver({ tenantId: ev.tenant_id, memberId: null, eventKey: 'whitelist.invited', to: email, academy: name, ...mail }, sender)
+}
+
 /** One templated email to one member. Honours the academy's email module, the member's preference and the stored template. */
 async function sendTemplated(m: Mail, sender: EmailSender | null): Promise<'sent' | 'skipped'> {
   const d = db()
-  const { data: tenant } = await d.from('tenants').select('slug').eq('id', m.tenantId).maybeSingle()
-  const bundle = tenant ? await loadTenantBundle(tenant.slug) : null
-  if (!bundle || !isEnabled(bundle.features, 'comms.email')) return 'skipped'
+  const bundle = await mailingAcademy(m.tenantId)
+  if (!bundle) return 'skipped'
 
   const { data: member } = await d.from('tenant_members').select('display_name, email').eq('id', m.memberId).maybeSingle()
   if (!member?.email) return 'skipped'
@@ -123,16 +155,24 @@ async function sendTemplated(m: Mail, sender: EmailSender | null): Promise<'sent
   const vars = { ...m.vars, 'member.name': member.display_name }
   const text = renderTemplate(tpl.body, vars)
   const subject = renderTemplate(tpl.subject, vars).replace(/[\r\n]+/g, ' ').slice(0, 200)
-  const address = process.env.EMAIL_FROM_ADDRESS || `noreply@${process.env.BASE_DOMAIN ?? 'localhost'}`
-  const from = `${safeDisplayName(bundle.branding.displayName)} <${address}>`
+  return deliver({ tenantId: m.tenantId, memberId: m.memberId, eventKey: m.eventKey, to: member.email, academy: safeDisplayName(bundle.branding.displayName), subject, text, html: textToHtml(text) }, sender)
+}
 
-  const row = { tenant_id: m.tenantId, member_id: m.memberId, channel: 'email', event_key: m.eventKey, recipient: member.email, provider: sender?.name ?? 'none' }
+interface Outgoing { tenantId: string; memberId: string | null; eventKey: string; to: string; academy: string; subject: string; text: string; html: string }
+
+/** Sends one email and records what happened in `message_deliveries`. */
+async function deliver(o: Outgoing, sender: EmailSender | null): Promise<'sent' | 'skipped'> {
+  const d = db()
+  const address = process.env.EMAIL_FROM_ADDRESS || `noreply@${process.env.BASE_DOMAIN ?? 'localhost'}`
+  const from = `${o.academy} <${address}>`
+
+  const row = { tenant_id: o.tenantId, member_id: o.memberId, channel: 'email', event_key: o.eventKey, recipient: o.to, provider: sender?.name ?? 'none' }
   if (!sender) {
     await d.from('message_deliveries').insert({ ...row, status: 'failed', error: 'email_not_configured' })
     return 'skipped'
   }
   try {
-    const sent = await sender.send({ from, to: member.email, subject, text, html: textToHtml(text) })
+    const sent = await sender.send({ from, to: o.to, subject: o.subject, text: o.text, html: o.html })
     await d.from('message_deliveries').insert({ ...row, status: 'sent', provider_message_id: sent.id })
     return 'sent'
   } catch (e) {

@@ -11,12 +11,14 @@ export const metadata = { title: 'Create account' }
 async function Content({ searchParams, tenantId, brand, facts }: {
   searchParams: PageProps<'/[tenant]/signup'>['searchParams']; tenantId: string; brand: BrandInfo; facts?: Array<{ label: string; value: string; note?: string }>
 }) {
-  const { next } = await searchParams
+  const { next, email } = await searchParams
+  // The link in the invite email carries the address that is on the learner list.
+  const invitedEmail = typeof email === 'string' && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : undefined
   const entry = await entryContext(next, tenantId)
   return (
     <>
       <AuthTop brand={brand}><span className="ask">Have an account? </span><Link className="link link-s" href={withNext('/login', entry.next)}>Log in</Link></AuthTop>
-      <SignUpForm {...entry} facts={facts} />
+      <SignUpForm {...entry} invitedEmail={invitedEmail} facts={invitedEmail ? undefined : facts} />
     </>
   )
 }

@@ -96,22 +96,40 @@ export function StoryCard({ months }: { months: ProgramMonth[] }) {
           </button>
         ))}
       </div>
-      <div className="sl" key={i} id="jr-panel" role="tabpanel" aria-labelledby={`jr-t${month.n}`} aria-live={chosen ? 'polite' : 'off'}>
-        <div className="sh">
-          <div>
-            <p className="mo">Month {month.n} of {months.length}{month.labs > 0 && ` · ${month.labs} labs`}</p>
-            <p className="h3 st-title">{month.title}</p>
+      {/* All four months share one grid cell, so the card is as tall as the tallest month and switching never moves the page.
+          The other three are invisible copies that only hold the height. */}
+      <div className="slw">
+        {months.map((m, j) => j === i ? (
+          <div className="sl" key={`on-${i}`} id="jr-panel" role="tabpanel" aria-labelledby={`jr-t${m.n}`} aria-live={chosen ? 'polite' : 'off'}>
+            <Slide m={m} total={months.length} k={k} still={still} paused={paused} onPause={() => setPaused((p) => !p)} />
           </div>
-          {!still && (
-            <button type="button" className="pp" aria-pressed={paused} aria-label={`${paused ? 'Play' : 'Pause'} the months`} onClick={() => setPaused((p) => !p)}>
-              {paused ? <PlayIcon /> : <PauseIcon />}
-            </button>
-          )}
-        </div>
-        <div className="vzw"><Drawing d={month.drawing} k={k} /></div>
-        <a className="you" href={`#month-${month.n}`}><Flag /><span>You build: {month.project}</span></a>
+        ) : (
+          <div className="sl ghost" key={`off-${j}`} aria-hidden="true">
+            <Slide m={m} total={months.length} k={ALL_STEPS} still={still} onPause={() => {}} />
+          </div>
+        ))}
       </div>
     </div>
+  )
+}
+
+function Slide({ m, total, k, still, paused = false, onPause }: { m: ProgramMonth; total: number; k: number; still: boolean; paused?: boolean; onPause: () => void }) {
+  return (
+    <>
+      <div className="sh">
+        <div>
+          <p className="mo">Month {m.n} of {total}{m.labs > 0 && ` · ${m.labs} labs`}</p>
+          <p className="h3 st-title">{m.title}</p>
+        </div>
+        {!still && (
+          <button type="button" className="pp" aria-pressed={paused} aria-label={`${paused ? 'Play' : 'Pause'} the months`} onClick={onPause}>
+            {paused ? <PlayIcon /> : <PauseIcon />}
+          </button>
+        )}
+      </div>
+      <div className="vzw"><Drawing d={m.drawing} k={k} /></div>
+      <a className="you" href={`#month-${m.n}`}><Flag /><span>You build: {m.project}</span></a>
+    </>
   )
 }
 

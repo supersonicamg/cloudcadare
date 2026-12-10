@@ -160,6 +160,9 @@
   .jr.paused .sweep, .jr.paused [aria-selected="true"] small::before { animation-play-state: paused; }
   @media (hover: hover) { .segs button[aria-selected="false"]:hover { background: #E6EBF5; } }
 
+  .slw { display: grid; }
+  .slw > .sl { grid-area: 1 / 1; }
+  .sl.ghost { visibility: hidden; pointer-events: none; animation: none; }
   .sl { display: flex; flex-direction: column; min-height: 366px; padding: 20px 10px 0; animation: mk-slin .5s cubic-bezier(.2,.8,.2,1) both; }
   .sh { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
   .mo { font-size: 14px; color: var(--muted); }

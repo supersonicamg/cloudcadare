@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudCadre admin v19 · students analytics and the admin in the In motion look</title>
+<!--
+  admin-v19: the staff area (/admin) redrawn in the version 13 "In motion" look, with the new Students screens (progress, insights,
+  classes, one student). Today's admin still wears version 12 (left sidebar, Schibsted Grotesk 800, 3px-12px radii, heavy borders);
+  plan/15 says admin keeps v12 until it gets its own mockup. This is that mockup. Nothing here is built yet.
+
+  Open it in a browser. The toolbar picks the screen, its state, and the width (Desktop / Tablet 820 / Phone 390). "Notes" opens a drawer
+  with route, one job, the one filled button, data source and what is not built yet. Direct links: admin-v19.html#students/progress,
+  #students/insights, #student/rahul, #payments/check, #course/topics, #topic, #flow ...
+
+  WHAT CHANGED FROM TODAY'S ADMIN (all proposals until the owner approves; see the flow map screen):
+    1. Left sidebar (288px, 7 items) -> the same white header bar as the learner area, 5 links: Home, Students, Course, Payments, Website.
+       "My security", "Open my website" and "Log out" move into the avatar menu. Phone: the 5 links become a row under the header (no hamburger).
+    2. A place with several pages shows ONE tab tray under its title (Students: 6, Course: 3, Payments: 4), the same tray as the learner area.
+    3. Figtree 400/600/700 (no 800), panels radius 20, buttons pill, one filled button per screen, hairlines instead of 2px ink borders.
+    4. "Lessons and videos" -> "Course" (one program). "Students with access" -> "Access". Certificates move under Students.
+    5. NEW: Students > Progress, Insights, Classes and a student's page (data already collected, see the notes drawer); Course topics show how many
+       students finished each topic; a topic page shows where unfinished students stopped.
+    6. Status colours: green (Active) and ONE amber pair (the guide's "waste" #B54708 on #FFF4E5) for "needs a message"; a solid amber chip for
+       Inactive. No red. Proposal for guide 5, to confirm.
+
+  PLACEHOLDERS (INVENTED): every student, email, order number, amount, date, count and percentage; "Anita Rao" (owner); the batch (Oct 2026,
+  started 5 Oct, week 9, 46 topics released, month 3 opens 7 Dec); class titles; topic titles and lengths; the UPI receipt (drawn); the QR (drawn,
+  not scannable); the ₹80,000 fee and coupon values. Avatars are initials, thumbnails are drawn. No stock photos.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin-v19.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M8 9h8M8 13h4"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.6"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.6 3.6 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol>
+  <symbol id="i-cert" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="m9 13-1 8 4-2 4 2-1-8"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 3 20h18zM12 10v5M12 17.5v.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><path d="M7.5 8.5h.01"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h7"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></symbol>
+</svg>
+
+<div class="tb" role="toolbar" aria-label="Review toolbar">
+  <div class="grp"><span class="lbl">Screen</span>
+    <a href="#flow" data-scr="flow">Flow map</a>
+    <a href="#home" data-scr="home">Home</a>
+    <a href="#students" data-scr="students">Students</a>
+    <a href="#student" data-scr="student">One student</a>
+    <a href="#course" data-scr="course">Course</a>
+    <a href="#topic" data-scr="topic">Topic</a>
+    <a href="#payments" data-scr="payments">Payments</a>
+    <a href="#order" data-scr="order">Order</a>
+    <a href="#website" data-scr="website">Website</a>
+    <a href="#security" data-scr="security">Security</a>
+  </div>
+  <div class="grp" id="tb-sub" hidden><span class="lbl" id="tb-sub-l">State</span></div>
+  <div class="grp"><span class="lbl">Width</span>
+    <button type="button" data-w="1440" aria-pressed="true">Desktop</button>
+    <button type="button" data-w="820" aria-pressed="false">Tablet 820</button>
+    <button type="button" data-w="390" aria-pressed="false">Phone 390</button>
+  </div>
+  <div class="grp sp"><button type="button" id="tb-notes" aria-pressed="false">Notes</button></div>
+</div>
+
+<aside class="notes" id="notes-drawer" aria-label="Notes for this screen"></aside>
+
+<div class="stage"><div class="frame" id="frame"><div class="app anim" id="app">
+
+<!-- ================= Header (staff) ================= -->
+<header class="hd" id="hd">
+  <div class="wrap in">
+    <a class="brand" href="#home"><img src="../../apps/academy/public/cloudcadre/brand/finops-mark.webp" alt=""><span><b>FinOps Trainings</b><small>Admin</small></span></a>
+    <nav class="nav" aria-label="Admin">
+      <a href="#home" data-nav="home">Home</a>
+      <a href="#students" data-nav="students">Students</a>
+      <a href="#course" data-nav="course">Course</a>
+      <a href="#payments" data-nav="payments">Payments<span class="cnt" data-waiting>3</span></a>
+      <a href="#website" data-nav="website">Website</a>
+    </nav>
+    <div class="r">
+      <a class="circ ext-b" href="#flow" aria-label="Open my website"><svg class="ico"><use href="#i-ext"/></svg></a>
+      <button class="me" id="me" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="menu"><span class="av">AR</span><b>Anita</b><svg class="ico"><use href="#i-down"/></svg></button>
+      <div class="menu" id="menu" hidden>
+        <div class="who"><span class="av">AR</span><div><b>Anita Rao</b><span>Owner · anita@example.com</span></div></div>
+        <a href="#security"><svg class="ico"><use href="#i-shield"/></svg>My security</a>
+        <a href="#flow"><svg class="ico"><use href="#i-ext"/></svg>Open my website</a>
+        <hr>
+        <a href="#flow"><svg class="ico"><use href="#i-out"/></svg>Log out</a>
+      </div>
+    </div>
+  </div>
+</header>
+<nav class="linkrow" id="linkrow" aria-label="Admin">
+  <a href="#home" data-nav="home">Home</a>
+  <a href="#students" data-nav="students">Students</a>
+  <a href="#course" data-nav="course">Course</a>
+  <a href="#payments" data-nav="payments">Payments<span class="cnt" data-waiting>3</span></a>
+  <a href="#website" data-nav="website">Website</a>
+</nav>
+
+<!-- ================= Flow map ================= -->
+<section class="scr" id="s-flow" data-screen="flow">
+<main class="main"><div class="wrap">
+  <div class="pt"><div>
+    <h1 class="h1">The admin, in the new look</h1>
+    <p class="lead">Five places, one bar. Students is new. Every other page is today's page, redrawn. Click any box to open it.</p>
+  </div></div>
+
+  <div class="pn">
+    <div class="fmap">
+      <div class="col"><a class="head" href="#home"><svg class="ico"><use href="#i-book"/></svg><span>Home<small>What needs you today</small></span></a>
+        <a class="sub" href="#home/running">Running</a><a class="sub" href="#home/new">Just set up</a></div>
+      <div class="col"><a class="head" href="#students"><svg class="ico"><use href="#i-users"/></svg><span>Students<small>6 tabs</small></span></a>
+        <a class="sub" href="#students/progress">Progress <em>new</em></a>
+        <a class="sub" href="#students/insights">Insights <em>new</em></a>
+        <a class="sub" href="#students/classes">Classes <em>new</em></a>
+        <a class="sub" href="#students/access">Access</a>
+        <a class="sub" href="#students/emails">Email list</a>
+        <a class="sub" href="#students/certs">Certificates</a>
+        <a class="sub" href="#student">One student <em>new</em></a></div>
+      <div class="col"><a class="head" href="#course"><svg class="ico"><use href="#i-video"/></svg><span>Course<small>was "Lessons and videos"</small></span></a>
+        <a class="sub" href="#course/topics">Topics</a><a class="sub" href="#course/details">Details</a><a class="sub" href="#course/price">Price</a><a class="sub" href="#topic">One topic</a></div>
+      <div class="col"><a class="head" href="#payments"><svg class="ico"><use href="#i-card"/></svg><span>Payments<small>4 tabs</small></span></a>
+        <a class="sub" href="#payments/check">To check</a><a class="sub" href="#payments/orders">Orders</a><a class="sub" href="#payments/codes">Discount codes</a><a class="sub" href="#payments/setup">How students pay</a><a class="sub" href="#order">One order</a></div>
+      <div class="col"><a class="head" href="#website"><svg class="ico"><use href="#i-globe"/></svg><span>Website<small>Name, colours</small></span></a>
+        <a class="sub" href="#security">My security (avatar menu)</a></div>
+    </div>
+  </div>
+
+  <h2 class="h2 sec-h">Four rules keep it tidy</h2>
+  <ul class="rules">
+    <li><b>One title, one filled button</b><span>Every screen. Lists and charts have none; the rest are outline buttons and text links.</span></li>
+    <li><b>The same five links</b><span>Home, Students, Course, Payments, Website. A number on Payments means someone is waiting.</span></li>
+    <li><b>One tray for the pages of a place</b><span>The same pill tray as the learner area. Never a second menu.</span></li>
+    <li><b>Say who needs you</b><span>Students are Active, Slipping or Inactive, with a WhatsApp button. Numbers say what they count.</span></li>
+  </ul>
+
+  <h2 class="h2 sec-h">Today's admin and this one</h2>
+  <div class="pn"><div class="cmp">
+    <div><h3 class="h3">Today (version 12)</h3><ul>
+      <li><s>Left sidebar, 288px, 7 items; a Menu button on phones</s></li>
+      <li><s>Schibsted Grotesk, weights up to 800, 2px ink borders</s></li>
+      <li><s>Primary-colour fills on the current link, 12px radii, square buttons</s></li>
+      <li><s>"Students with access" is all you can see about a student</s></li>
+      <li><s>"Lessons and videos", "Students", "Payments" each with its own tab style</s></li>
+    </ul></div>
+    <div><h3 class="h3">This mockup (version 13)</h3><ul>
+      <li>The learner header: logo, 5 links, avatar menu. Phones get a link row, no hamburger</li>
+      <li>Figtree 400 / 600 / 700, hairline rules, panels radius 20, pill buttons</li>
+      <li>One blue filled button per screen; blue also marks the current link and tab</li>
+      <li>See how every student is doing, who has gone quiet, and where students stop</li>
+      <li>One pill tray for pages inside a place, same as the learner area</li>
+    </ul></div>
+  </div></div>
+
+  <h2 class="h2 sec-h">The screens</h2>
+  <div class="pn" style="padding:8px 8px 4px"><div style="overflow-x:auto">
+  <table class="table">
+    <thead><tr><th>Screen</th><th>Route</th><th>One job</th><th>The one filled button</th><th></th></tr></thead>
+    <tbody>
+      <tr><td><a href="#home">Home</a></td><td><code>/admin</code></td><td>Show what needs you today</td><td>None (every row is a link)</td><td></td></tr>
+      <tr><td><a href="#students/progress">Progress</a></td><td><code>/admin/students</code></td><td>See who is learning and who needs a message</td><td>None (Download CSV is outline)</td><td><span class="new">new</span></td></tr>
+      <tr><td><a href="#students/insights">Insights</a></td><td><code>/admin/students/insights</code></td><td>See how the batch is doing as a whole</td><td>None</td><td><span class="new">new</span></td></tr>
+      <tr><td><a href="#students/classes">Classes</a></td><td><code>/admin/students/classes</code></td><td>See who came to each live class</td><td>Add a class</td><td><span class="new">new</span></td></tr>
+      <tr><td><a href="#student">One student</a></td><td><code>/admin/students/[id]</code></td><td>Understand one student, then message them</td><td>Message on WhatsApp (when slipping)</td><td><span class="new">new</span></td></tr>
+      <tr><td><a href="#students/access">Access</a></td><td><code>/admin/enrolments</code></td><td>Open a course for someone, or take access away</td><td>Give access</td><td></td></tr>
+      <tr><td><a href="#students/emails">Email list</a></td><td><code>/admin/learner-list</code></td><td>Approve emails of people who already paid</td><td>Add emails</td><td></td></tr>
+      <tr><td><a href="#students/certs">Certificates</a></td><td><code>/admin/certificates</code></td><td>See and cancel certificates</td><td>None</td><td></td></tr>
+      <tr><td><a href="#course/topics">Course · Topics</a></td><td><code>/admin/courses/[id]</code></td><td>Add and order months, topics, videos</td><td>Upload videos</td><td></td></tr>
+      <tr><td><a href="#course/details">Course · Details, Price</a></td><td><code>?tab=details | price</code></td><td>Say what the course is, and what it costs</td><td>Save changes</td><td></td></tr>
+      <tr><td><a href="#topic">Topic</a></td><td><code>/admin/courses/[id]/lessons/[lessonId]</code></td><td>Edit one topic and see how students do with it</td><td>Save topic</td><td></td></tr>
+      <tr><td><a href="#payments/check">Payments · To check</a></td><td><code>/admin/payments/upi</code></td><td>Approve or send back each UPI payment</td><td>Approve payment</td><td></td></tr>
+      <tr><td><a href="#payments/orders">Orders, One order</a></td><td><code>/admin/orders</code></td><td>Find an order, give a refund</td><td>None (Give refund is outline)</td><td></td></tr>
+      <tr><td><a href="#payments/codes">Discount codes</a></td><td><code>/admin/coupons</code></td><td>Make a code</td><td>Make code</td><td></td></tr>
+      <tr><td><a href="#payments/setup">How students pay</a></td><td><code>/admin/payments</code></td><td>Set up UPI and cards</td><td>Save payment settings</td><td></td></tr>
+      <tr><td><a href="#website">Website</a></td><td><code>/admin/branding</code></td><td>Name and colours</td><td>Save changes</td><td></td></tr>
+      <tr><td><a href="#security">My security</a></td><td><code>/admin/security, /admin/mfa</code></td><td>Keep the second check working</td><td>Turn on / Verify</td><td></td></tr>
+    </tbody>
+  </table></div></div>
+</div></main>
+</section>
+
+<!-- ================= Home ================= -->
+<section class="scr" id="s-home" data-screen="home" hidden>
+<main class="main"><div class="wrap">
+  <div class="pt"><div>
+    <h1 class="h1">Hello, Anita</h1>
+    <p class="lead" data-sub="running">Twenty-seven of your 42 students studied this week. Thirteen have gone quiet.</p>
+    <p class="lead" data-sub="new" hidden>Your academy is set up. Three things left before students can join.</p>
+  </div></div>
+
+  <div class="stack">
+    <div class="pn" data-sub="running"><div class="nums">
+      <div><span class="label">Students with access</span><span class="num"><span data-count="42">42</span></span><span class="sub">CEAP, Oct 2026 batch</span></div>
+      <div><span class="label">Studied this week</span><span class="num"><span data-count="27">27</span><small>of 42</small></span><span class="sub"><a class="link" href="#students/progress" style="font-size:14px">See who</a></span></div>
+      <div><span class="label">Received this month</span><span class="num">₹4,80,000</span><span class="sub">6 payments of ₹80,000</span></div>
+      <div><span class="label">Payments to check</span><span class="num"><span data-waiting>3</span></span><span class="sub"><a class="link" href="#payments/check" style="font-size:14px">Check them</a></span></div>
+    </div></div>
+    <div class="pn" data-sub="new" hidden><div class="nums">
+      <div><span class="label">Students with access</span><span class="num">0</span></div>
+      <div><span class="label">Studied this week</span><span class="num">0</span></div>
+      <div><span class="label">Received this month</span><span class="num">₹0</span></div>
+      <div><span class="label">Payments to check</span><span class="num">0</span></div>
+    </div></div>
+
+    <div class="cols c2e">
+      <div class="pn" data-sub="running">
+        <div class="pn-h"><div><h2 class="h2">Students who have gone quiet</h2><p class="lead">Sorted by days away. A short message often brings them back.</p></div><a class="link" href="#students/progress">See all 13</a></div>
+        <div class="rows" style="--cols:minmax(0,1fr) auto auto">
+          <a class="r" href="#student/rahul"><div class="who"><span class="av">VS</span><div><b>Vikram Singh</b><span>9 of 46 topics</span></div></div><span class="st"><span class="chip hot">23 days away</span></span><span class="end"><span class="ibtn" aria-label="Message Vikram on WhatsApp"><svg class="ico fill"><use href="#i-wa"/></svg></span></span></a>
+          <a class="r" href="#student/rahul"><div class="who"><span class="av">IS</span><div><b>Imran Shaikh</b><span>17 of 46 topics</span></div></div><span class="st"><span class="chip hot">16 days away</span></span><span class="end"><span class="ibtn" aria-label="Message Imran on WhatsApp"><svg class="ico fill"><use href="#i-wa"/></svg></span></span></a>
+          <a class="r" href="#student/rahul"><div class="who"><span class="av">RD</span><div><b>Rahul Deshmukh</b><span>14 of 46 topics</span></div></div><span class="st"><span class="chip warn">11 days away</span></span><span class="end"><span class="ibtn" aria-label="Message Rahul on WhatsApp"><svg class="ico fill"><use href="#i-wa"/></svg></span></span></a>
+          <a class="r" href="#student/rahul"><div class="who"><span class="av">KR</span><div><b>Karthik Reddy</b><span>22 of 46 topics</span></div></div><span class="st"><span class="chip warn">9 days away</span></span><span class="end"><span class="ibtn" aria-label="Message Karthik on WhatsApp"><svg class="ico fill"><use href="#i-wa"/></svg></span></span></a>
+        </div>
+      </div>
+      <div class="pn" data-sub="new" hidden>
+        <div class="empty-st"><span class="ti"><svg class="ico"><use href="#i-users"/></svg></span><h2 class="h2">No students yet</h2><p class="lead">Students appear here when they pay, join free, or you give them access.</p><a class="btn" href="#students/access">Give a student access</a></div>
+      </div>
+
+      <div class="pn">
+        <div class="pn-h"><h2 class="h2">To do</h2></div>
+        <div class="todo" data-sub="running">
+          <a href="#payments/check"><span class="ti"><svg class="ico"><use href="#i-card"/></svg></span><span><b><span data-waiting>3</span> payments are waiting</b><span class="s">The oldest has waited over a day</span></span><svg class="ico go"><use href="#i-right"/></svg></a>
+          <a href="#course/topics"><span class="ti"><svg class="ico"><use href="#i-video"/></svg></span><span><b>2 topics have no video</b><span class="s">Students see "not ready yet"</span></span><svg class="ico go"><use href="#i-right"/></svg></a>
+          <a href="#students/classes"><span class="ti"><svg class="ico"><use href="#i-cal"/></svg></span><span><b>Saturday's class: 6 students did not join</b><span class="s">Mark anyone who came another way</span></span><svg class="ico go"><use href="#i-right"/></svg></a>
+          <a href="#website"><span class="ti"><svg class="ico"><use href="#i-globe"/></svg></span><span><b>Add a one-line description</b><span class="s">It shows under your name on the website</span></span><svg class="ico go"><use href="#i-right"/></svg></a>
+        </div>
+        <div class="todo" data-sub="new" hidden>
+          <a href="#course/topics"><span class="ti"><svg class="ico"><use href="#i-book"/></svg></span><span><b>Publish your course</b><span class="s">Nobody sees it until you do</span></span><svg class="ico go"><use href="#i-right"/></svg></a>
+          <a href="#payments/setup"><span class="ti"><svg class="ico"><use href="#i-card"/></svg></span><span><b>Set up how students pay</b><span class="s">UPI works now; cards need a Razorpay account</span></span><svg class="ico go"><use href="#i-right"/></svg></a>
+          <a href="#website"><span class="ti"><svg class="ico"><use href="#i-globe"/></svg></span><span><b>Add a one-line description</b><span class="s">It shows under your name on the website</span></span><svg class="ico go"><use href="#i-right"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></main>
+</section>
+
+<!-- ================= Students ================= -->
+<section class="scr" id="s-students" data-screen="students" hidden>
+<main class="main"><div class="wrap">
+  <div class="pt"><div>
+    <h1 class="h1">Students</h1>
+    <p class="lead">Who is learning, who needs a message, and who has access.</p>
+  </div>
+  <a class="btn" href="#students/classes" data-sub="classes" hidden><svg class="ico"><use href="#i-plus"/></svg>Add a class</a>
+  </div>
+  <div class="tray-row"><nav class="tray" aria-label="Students">
+    <a href="#students/progress" data-tab="progress">Progress</a>
+    <a href="#students/insights" data-tab="insights">Insights</a>
+    <a href="#students/classes" data-tab="classes">Classes</a>
+    <a href="#students/access" data-tab="access">Access</a>
+    <a href="#students/emails" data-tab="emails">Email list</a>
+    <a href="#students/certs" data-tab="certs">Certificates</a>
+  </nav></div>
+
+  <!-- ---- Progress ---- -->
+  <div class="stack" data-sub="progress">
+    <div class="pn"><div class="nums">
+      <div><span class="label">Studied this week</span><span class="num"><span data-count="27">27</span><small>of 42</small></span><span class="sub">Opened a video or material</span></div>
+      <div><span class="label">Average progress</span><span class="num"><span data-count="64">64</span>%</span><span class="sub">Of the 46 topics released so far</span></div>
+      <div><span class="label">Gone quiet</span><span class="num"><span data-count="13">13</span></span><span class="sub"><b>5</b> for two weeks or more</span></div>
+      <div><span class="label">Time studied this week</span><span class="num"><span data-count="118">118</span><small>hours</small></span><span class="sub">4 h 22 m each, on average</span></div>
+    </div></div>
+
+    <div class="pn">
+      <div class="filters">
+        <nav class="tray" id="pf" aria-label="Filter students">
+          <button type="button" data-f="all" aria-selected="true">All <span class="n">42</span></button>
+          <button type="button" data-f="active" aria-selected="false">Active <span class="n">27</span></button>
+          <button type="button" data-f="slipping" aria-selected="false">Slipping <span class="n">8</span></button>
+          <button type="button" data-f="inactive" aria-selected="false">Inactive <span class="n">5</span></button>
+          <button type="button" data-f="none" aria-selected="false">Not started <span class="n">2</span></button>
+        </nav>
+        <span class="sp-fill"></span>
+        <label class="find" style="flex:0 1 280px"><svg class="ico"><use href="#i-search"/></svg><input id="pq" type="search" placeholder="Search by name or email" aria-label="Search by name or email"></label>
+        <select class="sel" id="ps" aria-label="Sort students"><option value="att">Needs a message first</option><option value="name">Name</option><option value="prog">Least progress first</option></select>
+      </div>
+      <p class="small" style="margin:10px 0 6px">Active: studied in the last 6 days. Slipping: 7 to 13 days away. Inactive: 14 days or more. Not started: has not opened a topic.</p>
+      <div class="rows stu" id="plist">
+        <div class="r h"><span>Student</span><span>Topics done</span><span>Last active</span><span class="md-hide">Studied</span><span class="md-hide">Classes</span><span>Status</span><span></span></div>
+
+        <a class="r" href="#student/rahul" data-st="inactive" data-att="1" data-prog="9" data-name="Vikram Singh vikram.singh@example.com"><div class="who"><span class="av">VS</span><div><b>Vikram Singh</b><span>vikram.singh@example.com</span></div></div><div class="pg"><div class="bar low"><i style="--v:20%"></i></div><b>9 <em style="font-style:normal;font-weight:400;color:var(--muted)">of 46</em></b></div><div class="meta"><span class="t"><em>Last active </em>23 days ago</span><span class="t md-hide"><em>Studied </em>6 h 05 m</span><span class="t md-hide"><em>Classes </em>2 of 9</span></div><span class="st"><span class="chip hot">Inactive</span></span><span class="end"><span class="ibtn" aria-label="Message Vikram on WhatsApp"><svg class="ico fill"><use href="#i-wa"/></svg></span></span></a>
+        <a class="r" href="#student/rahul" data-st="inactive" data-att="2" data-prog="17" data-name="Imran Shaikh imran.shaikh@example.com"><div class="who"><span class="av">IS</span><div><b>Imran Shaikh</b><span>imran.shaikh@example.com</span></div></div><div class="pg"><div class="bar low"><i style="--v:37%"></i></div><b>17 <em style="font-style:normal;font-weight:400;color:var(--muted)">of 46</em></b></div><div class="meta"><span class="t"><em>Last active </em>16 days ago</span><span class="t md-hide"><em>Studied </em>14 h 20 m</span><span class="t md-hide"><em>Classes </em>5 of 9</span></div><span class="st"><span class="chip hot">Inactive</span></span><span class="end"><span class="ibtn" aria-label="Message Imran on WhatsApp"><svg class="ico fill"><use href="#i-wa"/></svg></span></span></a>
+        <a class="r" href="#student/rahul" data-st="slipping" data-att="3" data-prog="14" data-name="Rahul Deshmukh rahul.d@example.com"><div class="who"><span class="av">RD</span><div><b>Rahul Deshmukh</b><span>rahul.d@example.com</span></div></div><div class="pg"><div class="bar low"><i style="--v:30%"></i></div><b>14 <em style="font-style:normal;font-weight:400;color:var(--muted)">of 46</em></b></div><div class="meta"><span class="t"><em>Last active </em>11 days ago</span><span class="t md-hide"><em>Studied </em>9 h 40 m</span><span class="t md-hide"><em>Classes </em>4 of 9</span></div><span class="st"><span class="chip warn">Slipping</span></span><span class="end"><span class="ibtn" aria-label="Message Rahul on WhatsApp"><svg class="ico fill"><use href="#i-wa"/></svg></span></span></a>
+        <a class="r" href="#student/rahul" data-st="slipping" data-att="4" data-prog="22" data-name="Karthik Reddy karthik.reddy@example.com"><div class="who"><span class="av">KR</span><div><b>Karthik Reddy</b><span>karthik.reddy@example.com</span></div></div><div class="pg"><div class="bar"><i style="--v:48%"></i></div><b>22 <em style="font-style:normal;font-weight:400;color:var(--muted)">of 46</em></b></div><div class="meta"><span class="t"><em>Last active </em>9 days ago</span><span class="t md-hide"><em>Studied </em>18 h 10 m</span><span class="t md-hide"><em>Classes </em>6 of 9</span></div><span class="st"><span class="chip warn">Slipping</span></span><span class="end"><span class="ibtn" aria-label="Message Karthik on WhatsApp"><svg class="ico fill"><use href="#i-wa"/></svg></span></span></a>
+        <a class="r" href="#student/rahul" data-st="slipping" data-att="5" data-prog="25" data-name="Neha Gupta neha.gupta@example.com"><div class="who"><span class="av">NG</span><div><b>Neha Gupta</b><span>neha.gupta@example.com</span></div></div><div class="pg"><div class="bar"><i style="--v:54%"></i></div><b>25 <em style="font-style:normal;font-weight:400;color:var(--muted)">of 46</em></b></div><div class="meta"><span class="t"><em>Last active </em>7 days ago</span><span class="t md-hide"><em>Studied </em>21 h 30 m</span><span class="t md-hide"><em>Classes </em>7 of 9</span></div><span class="st"><span class="chip warn">Slipping</span></span><span class="end"><span class="ibtn" aria-label="Message Neha on WhatsApp"><svg class="ico fill"><use href="#i-wa"/></svg></span></span></a>
+        <a class="r" href="#student/rahul" data-st="none" data-att="6" data-prog="0" data-name="Pooja Bhat pooja.bhat@example.com"><div class="who"><span class="av">PB</span><div><b>Pooja Bhat</b><span>pooja.bhat@example.com</span></div></div><div class="pg"><div class="bar"><i style="--v:0%"></i></div><b>0 <em style="font-style:normal;font-weight:400;color:var(--muted)">of 46</em></b></div><div class="meta"><span class="t"><em>Joined </em>9 days ago</span><span class="t md-hide"><em>Studied </em>0 h</span><span class="t md-hide"><em>Classes </em>0 of 9</span></div><span class="st"><span class="chip quiet">Not started</span></span><span class="end"><span class="ibtn" aria-label="Message Pooja on WhatsApp"><svg class="ico fill"><use href="#i-wa"/></svg></span></span></a>
+        <a class="r" href="#student/rahul" data-st="none" data-att="7" data-prog="0" data-name="Arjun Iyer arjun.iyer@example.com"><div class="who"><span class="av">AI</span><div><b>Arjun Iyer</b><span>arjun.iyer@example.com</span></div></div><div class="pg"><div class="bar"><i style="--v:0%"></i></div><b>0 <em style="font-style:normal;font-weight:400;color:var(--muted)">of 46</em></b></div><div class="meta"><span class="t"><em>Joined </em>2 days ago</span><span class="t md-hide"><em>Studied </em>0 h</span><span class="t md-hide"><em>Classes </em>0 of 9</span></div><span class="st"><span class="chip quiet">Not started</span></span><span class="end"><span class="ibtn" aria-label="Message Arjun on WhatsApp"><svg class="ico fill"><use href="#i-wa"/></svg></span></span></a>
+        <a class="r" href="#student/priya" data-st="active" data-att="8" data-prog="29" data-name="Divya Menon divya.menon@example.com"><div class="who"><span class="av">DM</span><div><b>Divya Menon</b><span>divya.menon@example.com</span></div></div><div class="pg"><div class="bar"><i style="--v:63%"></i></div><b>29 <em style="font-style:normal;font-weight:400;color:var(--muted)">of 46</em></b></div><div class="meta"><span class="t"><em>Last active </em>2 days ago</span><span class="t md-hide"><em>Studied </em>22 h 50 m</span><span class="t md-hide"><em>Classes </em>7 of 9</span></div><span class="st"><span class="chip ok">Active</span></span><span class="end"><span class="ibtn" aria-label="Message Divya on WhatsApp"><svg class="ico fill"><use href="#i-wa"/></svg></span></span></a>
+        <a class="r" href="#student/priya" data-st="active" data-att="9" data-prog="31" data-name="Priya Nair priya.nair@example.com"><div class="who"><span class="av">PN</span><div><b>Priya Nair</b><span>priya.nair@example.com</span></div></div><div class="pg"><div class="bar"><i style="--v:67%"></i></div><b>31 <em style="font-style:normal;font-weight:400;color:var(--muted)">of 46</em></b></div><div class="meta"><span class="t"><em>Last active </em>Today</span><span class="t md-hide"><em>Studied </em>24 h 10 m</span><span class="t md-hide"><em>Classes </em>7 of 9</span></div><span class="st"><span class="chip ok">Active</span></span><span class="end"><span class="ibtn" aria-label="Message Priya on WhatsApp"><svg class="ico fill"><use href="#i-wa"/></svg></span></span></a>
+        <a class="r" href="#student/priya" data-st="active" data-att="10" data-prog="33" data-name="Rohit Patil rohit.patil@example.com"><div class="who"><span class="av">RP</span><div><b>Rohit Patil</b><span>rohit.patil@example.com</span></div></div><div class="pg"><div class="bar"><i style="--v:72%"></i></div><b>33 <em style="font-style:normal;font-weight:400;color:var(--muted)">of 46</em></b></div><div class="meta"><span class="t"><em>Last active </em>4 days ago</span><span class="t md-hide"><em>Studied </em>27 h 15 m</span><span class="t md-hide"><em>Classes </em>8 of 9</span></div><span class="st"><span class="chip ok">Active</span></span><span class="end"><span class="ibtn" aria-label="Message Rohit on WhatsApp"><svg class="ico fill"><use href="#i-wa"/></svg></span></span></a>
+        <a class="r" href="#student/priya" data-st="active" data-att="11" data-prog="38" data-name="Ananya Das ananya.das@example.com"><div class="who"><span class="av">AD</span><div><b>Ananya Das</b><span>ananya.das@example.com</span></div></div><div class="pg"><div class="bar"><i style="--v:83%"></i></div><b>38 <em style="font-style:normal;font-weight:400;color:var(--muted)">of 46</em></b></div><div class="meta"><span class="t"><em>Last active </em>Yesterday</span><span class="t md-hide"><em>Studied </em>33 h 05 m</span><span class="t md-hide"><em>Classes </em>8 of 9</span></div><span class="st"><span class="chip ok">Active</span></span><span class="end"><span class="ibtn" aria-label="Message Ananya on WhatsApp"><svg class="ico fill"><use href="#i-wa"/></svg></span></span></a>
+        <a class="r" href="#student/priya" data-st="active" data-att="12" data-prog="40" data-name="Sneha Kulkarni sneha.k@example.com"><div class="who"><span class="av">SK</span><div><b>Sneha Kulkarni</b><span>sneha.k@example.com</span></div></div><div class="pg"><div class="bar"><i style="--v:87%"></i></div><b>40 <em style="font-style:normal;font-weight:400;color:var(--muted)">of 46</em></b></div><div class="meta"><span class="t"><em>Last active </em>Today</span><span class="t md-hide"><em>Studied </em>36 h 45 m</span><span class="t md-hide"><em>Classes </em>9 of 9</span></div><span class="st"><span class="chip ok">Active</span></span><span class="end"><span class="ibtn" aria-label="Message Sneha on WhatsApp"><svg class="ico fill"><use href="#i-wa"/></svg></span></span></a>
+      </div>
+      <div class="empty-row" id="pempty" hidden>Nobody matches. Try another word or filter.</div>
+      <div class="acts-row" style="justify-content:space-between;margin-top:14px">
+        <span class="small">Showing 12 of 42 students</span>
+        <span class="acts-row"><button type="button" class="link">Show more</button><a class="btn btn-line sm" href="#students/progress"><svg class="ico"><use href="#i-dl"/></svg>Download CSV</a></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---- Insights ---- -->
+  <div class="stack" data-sub="insights" hidden>
+    <div class="pn">
+      <div class="pn-h"><div><h2 class="h2">Students who studied each week</h2><p class="lead">27 of 42 studied this week, down from 41 in the first week.</p></div><span class="chip quiet">Since 5 Oct</span></div>
+      <div class="vbars" style="--n:9">
+        <div class="b" style="--i:0"><span>41</span><i style="--v:93%"></i></div><div class="b" style="--i:1"><span>40</span><i style="--v:91%"></i></div><div class="b" style="--i:2"><span>39</span><i style="--v:89%"></i></div><div class="b" style="--i:3"><span>37</span><i style="--v:84%"></i></div><div class="b" style="--i:4"><span>36</span><i style="--v:82%"></i></div><div class="b" style="--i:5"><span>34</span><i style="--v:77%"></i></div><div class="b" style="--i:6"><span>33</span><i style="--v:75%"></i></div><div class="b" style="--i:7"><span>31</span><i style="--v:70%"></i></div><div class="b now" style="--i:8"><span>27</span><i style="--v:61%"></i></div>
+      </div>
+      <div class="vlab" style="--n:9"><span>5 Oct</span><span>12 Oct</span><span>19 Oct</span><span>26 Oct</span><span>2 Nov</span><span>9 Nov</span><span>16 Nov</span><span>23 Nov</span><span class="now">This week</span></div>
+      <div class="legend"><span><i class="l"></i>Weeks gone</span><span><i></i>This week</span><span>"Studied" = opened a video or material that week</span></div>
+    </div>
+
+    <div class="cols c2e">
+      <div class="pn">
+        <div class="pn-h"><div><h2 class="h2">Where students stop</h2><p class="lead">Month 2 topics, lowest finish rate first.</p></div></div>
+        <div class="hbars">
+          <div class="hb flag"><div class="nm"><b>Reserved Instances: when they pay off</b><span>52 min · students watched 52% on average</span></div><div class="bar low" style="--v:41%"><i style="--v:41%"></i></div><span class="v">41%</span></div>
+          <div class="hb flag"><div class="nm"><b>Savings Plans compared</b><span>38 min · watched 61%</span></div><div class="bar low" style="--v:58%"><i style="--v:58%"></i></div><span class="v">58%</span></div>
+          <div class="hb"><div class="nm"><b>Rightsizing with Compute Optimizer</b><span>44 min · watched 70%</span></div><div class="bar" style="--v:63%"><i style="--v:63%"></i></div><span class="v">63%</span></div>
+          <div class="hb"><div class="nm"><b>Tagging policy</b><span>26 min · watched 84%</span></div><div class="bar" style="--v:79%"><i style="--v:79%"></i></div><span class="v">79%</span></div>
+          <div class="hb"><div class="nm"><b>Cost allocation tags</b><span>31 min · watched 91%</span></div><div class="bar" style="--v:88%"><i style="--v:88%"></i></div><span class="v">88%</span></div>
+        </div>
+        <div class="legend"><span><i class="w"></i>Under 60% finished</span><a class="link" href="#topic" style="font-size:15px">Open the first one</a></div>
+      </div>
+
+      <div class="stack">
+        <div class="pn">
+          <div class="pn-h"><div><h2 class="h2">Live classes</h2><p class="lead">Joined, of 42 students.</p></div><a class="link" href="#students/classes">All classes</a></div>
+          <div class="hbars">
+            <div class="hb" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 64px"><div class="nm"><b>Sat 5 Dec</b><span>Savings Plans in practice</span></div><div class="bar" style="--v:86%"><i style="--v:86%"></i></div><span class="v">86%</span></div>
+            <div class="hb" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 64px"><div class="nm"><b>Wed 2 Dec</b><span>Tagging and allocation</span></div><div class="bar" style="--v:79%"><i style="--v:79%"></i></div><span class="v">79%</span></div>
+            <div class="hb" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 64px"><div class="nm"><b>Sat 28 Nov</b><span>Reservations vs Savings Plans</span></div><div class="bar" style="--v:83%"><i style="--v:83%"></i></div><span class="v">83%</span></div>
+          </div>
+        </div>
+        <div class="pn">
+          <div class="pn-h"><div><h2 class="h2">Quizzes</h2><p class="lead">Average score and how many scored under 50%.</p></div></div>
+          <div class="hbars">
+            <div class="hb flag" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 64px"><div class="nm"><b>Month 2 quiz 1</b><span>8 students under 50%</span></div><div class="bar low" style="--v:68%"><i style="--v:68%"></i></div><span class="v">68%</span></div>
+            <div class="hb" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 64px"><div class="nm"><b>Month 1 quiz</b><span>3 students under 50%</span></div><div class="bar" style="--v:74%"><i style="--v:74%"></i></div><span class="v">74%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pn how"><details>
+      <summary><svg class="ico"><use href="#i-down"/></svg>How these numbers are counted</summary>
+      <dl>
+        <dt>Studied</dt><dd>The student opened a video, class recording or study material that week. Opening the dashboard alone does not count.</dd>
+        <dt>Topics done</dt><dd>A topic counts when the student finishes the video (95% watched) or marks it complete. Out of the topics released to the batch so far, not the whole course.</dd>
+        <dt>Time studied</dt><dd>Video time, counted while the video plays. Reading a PDF is not timed, so this is a good trend, not an exact clock.</dd>
+        <dt>Joined a class</dt><dd>The student pressed Join. Classes run on Teams, so we cannot see how long they stayed. You can mark someone present by hand.</dd>
+        <dt>Where students stop</dt><dd>Students who finished the topic, out of the students who were sent it.</dd>
+      </dl>
+    </details></div>
+  </div>
+
+  <!-- ---- Classes ---- -->
+  <div class="stack" data-sub="classes" hidden>
+    <div class="pn"><div class="nums n3">
+      <div><span class="label">Classes held</span><span class="num"><span data-count="9">9</span></span><span class="sub">Since 5 Oct</span></div>
+      <div><span class="label">Average joined</span><span class="num"><span data-count="79">79</span>%</span><span class="sub">Of 42 students</span></div>
+      <div><span class="label">Joined every class</span><span class="num"><span data-count="11">11</span></span><span class="sub">Students</span></div>
+    </div></div>
+    <div class="pn">
+      <div class="pn-h"><div><h2 class="h2">Recent classes</h2><p class="lead">Open a class to see who was away.</p></div></div>
+      <div class="cls">
+        <details open><summary><span class="d">Sat 5 Dec<small>11:00 am</small></span><span class="ttl">Savings Plans in practice</span><span class="bar"><i style="--v:86%"></i></span><span class="v">36 of 42</span><svg class="ico"><use href="#i-down"/></svg></summary>
+          <div class="body"><p class="small">Joined on time 31 · Late 5 · Away 6</p>
+            <ul class="away">
+              <li><span class="who"><span class="av">VS</span>Vikram Singh</span><span class="acts-row"><button type="button" class="link" data-mark>Mark present</button><span class="ibtn" aria-label="Message Vikram on WhatsApp"><svg class="ico fill"><use href="#i-wa"/></svg></span></span></li>
+              <li><span class="who"><span class="av">IS</span>Imran Shaikh</span><span class="acts-row"><button type="button" class="link" data-mark>Mark present</button><span class="ibtn" aria-label="Message Imran on WhatsApp"><svg class="ico fill"><use href="#i-wa"/></svg></span></span></li>
+              <li><span class="who"><span class="av">RD</span>Rahul Deshmukh</span><span class="acts-row"><button type="button" class="link" data-mark>Mark present</button><span class="ibtn" aria-label="Message Rahul on WhatsApp"><svg class="ico fill"><use href="#i-wa"/></svg></span></span></li>
+              <li class="more"><button type="button" class="link">Show 3 more</button></li>
+            </ul></div></details>
+        <details><summary><span class="d">Wed 2 Dec<small>7:30 pm</small></span><span class="ttl">Tagging and allocation</span><span class="bar"><i style="--v:79%"></i></span><span class="v">33 of 42</span><svg class="ico"><use href="#i-down"/></svg></summary><div class="body"><p class="small">Joined on time 29 · Late 4 · Away 9</p></div></details>
+        <details><summary><span class="d">Sat 28 Nov<small>11:00 am</small></span><span class="ttl">Reservations vs Savings Plans</span><span class="bar"><i style="--v:83%"></i></span><span class="v">35 of 42</span><svg class="ico"><use href="#i-down"/></svg></summary><div class="body"><p class="small">Joined on time 30 · Late 5 · Away 7</p></div></details>
+        <details><summary><span class="d">Wed 25 Nov<small>7:30 pm</small></span><span class="ttl">Reading the bill</span><span class="bar"><i style="--v:74%"></i></span><span class="v">31 of 42</span><svg class="ico"><use href="#i-down"/></svg></summary><div class="body"><p class="small">Joined on time 27 · Late 4 · Away 11</p></div></details>
+        <details><summary><span class="d">Sat 21 Nov<small>11:00 am</small></span><span class="ttl">The FinOps framework</span><span class="bar"><i style="--v:81%"></i></span><span class="v">34 of 42</span><svg class="ico"><use href="#i-down"/></svg></summary><div class="body"><p class="small">Joined on time 29 · Late 5 · Away 8</p></div></details>
+      </div>
+      <div class="note-line" style="margin-top:18px"><svg class="ico"><use href="#i-info"/></svg><span><b>Joined</b> means the student pressed Join on their class page. Classes run on Teams, so we cannot see how long they stayed.</span></div>
+    </div>
+  </div>
+
+  <!-- ---- Access ---- -->
+  <div class="stack" data-sub="access" hidden>
+    <div class="pn">
+      <div class="pn-h"><div><h2 class="h2">Give a student access</h2><p class="lead">For someone who has already signed up on your website.</p></div><span class="chip ok"><svg class="ico"><use href="#i-check"/></svg>Security code verified until 5:40 pm</span></div>
+      <form class="form" onsubmit="return false">
+        <div class="f2">
+          <div class="fld"><label for="ae">Their email</label><input class="in-t" id="ae" type="email" placeholder="name@example.com"></div>
+          <div class="fld"><label for="ab">Batch</label><select class="sel f" id="ab"><option>Oct 2026 batch (running)</option><option>Jan 2027 batch (starts 12 Jan)</option></select></div>
+          <div class="fld"><label for="ad">Access until <span class="hint">Optional</span></label><input class="in-t" id="ad" type="date"></div>
+          <div class="fld"><span class="l">Course</span><input class="in-t" value="CloudCadre Elite Architect Program" readonly></div>
+        </div>
+        <div class="acts-row"><button class="btn" type="submit">Give access</button><span class="small">Not signed up yet? <a class="link" href="#students/emails" style="font-size:15px">Approve their email in advance</a></span></div>
+      </form>
+    </div>
+    <div class="pn">
+      <div class="pn-h"><h2 class="h2">Students with access <span class="small">· 42</span></h2></div>
+      <div class="filters"><label class="find" style="flex:0 1 340px"><svg class="ico"><use href="#i-search"/></svg><input type="search" placeholder="Search by name or email" aria-label="Search by name or email"></label></div>
+      <div class="rows" style="--cols:minmax(0,1.6fr) 130px 130px 170px">
+        <div class="r h"><span>Student</span><span>How they joined</span><span>Joined</span><span></span></div>
+        <div class="r"><div class="who"><span class="av">PN</span><div><b>Priya Nair</b><span>priya.nair@example.com</span></div></div><span class="t"><span class="chip on">Paid</span></span><span class="t">6 Oct 2026</span><span class="end"><button type="button" class="danger" data-confirm>Remove access</button><span class="confirm" hidden>Take access away? <button type="button" class="btn sm">Yes, remove</button> <button type="button" class="link" data-cancel style="font-size:15px">No</button></span></span></div>
+        <div class="r"><div class="who"><span class="av">RD</span><div><b>Rahul Deshmukh</b><span>rahul.d@example.com</span></div></div><span class="t"><span class="chip on">Paid</span></span><span class="t">7 Oct 2026</span><span class="end"><button type="button" class="danger" data-confirm>Remove access</button><span class="confirm" hidden>Take access away? <button type="button" class="btn sm">Yes, remove</button> <button type="button" class="link" data-cancel style="font-size:15px">No</button></span></span></div>
+        <div class="r"><div class="who"><span class="av">SK</span><div><b>Sneha Kulkarni</b><span>sneha.k@example.com</span></div></div><span class="t"><span class="chip quiet">Given by you</span></span><span class="t">5 Oct 2026</span><span class="end"><button type="button" class="danger" data-confirm>Remove access</button><span class="confirm" hidden>Take access away? <button type="button" class="btn sm">Yes, remove</button> <button type="button" class="link" data-cancel style="font-size:15px">No</button></span></span></div>
+        <div class="r"><div class="who"><span class="av">AI</span><div><b>Arjun Iyer</b><span>arjun.iyer@example.com</span></div></div><span class="t"><span class="chip on">Paid</span></span><span class="t">4 Dec 2026</span><span class="end"><button type="button" class="danger" data-confirm>Remove access</button><span class="confirm" hidden>Take access away? <button type="button" class="btn sm">Yes, remove</button> <button type="button" class="link" data-cancel style="font-size:15px">No</button></span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---- Email list ---- -->
+  <div class="stack" data-sub="emails" hidden>
+    <div class="cols c2">
+      <div class="pn">
+        <div class="pn-h"><div><h2 class="h2">People on the list</h2><p class="lead">When they sign up with one of these emails, they join without paying again.</p></div></div>
+        <div class="filters"><nav class="tray" aria-label="Filter the list"><button type="button" aria-selected="true">Not joined yet <span class="n">4</span></button><button type="button" aria-selected="false">Joined <span class="n">31</span></button><button type="button" aria-selected="false">Expired <span class="n">1</span></button><button type="button" aria-selected="false">All</button></nav></div>
+        <div class="rows" style="--cols:minmax(0,1.6fr) minmax(0,1fr) 112px">
+          <div class="r h"><span>Email</span><span>Access until</span><span></span></div>
+          <div class="r"><div class="who"><span class="av">MJ</span><div><b>meera.joshi@example.com</b><span>Oct 2026 batch</span></div></div><span class="t">No end date</span><span class="end"><button type="button" class="danger" data-confirm>Remove</button><span class="confirm" hidden>Take off the list? <button type="button" class="btn sm">Yes</button> <button type="button" class="link" data-cancel style="font-size:15px">No</button></span></span></div>
+          <div class="r"><div class="who"><span class="av">FK</span><div><b>farah.khan@example.com</b><span>Oct 2026 batch</span></div></div><span class="t">Until 5 Feb 2027</span><span class="end"><button type="button" class="danger" data-confirm>Remove</button><span class="confirm" hidden>Take off the list? <button type="button" class="btn sm">Yes</button> <button type="button" class="link" data-cancel style="font-size:15px">No</button></span></span></div>
+          <div class="r"><div class="who"><span class="av">NR</span><div><b>nikhil.rao@example.com</b><span>Jan 2027 batch</span></div></div><span class="t">No end date</span><span class="end"><button type="button" class="danger" data-confirm>Remove</button><span class="confirm" hidden>Take off the list? <button type="button" class="btn sm">Yes</button> <button type="button" class="link" data-cancel style="font-size:15px">No</button></span></span></div>
+        </div>
+      </div>
+      <div class="pn">
+        <div class="pn-h"><h2 class="h2">Add emails</h2></div>
+        <form class="form" onsubmit="return false">
+          <div class="fld"><label for="em2">Emails <span class="hint">One per line, or separated by commas</span></label><textarea class="in-t area" id="em2" placeholder="name@example.com"></textarea></div>
+          <div class="fld"><label for="eb">Batch</label><select class="sel f" id="eb"><option>Oct 2026 batch (running)</option><option>Jan 2027 batch</option></select></div>
+          <div class="fld"><label for="ee">Access until <span class="hint">Optional</span></label><input class="in-t" id="ee" type="date"></div>
+          <button class="btn" type="submit" style="justify-self:start">Add emails</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---- Certificates ---- -->
+  <div class="stack" data-sub="certs" hidden>
+    <div class="pn">
+      <div class="pn-h"><div><h2 class="h2">Certificates</h2><p class="lead">Students get one automatically when they finish the course. You can switch this off in Course › Details.</p></div></div>
+      <div class="rows" style="--cols:minmax(0,1.4fr) minmax(0,1.1fr) 120px 200px">
+        <div class="r h"><span>Student</span><span>Serial</span><span>Issued</span><span></span></div>
+        <div class="r"><div class="who"><span class="av">NR</span><div><b>Nikhil Rao</b><span>CEAP, Jun 2026 batch</span></div></div><span class="t">CERT-2026-000014</span><span class="t">28 Sep 2026</span><span class="end"><button type="button" class="danger" data-confirm>Cancel certificate</button><span class="confirm" hidden><input class="in-t sm" placeholder="Reason (shown on the check page)" aria-label="Reason" style="width:220px"> <button type="button" class="btn sm">Cancel it</button> <button type="button" class="link" data-cancel style="font-size:15px">Keep</button></span></span></div>
+        <div class="r"><div class="who"><span class="av">SM</span><div><b>Shalini Mehta</b><span>CEAP, Jun 2026 batch</span></div></div><span class="t">CERT-2026-000013</span><span class="t">28 Sep 2026</span><span class="end"><button type="button" class="danger" data-confirm>Cancel certificate</button><span class="confirm" hidden><input class="in-t sm" placeholder="Reason (shown on the check page)" aria-label="Reason" style="width:220px"> <button type="button" class="btn sm">Cancel it</button> <button type="button" class="link" data-cancel style="font-size:15px">Keep</button></span></span></div>
+      </div>
+    </div>
+  </div>
+</div></main>
+</section>
+
+<!-- ================= One student ================= -->
+<section class="scr" id="s-student" data-screen="student" hidden>
+<main class="main"><div class="wrap">
+  <div class="crumb"><a href="#students/progress">Students</a><svg class="ico sep"><use href="#i-right"/></svg><span id="sd-crumb">Priya Nair</span></div>
+  <div class="pn" style="margin-bottom:clamp(16px,1.6cqi,24px)">
+    <div class="prof">
+      <span class="av" id="sd-av">PN</span>
+      <div><h1 class="h1" id="sd-name">Priya Nair</h1>
+        <div class="meta"><span><svg class="ico"><use href="#i-mail"/></svg><span id="sd-mail">priya.nair@example.com</span></span><span><svg class="ico"><use href="#i-phone"/></svg>+91 98765 43210</span><span><svg class="ico"><use href="#i-cal"/></svg>Joined 6 Oct 2026 · Oct batch</span></div>
+        <div style="margin-top:10px" id="sd-chip"><span class="chip ok"><i></i>Active · studied today</span></div>
+      </div>
+      <div class="acts"><a class="btn" id="sd-wa" href="#student" ><svg class="ico fill"><use href="#i-wa"/></svg><span id="sd-wa-t">Message Priya</span></a></div>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="pn"><div class="nums n5">
+      <div><span class="label">Topics done</span><span class="num"><span id="sd-n1">31</span><small>of 46</small></span></div>
+      <div><span class="label">Time studied</span><span class="num"><span id="sd-n2">24</span><small>h</small></span></div>
+      <div><span class="label">Days studied</span><span class="num"><span id="sd-n3">38</span></span></div>
+      <div><span class="label">Live classes</span><span class="num"><span id="sd-n4">7</span><small>of 9</small></span></div>
+      <div><span class="label">Quiz average</span><span class="num"><span id="sd-n5">78</span>%</span></div>
+    </div></div>
+
+    <div class="cols c2">
+      <div class="stack">
+        <div class="pn">
+          <div class="pn-h"><div><h2 class="h2">Hours studied each week</h2><p class="lead" id="sd-chart-l">A steady two hours a week since October.</p></div></div>
+          <div class="vbars" id="sd-bars" style="--n:9;height:170px"></div>
+          <div class="vlab" style="--n:9"><span>5 Oct</span><span>12 Oct</span><span>19 Oct</span><span>26 Oct</span><span>2 Nov</span><span>9 Nov</span><span>16 Nov</span><span>23 Nov</span><span class="now">This week</span></div>
+        </div>
+        <div class="pn">
+          <div class="pn-h"><h2 class="h2">By month</h2></div>
+          <div class="months" id="sd-months"></div>
+        </div>
+        <div class="pn">
+          <div class="pn-h"><h2 class="h2">Latest activity</h2></div>
+          <ul class="tl" id="sd-tl"></ul>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="pn">
+          <div class="pn-h"><h2 class="h2">Live classes</h2></div>
+          <ul class="att" id="sd-att"></ul>
+        </div>
+        <div class="pn">
+          <div class="pn-h"><h2 class="h2">Quizzes</h2></div>
+          <dl class="kv" id="sd-quiz"></dl>
+        </div>
+        <div class="pn">
+          <div class="pn-h"><h2 class="h2">Access</h2></div>
+          <dl class="kv">
+            <div><dt>Course</dt><dd>CEAP</dd></div>
+            <div><dt>How they joined</dt><dd>Paid · order CC-10391</dd></div>
+            <div><dt>Access until</dt><dd>No end date</dd></div>
+          </dl>
+          <p class="small" style="margin-top:12px">Their notes and highlights are private. Staff cannot read them.</p>
+          <div class="acts-row" style="margin-top:8px"><a class="link" href="#students/access">Manage access</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></main>
+</section>
+
+<!-- ================= Course ================= -->
+<section class="scr" id="s-course" data-screen="course" hidden>
+<main class="main"><div class="wrap">
+  <div class="pt"><div>
+    <h1 class="h1">CloudCadre Elite Architect Program</h1>
+    <p class="lead" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="chip ok"><i></i>On the website</span><span>4 months · 46 topics released, 14 still to come</span></p>
+  </div>
+  <a class="btn" href="#course/topics" data-sub="topics"><svg class="ico"><use href="#i-up"/></svg>Upload videos</a>
+  <a class="btn" href="#course/details" data-sub="details" hidden>Save changes</a>
+  <a class="btn" href="#course/price" data-sub="price" hidden>Save price</a>
+  </div>
+  <div class="tray-row"><nav class="tray" aria-label="Course">
+    <a href="#course/topics" data-tab="topics">Topics</a><a href="#course/details" data-tab="details">Details</a><a href="#course/price" data-tab="price">Price</a>
+  </nav></div>
+
+  <div class="cols c2" data-sub="topics">
+    <div class="stack">
+      <div class="pn">
+        <div class="mhead"><h2 class="h3">Month 1 · Cloud foundations</h2><span class="small">24 topics · released</span></div>
+        <div>
+          <a class="trow" href="#topic"><span class="k">1</span><span><b>How the cloud bills you</b><span class="m"><span><svg class="ico"><use href="#i-video"/></svg> 34 min</span><span><svg class="ico"><use href="#i-pdf"/></svg> 2 files</span></span></span><span class="pg"><span><b>41</b> of 42 finished</span><div class="bar"><i style="--v:97%"></i></div></span><span class="end"><svg class="ico" style="color:var(--muted)"><use href="#i-more"/></svg></span></a>
+          <a class="trow" href="#topic"><span class="k">2</span><span><b>Accounts, regions and the console</b><span class="m"><span><svg class="ico"><use href="#i-video"/></svg> 41 min</span><span><svg class="ico"><use href="#i-pdf"/></svg> 1 file</span></span></span><span class="pg"><span><b>40</b> of 42 finished</span><div class="bar"><i style="--v:95%"></i></div></span><span class="end"><svg class="ico" style="color:var(--muted)"><use href="#i-more"/></svg></span></a>
+          <a class="trow" href="#topic"><span class="k">3</span><span><b>Billing console tour</b><span class="m"><span><svg class="ico"><use href="#i-video"/></svg> 28 min</span><span><svg class="ico"><use href="#i-img"/></svg> 1 picture</span></span></span><span class="pg"><span><b>37</b> of 42 finished</span><div class="bar"><i style="--v:88%"></i></div></span><span class="end"><svg class="ico" style="color:var(--muted)"><use href="#i-more"/></svg></span></a>
+        </div>
+        <div style="padding-top:10px"><button type="button" class="link">Show all 24 topics</button></div>
+      </div>
+      <div class="pn">
+        <div class="mhead"><h2 class="h3">Month 2 · FinOps in practice</h2><span class="small">22 topics · released</span></div>
+        <div>
+          <a class="trow" href="#topic"><span class="k">25</span><span><b>Reserved Instances: when they pay off</b><span class="m"><span><svg class="ico"><use href="#i-video"/></svg> 52 min</span><span><svg class="ico"><use href="#i-pdf"/></svg> 2 files</span></span></span><span class="pg"><span><b class="warn-t" style="color:var(--warn)">17</b> of 42 finished</span><div class="bar low" style="--v:41%"><i style="--v:41%;background:var(--warn)"></i></div></span><span class="end"><svg class="ico" style="color:var(--muted)"><use href="#i-more"/></svg></span></a>
+          <a class="trow" href="#topic"><span class="k">26</span><span><b>Savings Plans compared</b><span class="m"><span><svg class="ico"><use href="#i-video"/></svg> 38 min</span></span></span><span class="pg"><span><b style="color:var(--warn)">24</b> of 42 finished</span><div class="bar" style="--v:58%"><i style="--v:58%;background:var(--warn)"></i></div></span><span class="end"><span class="chip warn">Needs a look</span></span></a>
+          <a class="trow" href="#topic"><span class="k">27</span><span><b>Rightsizing with Compute Optimizer</b><span class="m"><span><svg class="ico"><use href="#i-video"/></svg> 44 min</span><span><svg class="ico"><use href="#i-link"/></svg> 1 link</span></span></span><span class="pg"><span><b>26</b> of 42 finished</span><div class="bar"><i style="--v:63%"></i></div></span><span class="end"><svg class="ico" style="color:var(--muted)"><use href="#i-more"/></svg></span></a>
+          <a class="trow" href="#topic"><span class="k">28</span><span><b>Budgets and alerts</b><span class="m"><span class="chip warn">No video yet</span></span></span><span class="pg"><span>Students see "not ready yet"</span></span><span class="end"><span class="btn btn-line sm">Add video</span></span></a>
+          <a class="trow" href="#topic"><span class="k">29</span><span><b>Cost anomaly detection</b><span class="m"><span class="chip warn">No video yet</span></span></span><span class="pg"><span>Students see "not ready yet"</span></span><span class="end"><span class="btn btn-line sm">Add video</span></span></a>
+        </div>
+        <div style="padding-top:10px"><button type="button" class="link">Show all 22 topics</button></div>
+      </div>
+      <div class="pn">
+        <div class="mhead"><h2 class="h3">Month 3 · Infrastructure as code</h2><span class="small" style="display:flex;gap:6px;align-items:center"><svg class="ico" style="width:16px;height:16px"><use href="#i-lock"/></svg>Opens 7 Dec · 14 topics</span></div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="pn">
+        <h2 class="h3" style="margin-bottom:12px">Topics with content</h2>
+        <div class="num" style="font-size:34px">44<small style="font-size:.5em;font-weight:600;color:var(--muted);margin-left:6px">of 46</small></div>
+        <div class="bar" style="margin-top:14px;--v:96%"><i style="--v:96%"></i></div>
+        <p class="small" style="margin-top:12px">2 topics have no video. <a class="link" href="#course/topics" style="font-size:15px">Show only these</a></p>
+      </div>
+      <div class="pn">
+        <dl class="kv"><div><dt>Price</dt><dd>₹80,000 <a class="link" href="#course/price" style="font-size:14px;margin-left:8px">Change</a></dd></div><div><dt>Students</dt><dd>42</dd></div><div><dt>Certificate</dt><dd>On</dd></div></dl>
+        <div class="acts-row" style="margin-top:12px"><a class="btn btn-line sm" href="#flow"><svg class="ico"><use href="#i-ext"/></svg>See it on the website</a></div>
+        <div class="acts-row" style="margin-top:6px"><button type="button" class="danger" data-confirm>Hide from website</button><span class="confirm" hidden>Hide it? New students cannot join. <button type="button" class="btn sm">Yes, hide it</button> <button type="button" class="link" data-cancel style="font-size:15px">No</button></span></div>
+      </div>
+      <div class="pn">
+        <h2 class="h3" style="margin-bottom:12px">Add videos</h2>
+        <div class="drop"><svg class="ico"><use href="#i-up"/></svg><span><b>Drop videos here</b> or</span><button type="button" class="btn btn-line sm">Choose files</button></div>
+        <p class="small" style="margin-top:10px">Each video becomes a topic in the month you pick. Add the PDFs after.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="stack" data-sub="details" hidden>
+    <div class="cols c2">
+      <div class="pn">
+        <div class="pn-h"><div><h2 class="h2">About this course</h2><p class="lead">Shown to people before they join.</p></div></div>
+        <form class="form" onsubmit="return false">
+          <div class="fld"><label for="ct">Course name</label><input class="in-t" id="ct" value="CloudCadre Elite Architect Program"></div>
+          <div class="fld"><label for="cd">Short description</label><textarea class="in-t area" id="cd">A 4-month live program in AWS, Azure, Google Cloud, FinOps, Terraform, Docker, Kubernetes and CI/CD, ending with a capstone and mock interviews.</textarea><span class="hint">Two sentences is enough.</span></div>
+        </form>
+      </div>
+      <div class="pn">
+        <div class="pn-h"><h2 class="h2">Rules</h2></div>
+        <label class="sw"><span><b>Anyone can join free</b><span>Off: students join only by paying or when you give access</span></span><input type="checkbox"></label>
+        <label class="sw"><span><b>Give a certificate when finished</b><span>Students get one automatically</span></span><input type="checkbox" checked></label>
+        <label class="sw"><span><b>Topics open in order</b><span>A student finishes one topic before the next opens</span></span><input type="checkbox"></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="stack" data-sub="price" hidden>
+    <div class="pn" style="max-width:720px">
+      <div class="pn-h"><div><h2 class="h2">This course is on sale</h2><p class="lead">Students pay this price to join.</p></div><span class="chip ok"><svg class="ico"><use href="#i-check"/></svg>Security code verified</span></div>
+      <form class="form" onsubmit="return false">
+        <div class="f2">
+          <div class="fld"><label for="pp">Price</label><input class="in-t" id="pp" value="₹80,000"></div>
+          <div class="fld"><label for="pc">Crossed-out price <span class="hint">Optional</span></label><input class="in-t" id="pc" value="₹1,00,000"></div>
+        </div>
+        <div class="acts-row"><button type="button" class="danger" data-confirm>Stop selling</button><span class="confirm" hidden>Stop selling? Students who joined keep their access. <button type="button" class="btn sm">Yes, stop</button> <button type="button" class="link" data-cancel style="font-size:15px">No</button></span></div>
+      </form>
+    </div>
+  </div>
+</div></main>
+</section>
+
+<!-- ================= Topic ================= -->
+<section class="scr" id="s-topic" data-screen="topic" hidden>
+<main class="main"><div class="wrap">
+  <div class="crumb"><a href="#course/topics">Course</a><svg class="ico sep"><use href="#i-right"/></svg><span>Month 2</span><svg class="ico sep"><use href="#i-right"/></svg><span>Topic 25</span></div>
+  <div class="pt"><div><h1 class="h1">Reserved Instances: when they pay off</h1></div><a class="btn" href="#course/topics">Save topic</a></div>
+  <div class="cols c2">
+    <div class="stack">
+      <div class="pn">
+        <div class="pn-h"><h2 class="h2">Video</h2><span class="chip quiet">Uploaded</span></div>
+        <div class="vthumb"><span class="term">$ aws ce get-reservation-utilization<br><i>›</i> 61% utilised</span><span class="pl"><svg><use href="#i-play"/></svg></span><span class="cap">reserved-instances.mp4</span><span class="len">52:10</span></div>
+        <div class="acts-row" style="margin-top:14px"><button type="button" class="btn btn-line sm"><svg class="ico"><use href="#i-up"/></svg>Replace video</button><button type="button" class="btn btn-line sm"><svg class="ico"><use href="#i-link"/></svg>Use a link instead</button></div>
+      </div>
+      <div class="pn">
+        <div class="pn-h"><h2 class="h2">Study material</h2><span class="small">3 items</span></div>
+        <ul class="mat">
+          <li><span class="ti"><svg class="ico"><use href="#i-pdf"/></svg></span><span><b>RI pricing worksheet</b><span>PDF · 1.2 MB</span></span><span class="acts-row"><button type="button" class="link" style="font-size:15px">Rename</button><button type="button" class="danger" data-confirm>Remove</button><span class="confirm" hidden>Remove it? <button type="button" class="btn sm">Yes</button> <button type="button" class="link" data-cancel style="font-size:15px">No</button></span></span></li>
+          <li><span class="ti"><svg class="ico"><use href="#i-pdf"/></svg></span><span><b>Break-even cheat sheet</b><span>PDF · 640 KB</span></span><span class="acts-row"><button type="button" class="link" style="font-size:15px">Rename</button><button type="button" class="danger" data-confirm>Remove</button><span class="confirm" hidden>Remove it? <button type="button" class="btn sm">Yes</button> <button type="button" class="link" data-cancel style="font-size:15px">No</button></span></span></li>
+          <li><span class="ti"><svg class="ico"><use href="#i-img"/></svg></span><span><b>Utilisation chart</b><span>Picture · 380 KB</span></span><span class="acts-row"><button type="button" class="link" style="font-size:15px">Rename</button><button type="button" class="danger" data-confirm>Remove</button><span class="confirm" hidden>Remove it? <button type="button" class="btn sm">Yes</button> <button type="button" class="link" data-cancel style="font-size:15px">No</button></span></span></li>
+        </ul>
+        <div class="drop" style="margin-top:14px"><svg class="ico"><use href="#i-up"/></svg><span><b>Drop a PDF or picture</b> or</span><button type="button" class="btn btn-line sm">Choose files</button></div>
+      </div>
+      <div class="pn">
+        <div class="fld"><label for="tt">Topic name</label><input class="in-t" id="tt" value="Reserved Instances: when they pay off"></div>
+        <label class="sw" style="margin-top:18px"><span><b>Show to students</b><span>Off: only staff can see it</span></span><input type="checkbox" checked></label>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="pn">
+        <div class="pn-h"><h2 class="h2">How students do with it</h2></div>
+        <div class="nums n3" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+          <div><span class="label">Finished</span><span class="num" style="color:var(--warn)">17<small>of 42</small></span></div>
+          <div><span class="label">Watched on average</span><span class="num">52<small>%</small></span></div>
+        </div>
+        <h3 class="h3" style="margin:22px 0 4px;font-size:16px">Where the others stopped</h3>
+        <p class="small" style="margin-bottom:6px">25 students did not finish. Minutes into the video:</p>
+        <div class="vbars" style="--n:6;height:130px">
+          <div class="b" style="--i:0"><span>3</span><i style="--v:25%"></i></div><div class="b" style="--i:1"><span>4</span><i style="--v:33%"></i></div><div class="b" style="--i:2"><span>5</span><i style="--v:42%"></i></div><div class="b" style="--i:3"><span>10</span><i style="--v:85%;background:var(--warn)"></i></div><div class="b" style="--i:4"><span>2</span><i style="--v:17%"></i></div><div class="b" style="--i:5"><span>1</span><i style="--v:9%"></i></div>
+        </div>
+        <div class="vlab" style="--n:6"><span>0–10</span><span>10–20</span><span>20–30</span><span>30–40</span><span>40–50</span><span>50+</span></div>
+        <div class="note-line warn-line" style="margin-top:16px"><svg class="ico"><use href="#i-alert"/></svg><span>Ten students stopped between minute 30 and 40. This is the longest video in Month 2. Consider splitting it.</span></div>
+      </div>
+      <div class="pn">
+        <dl class="kv"><div><dt>Month</dt><dd>Month 2</dd></div><div><dt>Length</dt><dd>52 min</dd></div><div><dt>Added</dt><dd>14 Nov 2026</dd></div></dl>
+      </div>
+    </div>
+  </div>
+</div></main>
+</section>
+
+<!-- ================= Payments ================= -->
+<section class="scr" id="s-payments" data-screen="payments" hidden>
+<main class="main"><div class="wrap">
+  <div class="pt"><div>
+    <h1 class="h1">Payments</h1>
+    <p class="lead" data-sub="check">Look for each payment in your bank or UPI app, then approve it. The course opens only after you approve.</p>
+    <p class="lead" data-sub="orders" hidden>Your latest 100 orders. Open one to see the payment or give a refund.</p>
+    <p class="lead" data-sub="codes" hidden>A discount code lowers the price of one order when a student types it at checkout.</p>
+    <p class="lead" data-sub="setup" hidden>Choose how students pay you. UPI works now; cards and net banking need a Razorpay account.</p>
+  </div>
+  <a class="btn" href="#payments/codes" data-sub="codes" hidden>Make code</a>
+  <a class="btn" href="#payments/setup" data-sub="setup" hidden>Save payment settings</a>
+  </div>
+  <div class="tray-row"><nav class="tray" aria-label="Payments">
+    <a href="#payments/check" data-tab="check">To check <span class="n" data-waiting>3</span></a>
+    <a href="#payments/orders" data-tab="orders">Orders</a>
+    <a href="#payments/codes" data-tab="codes">Discount codes</a>
+    <a href="#payments/setup" data-tab="setup">How students pay</a>
+  </nav></div>
+
+  <!-- ---- To check ---- -->
+  <div class="split" data-sub="check">
+    <div class="pn">
+      <div class="filters">
+        <nav class="tray" id="uf" aria-label="Filter payments">
+          <button type="button" data-f="waiting" aria-selected="true">Waiting <span class="n" data-waiting>3</span></button>
+          <button type="button" data-f="approved" aria-selected="false">Verified <span class="n">38</span></button>
+          <button type="button" data-f="rejected" aria-selected="false">Sent back <span class="n">2</span></button>
+          <button type="button" data-f="all" aria-selected="false">All</button>
+        </nav>
+        <span class="sp-fill"></span>
+        <label class="find" style="flex:0 1 260px"><svg class="ico"><use href="#i-search"/></svg><input type="search" placeholder="Order, name, phone or email" aria-label="Search payments"></label>
+      </div>
+      <div class="rows" id="ulist" style="--cols:minmax(0,1.5fr) 110px 110px 160px">
+        <div class="r h"><span>Student and order</span><span>Amount</span><span>Proof</span><span>Waiting</span></div>
+        <button type="button" class="r sel-r" data-state="waiting" data-key="meera" aria-pressed="true"><div class="who"><span class="av">MJ</span><div><b>Meera Joshi</b><span>CC-10482</span></div></div><span class="t">₹80,000</span><span class="t"><span class="chip ok">Uploaded</span></span><span class="t st-w">2 h</span></button>
+        <button type="button" class="r sel-r" data-state="waiting" data-key="aditya" aria-pressed="false"><div class="who"><span class="av">AK</span><div><b>Aditya Kulkarni</b><span>CC-10481</span></div></div><span class="t">₹80,000</span><span class="t"><span class="chip ok">Uploaded</span></span><span class="t st-w"><span class="chip hot">1 d 3 h · Overdue</span></span></button>
+        <button type="button" class="r sel-r" data-state="waiting" data-key="farah" aria-pressed="false"><div class="who"><span class="av">FK</span><div><b>Farah Khan</b><span>CC-10479</span></div></div><span class="t">₹80,000</span><span class="t"><span class="chip quiet">WhatsApp</span></span><span class="t st-w">30 min</span></button>
+        <button type="button" class="r sel-r" data-state="approved" data-key="nikhil" aria-pressed="false" hidden><div class="who"><span class="av">NR</span><div><b>Nikhil Rao</b><span>CC-10470</span></div></div><span class="t">₹80,000</span><span class="t"><span class="chip ok">Uploaded</span></span><span class="t st-w"><span class="chip ok">Verified</span></span></button>
+        <button type="button" class="r sel-r" data-state="approved" data-key="arjun" aria-pressed="false" hidden><div class="who"><span class="av">AI</span><div><b>Arjun Iyer</b><span>CC-10468</span></div></div><span class="t">₹80,000</span><span class="t"><span class="chip quiet">WhatsApp</span></span><span class="t st-w"><span class="chip ok">Verified</span></span></button>
+        <button type="button" class="r sel-r" data-state="rejected" data-key="shalini" aria-pressed="false" hidden><div class="who"><span class="av">SM</span><div><b>Shalini Mehta</b><span>CC-10466</span></div></div><span class="t">₹80,000</span><span class="t"><span class="chip ok">Uploaded</span></span><span class="t st-w"><span class="chip warn">Sent back</span></span></button>
+      </div>
+    </div>
+
+    <aside class="pn review" id="review" aria-label="Review payment">
+      <div id="rv-open">
+        <div class="pn-h"><h2 class="h2">Review payment</h2><span class="chip warn" id="rv-chip"><i></i>Waiting</span></div>
+        <p class="small" style="margin-bottom:14px"><b id="rv-who" style="color:var(--ink);font-weight:600">Meera Joshi</b> · <span id="rv-order">CC-10482</span> · uploaded <span id="rv-when">2 hours ago</span> · <a class="link" href="#payments/check" style="font-size:14px">Open full size</a></p>
+        <div class="receipt">
+          <span class="okc"><svg class="ico"><use href="#i-check"/></svg></span>
+          <small>Payment successful</small>
+          <span class="num amt" id="rv-amt">₹80,000</span>
+          <small>to FinOps Trainings</small>
+          <hr>
+          <p><span>UPI ref</span><b id="rv-ref">4182 9921 0033</b></p>
+          <p><span>Paid by</span><b id="rv-by">Meera J</b></p>
+          <p><span>Date</span><b>6 Dec, 9:48 am</b></p>
+        </div>
+        <ul class="checks" style="margin-top:14px" aria-label="Automatic checks">
+          <li><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span><span>The amount matches the order.</span></li>
+          <li><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span><span>This UPI reference is not used on another order.</span></li>
+          <li><span class="tick w"><svg class="ico"><use href="#i-alert"/></svg></span><span>The name on the screenshot is short. Check it against their WhatsApp message.</span></li>
+        </ul>
+        <div class="form" style="margin-top:14px">
+          <label class="chk"><input type="checkbox" id="rv-c1"> <span>I can see ₹80,000 in my bank or UPI app</span></label>
+          <label class="chk"><input type="checkbox" id="rv-c2"> <span>I saw their WhatsApp message with the same name</span></label>
+          <div class="acts-row"><button class="btn" id="rv-ok" type="button" aria-disabled="true">Approve payment</button><button type="button" class="btn btn-line" id="rv-no">Send back</button></div>
+          <p class="small"><svg class="ico" style="display:inline;width:14px;height:14px;vertical-align:-2px"><use href="#i-lock"/></svg> Approving needs your security code. It is verified until 5:40 pm.</p>
+        </div>
+      </div>
+      <div id="rv-done" class="empty-st" hidden style="padding:28px 8px">
+        <span class="ti" style="background:var(--ok-bg);color:var(--ok)"><svg class="ico"><use href="#i-check"/></svg></span>
+        <h2 class="h2" id="rv-done-h">Payment verified</h2>
+        <p class="lead" id="rv-done-p">The course is open for the student, and they get an email.</p>
+        <button type="button" class="btn btn-line" id="rv-next">Next payment</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ---- Orders ---- -->
+  <div class="stack" data-sub="orders" hidden>
+    <div class="pn">
+      <div class="rows" style="--cols:110px minmax(0,1.5fr) 110px 150px 130px">
+        <div class="r h"><span>Order</span><span>Student</span><span>Total</span><span>Status</span><span>Placed</span></div>
+        <a class="r" href="#order"><span class="t" style="font-weight:600;color:var(--ink)">CC-10482</span><div class="who"><span class="av">MJ</span><div><b>Meera Joshi</b><span>meera.joshi@example.com</span></div></div><span class="t">₹80,000</span><span class="t"><span class="chip warn">Awaiting payment</span></span><span class="t">6 Dec</span></a>
+        <a class="r" href="#order"><span class="t" style="font-weight:600;color:var(--ink)">CC-10481</span><div class="who"><span class="av">AK</span><div><b>Aditya Kulkarni</b><span>aditya.k@example.com</span></div></div><span class="t">₹80,000</span><span class="t"><span class="chip warn">Awaiting payment</span></span><span class="t">5 Dec</span></a>
+        <a class="r" href="#order"><span class="t" style="font-weight:600;color:var(--ink)">CC-10470</span><div class="who"><span class="av">NR</span><div><b>Nikhil Rao</b><span>nikhil.rao@example.com</span></div></div><span class="t">₹80,000</span><span class="t"><span class="chip ok">Paid</span></span><span class="t">3 Dec</span></a>
+        <a class="r" href="#order"><span class="t" style="font-weight:600;color:var(--ink)">CC-10468</span><div class="who"><span class="av">AI</span><div><b>Arjun Iyer</b><span>arjun.iyer@example.com</span></div></div><span class="t">₹80,000</span><span class="t"><span class="chip ok">Paid</span></span><span class="t">3 Dec</span></a>
+        <a class="r" href="#order"><span class="t" style="font-weight:600;color:var(--ink)">CC-10455</span><div class="who"><span class="av">VS</span><div><b>Vikram Singh</b><span>vikram.singh@example.com</span></div></div><span class="t">₹80,000</span><span class="t"><span class="chip quiet">Refunded</span></span><span class="t">28 Nov</span></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---- Discount codes ---- -->
+  <div class="cols c2" data-sub="codes" hidden>
+    <div class="pn">
+      <div class="pn-h"><h2 class="h2">Your codes</h2></div>
+      <div class="rows" style="--cols:minmax(0,1fr) 120px 110px 100px">
+        <div class="r h"><span>Code</span><span>Used</span><span>Ends</span><span>Status</span></div>
+        <div class="r"><div class="who"><span class="av"><svg class="ico"><use href="#i-tag"/></svg></span><div><b>ALUMNI5</b><span>₹5,000 off</span></div></div><span class="t">7 of 50</span><span class="t">31 Dec</span><span class="t"><span class="chip ok">On</span></span></div>
+        <div class="r"><div class="who"><span class="av"><svg class="ico"><use href="#i-tag"/></svg></span><div><b>JAN10</b><span>10% off</span></div></div><span class="t">0 of 100</span><span class="t">12 Jan</span><span class="t"><span class="chip ok">On</span></span></div>
+        <div class="r"><div class="who"><span class="av"><svg class="ico"><use href="#i-tag"/></svg></span><div><b>OCTEARLY</b><span>₹10,000 off</span></div></div><span class="t">20 of 20</span><span class="t">5 Oct</span><span class="t"><span class="chip quiet">Ended</span></span></div>
+      </div>
+    </div>
+    <div class="pn">
+      <div class="pn-h"><h2 class="h2">Make a discount code</h2></div>
+      <form class="form" onsubmit="return false">
+        <div class="fld"><label for="cc1">Code</label><input class="in-t" id="cc1" placeholder="For example FRIEND5"></div>
+        <div class="f2">
+          <div class="fld"><label for="cc2">Type</label><select class="sel f" id="cc2"><option>Rupees off</option><option>Percent off</option></select></div>
+          <div class="fld"><label for="cc3">Amount</label><input class="in-t" id="cc3" placeholder="5,000"></div>
+          <div class="fld"><label for="cc4">Uses allowed</label><input class="in-t" id="cc4" placeholder="50"></div>
+          <div class="fld"><label for="cc5">Ends on</label><input class="in-t" id="cc5" type="date"></div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ---- How students pay ---- -->
+  <div class="stack" data-sub="setup" hidden>
+    <div class="cols c2e">
+      <div class="pn">
+        <div class="pn-h"><div><h2 class="h2">UPI QR</h2><p class="lead">Students scan a code, pay, and you approve it.</p></div><span class="chip ok"><i></i>On</span></div>
+        <form class="form" onsubmit="return false">
+          <div class="qrbox">
+            <div class="qr"><svg viewBox="0 0 21 21" width="124" height="124" shape-rendering="crispEdges" aria-label="Your QR code (drawn stand-in)"><g fill="#0C1226"><path d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z"/><g fill="#fff"><path d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z"/></g><path d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2zM9 0h2v2H9zM8 3h2v2H8zM11 4h2v2h-2zM9 8h3v2H9zM13 8h2v3h-2zM16 9h4v2h-4zM8 12h2v2H8zM11 11h2v3h-2zM14 13h3v2h-3zM18 14h3v2h-3zM9 16h2v3H9zM12 17h3v2h-3zM16 18h2v3h-2zM19 18h2v2h-2zM0 8h2v2H0zM3 9h3v2H3zM6 8h1v1H6z"/></g></svg></div>
+            <div class="fld" style="gap:10px"><span class="l">Your QR image</span><span class="small">cloudcadre-upi-qr.png · uploaded 3 Dec</span><button type="button" class="btn btn-line sm" style="justify-self:start">Replace image</button></div>
+          </div>
+          <div class="fld"><label for="u1">UPI ID <span class="hint">Shown under the QR</span></label><input class="in-t" id="u1" value="finopstrainings@upi"></div>
+          <div class="fld"><label for="u2">WhatsApp number for screenshots</label><input class="in-t" id="u2" value="+91 98765 00000"></div>
+          <div class="fld"><label for="u3">Note to students</label><textarea class="in-t area" id="u3" style="min-height:90px">Pay the exact amount, then upload the screenshot. We check payments every few hours.</textarea></div>
+        </form>
+      </div>
+      <div class="pn">
+        <div class="pn-h"><div><h2 class="h2">Cards and net banking</h2><p class="lead">Money goes into your own Razorpay account. Start in test mode and switch to live once a test payment works.</p></div><span class="chip quiet">Not set up</span></div>
+        <button type="button" class="btn btn-line">Connect Razorpay</button>
+        <p class="small" style="margin-top:14px">Until then, students at checkout see UPI only.</p>
+      </div>
+    </div>
+  </div>
+</div></main>
+</section>
+
+<!-- ================= Order ================= -->
+<section class="scr" id="s-order" data-screen="order" hidden>
+<main class="main"><div class="wrap">
+  <div class="crumb"><a href="#payments/orders">Orders</a><svg class="ico sep"><use href="#i-right"/></svg><span>CC-10470</span></div>
+  <div class="pt"><div><h1 class="h1">Order CC-10470</h1><p class="lead">Nikhil Rao · nikhil.rao@example.com · placed 3 Dec 2026</p></div><span class="chip ok" style="align-self:center"><i></i>Paid</span></div>
+  <div class="cols c2">
+    <div class="stack">
+      <div class="pn">
+        <div class="pn-h"><h2 class="h2">What they bought</h2></div>
+        <dl class="tot">
+          <div><dt>CloudCadre Elite Architect Program, Jan 2027 batch</dt><dd>₹85,000</dd></div>
+          <div><dt>Coupon ALUMNI5</dt><dd>−₹5,000</dd></div>
+          <div><dt style="color:var(--muted)">Includes GST</dt><dd style="color:var(--muted)">₹12,203</dd></div>
+          <div><dt>Total</dt><dd>₹80,000</dd></div>
+        </dl>
+      </div>
+      <div class="pn">
+        <div class="pn-h"><h2 class="h2">Payment</h2></div>
+        <dl class="kv">
+          <div><dt>Method</dt><dd>UPI, checked by hand</dd></div>
+          <div><dt>Reference</dt><dd>4182 9921 0033</dd></div>
+          <div><dt>Checked by</dt><dd>Anita Rao, 3 Dec, 4:02 pm</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="pn">
+      <div class="pn-h"><div><h2 class="h2">Give a refund</h2><p class="lead">The money goes back to the student's bank. Their access stays unless you remove it.</p></div></div>
+      <form class="form" onsubmit="return false">
+        <div class="fld"><label for="rf1">Amount to refund</label><input class="in-t" id="rf1" value="₹80,000"><span class="hint">Up to ₹80,000</span></div>
+        <div class="fld"><label for="rf2">Reason <span class="hint">Staff only</span></label><input class="in-t" id="rf2" placeholder="Why are you refunding this?"></div>
+        <div class="acts-row"><button class="btn btn-line" type="submit">Give refund</button></div>
+        <p class="small"><svg class="ico" style="display:inline;width:14px;height:14px;vertical-align:-2px"><use href="#i-lock"/></svg> Refunds need your security code. It is verified until 5:40 pm.</p>
+      </form>
+    </div>
+  </div>
+</div></main>
+</section>
+
+<!-- ================= Website ================= -->
+<section class="scr" id="s-website" data-screen="website" hidden>
+<main class="main"><div class="wrap">
+  <div class="pt"><div><h1 class="h1">Website</h1><p class="lead">Your academy's name and colours, as students see them.</p></div><a class="btn" href="#website">Save changes</a></div>
+  <div class="cols c2">
+    <div class="pn">
+      <form class="form" onsubmit="return false">
+        <div class="fld"><label for="w1">Academy name</label><input class="in-t" id="w1" value="FinOps Trainings"></div>
+        <div class="fld"><label for="w2">One-line description</label><input class="in-t" id="w2" placeholder="For example: Live cloud and FinOps training from Pune"><span class="hint">Shown under your name on the website</span></div>
+        <div class="f2">
+          <div class="fld"><label for="w3">Main colour</label><div class="swatch"><i style="background:#0057FB"></i><input class="in-t" id="w3" value="#0057FB"></div></div>
+          <div class="fld"><label for="w4">Highlight colour</label><div class="swatch"><i style="background:#00C8FF"></i><input class="in-t" id="w4" value="#00C8FF"></div></div>
+        </div>
+      </form>
+    </div>
+    <div>
+      <span class="label" style="display:block;margin-bottom:10px">Preview</span>
+      <div class="sitepre"><div class="bar0"><img src="../../apps/academy/public/cloudcadre/brand/finops-mark.webp" alt="">FinOps Trainings</div><div class="bd"><b>Become a cloud engineer in 4 months.</b><p>Live online classes, real cloud labs, mock interviews.</p><span>Join the program</span></div></div>
+    </div>
+  </div>
+</div></main>
+</section>
+
+<!-- ================= Security ================= -->
+<section class="scr" id="s-security" data-screen="security" hidden>
+<main class="main"><div class="wrap">
+  <div class="pt"><div><h1 class="h1">My security</h1><p class="lead">Changing prices, approving payments and giving or removing access needs a second check: a 6-digit code from an app on your phone.</p></div></div>
+  <div class="pn" style="max-width:720px">
+    <div data-sub="on">
+      <div class="pn-h"><h2 class="h2">Code from your phone</h2><span class="chip ok"><svg class="ico"><use href="#i-check"/></svg>On</span></div>
+      <p>The second check is on for your account. You entered your code at 4:40 pm; it works for one hour.</p>
+      <div class="acts-row" style="margin-top:18px"><a class="btn btn-line" href="#security/verify">Enter my code now</a></div>
+    </div>
+    <div data-sub="setup" hidden>
+      <div class="pn-h"><h2 class="h2">Turn on the second check</h2></div>
+      <div class="qrbox">
+        <div class="qr"><svg viewBox="0 0 21 21" width="124" height="124" shape-rendering="crispEdges" aria-label="Setup code (drawn stand-in)"><g fill="#0C1226"><path d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z"/><g fill="#fff"><path d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z"/></g><path d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2zM8 1h2v3H8zM11 2h2v2h-2zM9 6h3v2H9zM13 7h3v2h-3zM8 10h2v3H8zM12 10h3v2h-3zM16 11h3v2h-3zM10 14h3v2h-3zM14 15h2v3h-2zM18 15h3v2h-3zM9 18h3v3H9zM17 19h2v2h-2z"/></g></svg></div>
+        <ol class="stepl"><li>Open an authenticator app on your phone.</li><li>Scan this picture, or type the key <b>JBSW Y3DP EHPK</b>.</li><li>Type the 6-digit code it shows.</li></ol>
+      </div>
+      <form class="form" style="margin-top:22px" onsubmit="return false"><div class="fld"><span class="l">6-digit code</span><div class="code6"><input inputmode="numeric" maxlength="1" aria-label="Digit 1"><input inputmode="numeric" maxlength="1" aria-label="Digit 2"><input inputmode="numeric" maxlength="1" aria-label="Digit 3"><input inputmode="numeric" maxlength="1" aria-label="Digit 4"><input inputmode="numeric" maxlength="1" aria-label="Digit 5"><input inputmode="numeric" maxlength="1" aria-label="Digit 6"></div></div><div><button class="btn" type="submit">Turn on</button></div></form>
+    </div>
+    <div data-sub="verify" hidden>
+      <div class="pn-h"><h2 class="h2">Enter your code</h2></div>
+      <p>Type the 6-digit code from your authenticator app to continue.</p>
+      <form class="form" style="margin-top:18px" onsubmit="location.hash='security/on';return false"><div class="code6"><input inputmode="numeric" maxlength="1" aria-label="Digit 1"><input inputmode="numeric" maxlength="1" aria-label="Digit 2"><input inputmode="numeric" maxlength="1" aria-label="Digit 3"><input inputmode="numeric" maxlength="1" aria-label="Digit 4"><input inputmode="numeric" maxlength="1" aria-label="Digit 5"><input inputmode="numeric" maxlength="1" aria-label="Digit 6"></div><div><button class="btn" type="submit">Verify</button></div></form>
+    </div>
+  </div>
+</div></main>
+</section>
+
+</div></div></div>
+<script src="admin-v19.js"></script>
+</body>
+</html>

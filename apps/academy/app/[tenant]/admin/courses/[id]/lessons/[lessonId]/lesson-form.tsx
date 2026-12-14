@@ -46,7 +46,7 @@ export function LessonForm({ courseId, lessonId, v, children }: { courseId: stri
         {isVideo && v.canAddVideo && (
           <details className="rounded-[20px] bg-white ring-1 ring-border">
             <summary className="min-h-12 cursor-pointer content-center px-5 t-label !text-fg">
-              {v.type === 'video' ? 'Use a YouTube, Mux or other video link instead' : 'Use a Microsoft Teams link or a file on the video server instead'}
+              {v.type === 'video' ? 'Use a YouTube, Mux or other video link instead' : `Use Mux${v.videoFolder ? ', the video server' : ''} or a Microsoft Teams link instead`}
             </summary>
             <div className="grid gap-4 border-t border-border p-5">
               {v.type === 'video' ? (
@@ -60,11 +60,15 @@ export function LessonForm({ courseId, lessonId, v, children }: { courseId: stri
                     </Field>
                     <Field id="video_value" label="Link, ID or file name"><input id="video_value" name="video_value" className={input} autoComplete="off" /></Field>
                   </div>
-                  <label className="flex min-h-11 items-center gap-3 t-label !text-fg"><input type="checkbox" name="mux_signed" className="h-5 w-5" /> Mux playback uses a signed policy</label>
+                  <label className="flex min-h-11 items-center gap-3 t-label !text-fg"><input type="checkbox" name="mux_signed" defaultChecked className="h-5 w-5" /> Mux playback uses a signed policy</label>
                   <p className={hint}>A direct link must be https and end in .mp4, .webm or .m3u8.{v.videoFolder ? ` A server file must already be in the “${v.videoFolder}” folder.` : ''} Press Save topic to use it.</p>
                 </>
               ) : (
                 <>
+                  <Field id="mux_id" label="Mux playback ID" hint="Plays on your website, with notes and progress. Type the length in minutes on the right. Saving replaces the video." optional>
+                    <input id="mux_id" name="mux_id" className={input} autoComplete="off" />
+                  </Field>
+                  <label className="flex min-h-11 items-center gap-3 t-label !text-fg"><input type="checkbox" name="mux_signed" defaultChecked className="h-5 w-5" /> Mux playback uses a signed policy</label>
                   {v.videoFolder && (
                     <Field id="server_path" label="File already on the video server" hint={`The file's name in the “${v.videoFolder}” folder.`} optional>
                       <input id="server_path" name="server_path" className={input} autoComplete="off" placeholder="month-1/class-01.mp4" />

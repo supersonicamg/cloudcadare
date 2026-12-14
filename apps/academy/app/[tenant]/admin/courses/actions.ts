@@ -53,6 +53,19 @@ async function addServerVideo(a: Access, input: string, title: string): Promise<
   return error ? { error: message(error) } : { assetId: data.id }
 }
 
+/** A video from a pasted address: a YouTube link, a direct file link, or a Mux playback ID. */
+async function addPastedVideo(a: Access, kind: string, value: string, muxSigned: boolean, title: string): Promise<{ error: string } | { assetId: string }> {
+  const source = parseVideoSource(kind, value)
+  if (!source || source.provider === 'self_hosted') return { error: 'That video address is not valid for the type you chose. YouTube links, Mux playback IDs and direct https .mp4 or .m3u8 links work.' }
+  const { data, error } = await a.db.from('media_assets').insert({
+    tenant_id: a.bundle.tenant.id, kind: 'video', provider: source.provider, title, status: 'ready',
+    playback_id: 'playbackId' in source ? source.playbackId : null,
+    metadata: source.provider === 'external_url' ? { url: source.url } : source.provider === 'mux' && muxSigned ? { signed: true } : {},
+    uploaded_by: a.memberId,
+  }).select('id').single()
+  return error ? { error: message(error) } : { assetId: data.id }
+}
+
 const done = (a: Access) => updateTag(`tenant:${a.bundle.tenant.id}:catalog`)
 
 // ------------------------------------------------------------------ courses
@@ -309,36 +322,37 @@ export async function updateLesson(courseId: string, lessonId: string, _s: FormS
       if (!url.success) return { error: 'Enter a link that starts with https://' }
       patch.external_url = url.data
     } else if (lesson.type === 'live') {
-      // A class recording is the uploaded Teams video (the upload form attaches it), a file on our video server, or a
-      // Teams link typed here.
+      // A class recording is the uploaded Teams video (the upload form attaches it), a Mux video, a file on our video
+      // server, or a Teams link typed here.
       const link = String(form.get('recording_url') ?? '').trim()
       const file = String(form.get('server_path') ?? '').trim()
-      if (file) {
-        // The link box is prefilled with the saved link, so only a changed one counts as a second choice.
-        if (link && link !== lesson.external_url) return { error: 'Choose one: a file on the video server or a Teams link.' }
-        if (!isEnabled(a.bundle.features, 'content.video') || !can(a, 'content.upload')) return { error: 'You do not have permission to add videos.' }
-        const added = await addServerVideo(a, file, parsed.data.title)
+      const muxId = String(form.get('mux_id') ?? '').trim()
+      // The link box is prefilled with the saved link, so only a changed one counts as another choice.
+      const newLink = link && link !== lesson.external_url
+      if ([muxId, file, newLink].filter(Boolean).length > 1) return { error: 'Choose one: a Mux playback ID, a file on the video server or a Teams link.' }
+      // Any of them replaces the video, so each needs the same rights as adding one.
+      if ((muxId || file || link) && (!isEnabled(a.bundle.features, 'content.video') || !can(a, 'content.upload'))) return { error: 'You do not have permission to add videos.' }
+      const replaceVideo = async () => {
+        replacedAsset = lesson.media_asset_id
+        if (!replacedAsset) return
+        const { data: old } = await a.db.from('media_assets').select('storage_path').eq('id', replacedAsset).maybeSingle()
+        replacedFile = old?.storage_path ?? null
+      }
+      if (muxId || file) {
+        const added = muxId
+          ? await addPastedVideo(a, 'mux', muxId, form.get('mux_signed') === 'on', parsed.data.title)
+          : await addServerVideo(a, file, parsed.data.title)
         if ('error' in added) return added
         patch.external_url = null
         patch.completion_rule = { type: 'watch_pct', pct: 90 }
         patch.media_asset_id = added.assetId
-        replacedAsset = lesson.media_asset_id
-        if (replacedAsset) {
-          const { data: old } = await a.db.from('media_assets').select('storage_path').eq('id', replacedAsset).maybeSingle()
-          replacedFile = old?.storage_path ?? null
-        }
+        await replaceVideo()
       } else if (link) {
         if (link.length > 2000 || !isTeamsRecordingLink(link)) return { error: 'Paste the https share link from Microsoft Teams, Stream, SharePoint or OneDrive.' }
-        // It replaces any uploaded video, so it needs the same rights as adding one.
-        if (!isEnabled(a.bundle.features, 'content.video') || !can(a, 'content.upload')) return { error: 'You do not have permission to add videos.' }
         patch.external_url = link
         patch.completion_rule = { type: 'view' } // the video is not in our player, so opening it counts
         patch.media_asset_id = null
-        replacedAsset = lesson.media_asset_id
-        if (replacedAsset) {
-          const { data: old } = await a.db.from('media_assets').select('storage_path').eq('id', replacedAsset).maybeSingle()
-          replacedFile = old?.storage_path ?? null
-        }
+        await replaceVideo()
       } else if (!lesson.media_asset_id) {
         patch.external_url = null
         patch.completion_rule = { type: 'auto' }
@@ -348,23 +362,11 @@ export async function updateLesson(courseId: string, lessonId: string, _s: FormS
       if (value) {
         if (!isEnabled(a.bundle.features, 'content.video') || !can(a, 'content.upload')) return { error: 'You do not have permission to add videos.' }
         const kind = String(form.get('video_kind') ?? '')
-        if (kind === 'server') {
-          const added = await addServerVideo(a, value, parsed.data.title)
-          if ('error' in added) return added
-          patch.media_asset_id = added.assetId
-        } else {
-          const source = parseVideoSource(kind, value)
-          if (!source || source.provider === 'self_hosted') return { error: 'That video address is not valid for the type you chose. YouTube links, Mux playback IDs and direct https .mp4 or .m3u8 links work.' }
-          const signed = source.provider === 'mux' && form.get('mux_signed') === 'on'
-          const { data: asset, error } = await a.db.from('media_assets').insert({
-            tenant_id: a.bundle.tenant.id, kind: 'video', provider: source.provider, title: parsed.data.title, status: 'ready',
-            playback_id: 'playbackId' in source ? source.playbackId : null,
-            metadata: source.provider === 'external_url' ? { url: source.url } : signed ? { signed: true } : {},
-            uploaded_by: a.memberId,
-          }).select('id').single()
-          if (error) return { error: message(error) }
-          patch.media_asset_id = asset.id
-        }
+        const added = kind === 'server'
+          ? await addServerVideo(a, value, parsed.data.title)
+          : await addPastedVideo(a, kind, value, form.get('mux_signed') === 'on', parsed.data.title)
+        if ('error' in added) return added
+        patch.media_asset_id = added.assetId
         replacedAsset = lesson.media_asset_id
       }
     }

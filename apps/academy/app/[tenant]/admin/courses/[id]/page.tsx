@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { z } from 'zod'
-import { videoServerFromEnv, videoUploadDirFromEnv } from '@educore/core/media'
+import { recordingsConfig, recordingsTarget, videoServerFromEnv, videoUploadDirFromEnv } from '@educore/core/media'
 import { isEnabled } from '@educore/features'
 import { can, holds, requireAccess, type Access } from '@/lib/dal'
 import { money } from '@/lib/money'
@@ -10,6 +10,7 @@ import { Card, PageHeader, Tabs } from '../../_components/ui'
 import { ConfirmButton } from '../../_components/confirm'
 import { stopSelling } from '../actions'
 import { EditCourseForm, PriceForm } from '../forms'
+import { RecordingsPanel } from '../recordings-panel'
 import { contentsLine, type ItemKind } from '@/lib/topic-items'
 import { Glance, type Sale } from './glance'
 import { Outline, lacksContent, type LessonRow, type SectionRow } from './outline'
@@ -56,7 +57,13 @@ export default async function EditCourse({ params, searchParams }: PageProps<'/[
   const kinds = new Map<string, Partial<Record<ItemKind, number>>>()
   for (const r of resData.data ?? []) { const m = kinds.get(r.lesson_id) ?? {}; m[r.kind as ItemKind] = (m[r.kind as ItemKind] ?? 0) + 1; kinds.set(r.lesson_id, m) }
   const sectionIds = new Set(sections.map((s) => s.id))
-  const lessons: LessonRow[] = (lessonData.data ?? []).filter((l) => sectionIds.has(l.section_id)).map((l) => ({ ...l, contents: contentsLine(kinds.get(l.id)) }))
+  // Videos Mux is still preparing (imported recordings): they cannot be shown to students yet.
+  const mediaIds = (lessonData.data ?? []).filter((l) => !l.is_published && l.media_asset_id).map((l) => l.media_asset_id!)
+  const busy = mediaIds.length ? await a.db.from('media_assets').select('id').in('id', mediaIds).neq('status', 'ready') : { data: [] as { id: string }[] }
+  const preparing = new Set((busy.data ?? []).map((m) => m.id))
+  const recordings = recordingsConfig()
+  const showRecordings = recordings?.academy === a.bundle.tenant.slug && manage && can(a, 'content.upload') && isEnabled(a.bundle.features, 'content.video')
+  const lessons: LessonRow[] = (lessonData.data ?? []).filter((l) => sectionIds.has(l.section_id)).map((l) => ({ ...l, contents: contentsLine(kinds.get(l.id)), preparing: preparing.has(l.media_asset_id ?? '') }))
   const mode = tab === 'lessons' ? (query.show === 'empty' ? 'empty' : query.show === 'look' ? 'look' : null) : null
   const onlyEmpty = mode === 'empty'
 
@@ -96,7 +103,15 @@ export default async function EditCourse({ params, searchParams }: PageProps<'/[
             </Card>
           )}
           {tab === 'price' && <Price id={id} a={a} sale={sale} />}
-          {tab === 'lessons' && <Outline courseId={id} a={a} sections={sections} lessons={lessons} manage={manage} canUpload={canUpload} mode={mode} base={base} />}
+          {tab === 'lessons' && (
+            <div className="grid gap-5">
+              {showRecordings && !mode && (
+                <RecordingsPanel courseId={id} missing={recordings!.missing} target={recordingsTarget(course.settings)}
+                  months={sections.map((s) => ({ id: s.id, name: s.label ? `${s.label}: ${s.title}` : s.title }))} />
+              )}
+              <Outline courseId={id} a={a} sections={sections} lessons={lessons} manage={manage} canUpload={canUpload} mode={mode} base={base} />
+            </div>
+          )}
         </div>
       </div>
     </>

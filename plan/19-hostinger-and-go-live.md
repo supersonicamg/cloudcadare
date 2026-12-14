@@ -65,6 +65,16 @@ EDUCORE_DOMAIN_MAP={"finopstrainings.com":{"tenantId":"<uuid>","slug":"cloudcadr
 - `SITE_URL` decides canonical tags, the sitemap, share previews **and, since this change, every link inside emails and certificate verify links** (`tenantOrigin` in `apps/academy/lib/outbox.ts` now uses it). Without it those links would point at `cloudcadre.finopstrainings.com`, which nobody has set up.
 - Mux and video-server variables only if used. The nginx video service of 17 §8 cannot run on shared hosting; host videos on YouTube/Mux, or on the VPS at `videos.finopstrainings.com` (a DNS record at Namecheap, a separate service).
 
+### Class recordings from SharePoint (optional)
+
+Off until `RECORDINGS_SITE_URL` and `RECORDINGS_ACADEMY` are set. Then also add `MUX_TOKEN_ID` and `MUX_TOKEN_SECRET`, and check the three `AZURE_*` values and `CRON_SECRET` are there (`RECORDINGS_FOLDER` is optional). The Azure app needs the Graph application permission `Sites.Selected` with admin consent, plus `read` on that one site.
+
+1. Restart the app, open the course in admin, and under **Class recordings from SharePoint** choose the month and press **Turn on**. **Check now** imports at once (5 files a run).
+2. Schedule `GET https://<academy address>/api/cron/recordings` every 10 to 15 minutes with the header `Authorization: Bearer <CRON_SECRET>`.
+3. Each recording arrives as a topic hidden from students. Open it, watch it, press **Show**.
+
+What was imported is remembered on the video's row (`media_assets.metadata`), so replacing or deleting a topic does not bring the file back. Code: `packages/core/src/media/{recordings,sharepoint,mux-api}.ts` and `privileged/recordings.ts`.
+
 ## 5. Scheduled mail
 
 hPanel → **Advanced → Cron jobs**, every minute (if the plan limits frequency, every 5 minutes is acceptable):

@@ -9,6 +9,7 @@ import { VideoUploader } from '../../_components/video-uploader'
 import { deleteLesson, deleteSection, moveLesson, moveSection } from '../actions'
 import { AttachForm, type TopicChoice } from '../material-forms'
 import { clearNeedsLook } from '../resource-actions'
+import { setTopicShown } from '../recordings-actions'
 import { AddLessonForm, AddSectionForm, RenameSectionForm } from '../forms'
 import { Card, Empty } from '../../_components/ui'
 import { SubmitButton } from '@educore/ui/submit-button'
@@ -18,6 +19,8 @@ export interface LessonRow {
   id: string; section_id: string; title: string; type: string; duration_seconds: number | null; is_preview: boolean
   media_asset_id: string | null; external_url: string | null; written: string | null
   is_published: boolean; needs_look: boolean
+  /** Mux is still preparing this topic's video. */
+  preparing?: boolean
   /** "2 PDFs · 1 reading": the study material under the topic. */
   contents: string
 }
@@ -204,7 +207,13 @@ function Row({ courseId, l, no, manage, first, last, showMenu, parents }: { cour
           </p>
         </div>
         {l.needs_look && <span className="inline-flex shrink-0 items-center rounded-lg bg-tint-2 px-2.5 py-1 t-small !font-semibold !text-fg">Needs a look</span>}
-        {empty ? (
+        {l.preparing ? (
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-tint-2 px-2.5 py-1 t-small !font-semibold !text-fg"><Icon name="clock" className="h-4 w-4" /> Video being prepared</span>
+        ) : manage && !l.is_published && !empty ? (
+          <form action={setTopicShown.bind(null, courseId, l.id, true)} className="relative z-10 shrink-0">
+            <SubmitButton className="inline-flex h-11 items-center rounded-[10px] bg-primary px-4 text-[15px] font-semibold text-primary-fg" aria-label={`Show ${l.title} to students`} busyLabel="Showing…">Show</SubmitButton>
+          </form>
+        ) : empty ? (
           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-tint-2 px-2.5 py-1 t-small !font-semibold !text-fg">
             <Icon name="clock" className="h-4 w-4" /> {t.none}
           </span>
@@ -218,6 +227,7 @@ function Row({ courseId, l, no, manage, first, last, showMenu, parents }: { cour
                 <Link href={href} className={item}><Icon name="note" className="h-5 w-5 text-mute" /> Edit this topic</Link>
                 <Act action={moveLesson.bind(null, courseId, l.id, 'up')} label="Move up" name={`Move ${l.title} up`} icon="back" rotate="rotate-90" disabled={first} />
                 <Act action={moveLesson.bind(null, courseId, l.id, 'down')} label="Move down" name={`Move ${l.title} down`} icon="back" rotate="-rotate-90" disabled={last} />
+                {l.is_published && <Act action={setTopicShown.bind(null, courseId, l.id, false)} label="Hide from students" name={`Hide ${l.title} from students`} icon="back" rotate="" disabled={false} />}
                 {l.needs_look && <Act action={clearNeedsLook.bind(null, courseId, l.id)} label="Looks good" name={`Mark ${l.title} as checked`} icon="check" rotate="" disabled={false} />}
                 <ConfirmButton action={deleteLesson.bind(null, l.id)} label="Delete this topic" name={`Delete ${l.title}`} yes="Yes, delete the topic" question={`Delete “${l.title}”? Students will no longer see it.`} />
               </div>

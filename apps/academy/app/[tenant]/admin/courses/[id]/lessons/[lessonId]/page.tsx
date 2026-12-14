@@ -3,12 +3,15 @@ import { z } from 'zod'
 import { humanSize, resolvePlayback, videoServerFromEnv, videoUploadDirFromEnv } from '@educore/core/media'
 import { isEnabled } from '@educore/features'
 import { can, requireAccess } from '@/lib/dal'
-import { chipClass } from '@/lib/ui'
+import { buttonSm, chipClass } from '@/lib/ui'
 import { Card, Empty, PageHeader } from '../../../../_components/ui'
 import { FileDrop } from '../../../../_components/file-drop'
 import { VideoUploader } from '../../../../_components/video-uploader'
 import { LessonForm } from './lesson-form'
 import { StudyMaterial, type MaterialRow } from './study-material'
+import { SubmitButton } from '@educore/ui/submit-button'
+import { VideoPlayer } from '../../../../../learn/_components/video-player'
+import { setTopicShown } from '../../../recordings-actions'
 
 export const metadata = { title: 'Topic' }
 
@@ -27,7 +30,7 @@ export default async function EditLesson({ params }: PageProps<'/[tenant]/admin/
   const isVideo = l.type === 'video' || l.type === 'live'
   const isFile = l.type === 'pdf' || l.type === 'download'
   const { data: media } = l.media_asset_id
-    ? await a.db.from('media_assets').select('title, size_bytes').eq('id', l.media_asset_id).maybeSingle()
+    ? await a.db.from('media_assets').select('title, size_bytes, status').eq('id', l.media_asset_id).maybeSingle()
     : { data: null }
 
   const mayVideo = isEnabled(f, 'content.video') && can(a, 'content.upload')
@@ -56,7 +59,14 @@ export default async function EditLesson({ params }: PageProps<'/[tenant]/admin/
   return (
     <>
       <PageHeader title={l.title} back={{ href: base, label: 'Back to the curriculum' }}
-        lead={<span className="flex flex-wrap items-center gap-3"><span className={chipClass(hasContent ? 'ok' : 'warn')}>{hasContent ? 'Ready' : 'Needs content'}</span><span>{TYPE[l.type] ?? l.type}</span></span>} />
+        lead={<span className="flex flex-wrap items-center gap-3"><span className={chipClass(hasContent ? 'ok' : 'warn')}>{hasContent ? 'Ready' : 'Needs content'}</span><span>{TYPE[l.type] ?? l.type}</span>{!l.is_published && <span className={chipClass('quiet')}>Hidden from students</span>}</span>} />
+
+      {!l.is_published && hasContent && (!media || media.status === 'ready') && (
+        <form action={setTopicShown.bind(null, id, lessonId, true)} className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-tint-2 px-4 py-3">
+          <p className="t-label !text-fg">Students cannot see this topic yet. Check the video, then show it.</p>
+          <SubmitButton className={buttonSm} busyLabel="Showing…">Show to students</SubmitButton>
+        </form>
+      )}
 
       <LessonForm courseId={id} lessonId={lessonId} v={{
         title: l.title, summary: l.summary, type: l.type, completion: ((l.completion_rule ?? {}) as { type?: string }).type ?? 'auto', minutes: l.duration_seconds ? Math.round(l.duration_seconds / 60) : null,
@@ -71,10 +81,13 @@ export default async function EditLesson({ params }: PageProps<'/[tenant]/admin/
             <div className="grid gap-5">
               {playback?.kind === 'file' ? (
                 <video key={playback.src} src={playback.src} controls preload="metadata" className="aspect-video w-full rounded-2xl bg-black" />
+              ) : playback?.kind === 'hls' ? (
+                // Staff preview. Nothing is recorded as watched.
+                <VideoPlayer key={l.media_asset_id} playback={playback} lessonId={lessonId} startAt={0} completed={false} title={l.title} tracked={false} />
               ) : playback && playback.kind !== 'unavailable' ? (
                 <Empty icon="check" title="A video is added">It comes from {playback.kind === 'youtube' ? 'YouTube' : 'a streaming service'}. Open the lesson on your website to watch it.</Empty>
               ) : playback ? (
-                <Empty icon="info" title="The video cannot be played yet">Check the video settings for this academy.</Empty>
+                <Empty icon="info" title="The video cannot be played yet">{media?.status === 'processing' || media?.status === 'uploading' ? 'Mux is still preparing it. Press Check now on the course page in a few minutes.' : 'Check the video settings for this academy.'}</Empty>
               ) : l.external_url ? (
                 <Empty icon="link" title="This recording opens in Microsoft Teams">Students watch it there. Upload the video to play it on your website instead.</Empty>
               ) : null}

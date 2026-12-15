@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { inviteEmail, renderTemplate, safeDisplayName, textToHtml } from './render'
+import { inviteEmail, inviteFacts, renderTemplate, safeDisplayName, textToHtml } from './render'
 
 describe('renderTemplate', () => {
   it('fills known variables and blanks unknown ones', () => {
@@ -30,24 +30,43 @@ describe('inviteEmail', () => {
   const base = { academy: 'CloudCadre', course: 'CEAP', name: 'Asha Rao', email: 'asha+1@x.test', origin: 'https://a.test' }
   it('links to sign-up with the address filled in', () => {
     const m = inviteEmail(base)
-    expect(m.subject).toBe('You have access to CEAP')
-    expect(m.text).toContain('Hi Asha,')
+    expect(m.subject).toBe("You're in, Asha. Your access to CEAP is ready")
+    expect(m.html).toContain("You're in, Asha.")
     expect(m.text).toContain('https://a.test/signup?email=asha%2B1%40x.test')
     expect(m.html).toContain('href="https://a.test/signup?email=asha%2B1%40x.test"')
+  })
+  it('speaks as the organisation, never as one person', () => {
+    const m = inviteEmail(base)
+    expect(m.text).toContain('We have given you access to CEAP.')
+    expect(m.text).not.toMatch(/\bI\b/)
   })
   it('shows the address, the steps and one button, and still reads as plain text', () => {
     const m = inviteEmail(base)
     expect(m.html.match(/Create your account<\/a>/g)).toHaveLength(1)
     expect(m.html).toContain('asha+1@x.test')
-    expect(m.text).toContain('1. Create your account with this email address: asha+1@x.test')
+    expect(m.text).toContain('1. Create your account')
     expect(m.text).toContain('Log in with the same email: https://a.test/login')
   })
-  it('says "Hi there," when there is no name', () => {
-    expect(inviteEmail({ ...base, name: null }).text).toContain('Hi there,')
+  it('works without a name', () => {
+    const m = inviteEmail({ ...base, name: null })
+    expect(m.subject).toBe("You're in. Your access to CEAP is ready")
+    expect(m.text.startsWith("You're in.")).toBe(true)
   })
   it('escapes names and course titles in the HTML', () => {
     const m = inviteEmail({ ...base, name: '<img>', course: 'A <b> course' })
     expect(m.html).not.toContain('<img>')
     expect(m.html).not.toContain('<b>')
+  })
+})
+
+describe('inviteFacts', () => {
+  it('says no end date when there is none, and a date when there is', () => {
+    expect(inviteFacts({}).map((f) => f.title)).toEqual(['Nothing to pay', 'No end date'])
+    expect(inviteFacts({ expiresAt: '2027-07-31T18:29:59Z' })[1]!.title).toBe('Access until 31 Jul 2027')
+  })
+  it('adds delivery and lesson count only when known', () => {
+    const t = inviteFacts({ delivery: 'live', lessons: 21 }).map((f) => f.title)
+    expect(t).toEqual(['Nothing to pay', 'No end date', 'Live classes', '21 lessons'])
+    expect(inviteFacts({ delivery: 'unknown', lessons: 0 })).toHaveLength(2)
   })
 })

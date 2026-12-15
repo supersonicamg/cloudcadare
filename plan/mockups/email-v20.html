@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudCadre: invite email, four variants (email-v20)</title>
+<!--
+  INVITE EMAIL, round 1. This is the email people get when staff add them to the learner list (replaces the plain
+  version in packages/core/src/notifications/render.ts, `inviteEmail`).
+
+  Four different ideas, same job: get a person to sign up with THE listed address, because access is matched to it.
+    A  Pass         dark header + a pass card with the facts; strongest "you are in" feeling
+    B  Four months  shows the work: one drawing per month (guide plan/15 §3); strongest "what do I get" feeling
+    C  Three steps  the card-explainer look (INFOGRAPHIC-STYLE.md); strongest at "what do I do" and "what if I use another email"
+    D  A note       a first-person letter from the mentor; the most human, the least designed
+
+  How to read this page: the toolbar switches variant and width (Desktop 600 / Phone 375). Name and email can be
+  edited to test long values. The inbox row above the email is what the person sees before opening it.
+
+  BUILT FOR EMAIL, NOT FOR THE WEB (when one is picked I rebuild it as tables with inline styles in render.ts):
+  no gradients, no shadows, no overlapping layers, no flex-only layouts that matter, one filled button, no emoji.
+  Mail clients do not draw SVG, so every drawing here (icons, month drawings, logo) is exported as a PNG at 2x and
+  hosted at /cloudcadre/brand/... The drawings below are the source for that export.
+  Figtree shows in Apple Mail and iOS Mail; Gmail and Outlook fall back to Segoe UI / Helvetica / Arial.
+
+  PLACEHOLDERS (invented or unknown, replace before launch):
+  - mentor name, photo and WhatsApp number in variant D
+  - month drawings use plain text for AWS / Azure / GCP; the final PNGs use the real logos
+  - "34 labs", "2 mock interviews", "4 months" are the home page numbers (home-v15.html)
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{background:#D9DCE3;font-family:'Figtree',system-ui,sans-serif;color:#0C1226;-webkit-font-smoothing:antialiased}
+button,input{font:inherit}
+
+/* ---------- toolbar (not part of the email) ---------- */
+.bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #DFE3EC;padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.bar h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+.grp{display:flex;gap:6px;align-items:center}
+.grp>span{font-size:13px;color:#5D6479;margin-right:2px}
+.seg button{border:1.5px solid #0C1226;background:#fff;color:#0C1226;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:#0C1226;color:#fff}
+.bar input{border:1px solid #C9CFDC;border-radius:10px;padding:7px 10px;font-size:14px;width:150px}
+.bar input.em-in{width:250px}
+
+.stage{display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px 16px 60px}
+.inbox{width:var(--w,640px);max-width:100%;background:#fff;border:1px solid #DFE3EC;border-radius:12px;padding:12px 16px;display:flex;gap:12px;align-items:center;font-size:14px}
+.inbox img{width:36px;height:36px;border-radius:50%;flex:none}
+.inbox .tx{min-width:0;flex:1}
+.inbox b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inbox span{display:block;color:#5D6479;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inbox time{font-size:12px;color:#5D6479;flex:none}
+.inbox-cap{font-size:12px;color:#5D6479;margin:-10px 0 0}
+
+.frame{width:var(--w,640px);max-width:100%;container-type:inline-size;background:#fff;border:1px solid #C9CFDC;border-radius:12px;overflow:hidden}
+.v{display:none}
+.v.on{display:block}
+
+.notes{width:min(900px,100%);display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px}
+.note{background:#fff;border-radius:16px;padding:20px;font-size:15px;line-height:1.5;color:#3B4257}
+.note h2{margin:0 0 8px;font-size:17px;color:#0C1226}
+.note ul{margin:6px 0 0;padding-left:18px}
+.note pre{white-space:pre-wrap;background:#F4F6FA;border-radius:10px;padding:12px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#0C1226;margin:8px 0}
+.tag-ph{display:inline-block;background:#FFF0D6;color:#8A5200;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600}
+
+/* ---------- the emails ---------- */
+.em{--ink:#0C1226;--body:#3B4257;--muted:#5D6479;--acc:#0057FB;--sky:#EEF3FF;--paper:#F4F6FA;--rule:#DFE3EC;
+  font-family:'Figtree','Segoe UI',Helvetica,Arial,sans-serif;color:var(--body);font-size:16px;line-height:1.5}
+.em img,.em svg{display:block}
+.em h1,.em h2,.em h3,.em p{margin:0}
+.ico{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.logo{width:40px;height:40px;border-radius:10px}
+.btn{display:block;background:var(--acc);color:#fff;text-decoration:none;font-weight:600;font-size:17px;line-height:1;text-align:center;border-radius:999px;padding:18px 28px}
+.link{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.who{display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600;line-height:1.3}
+.who.you{background:#FFF0D6;color:#8A5200}.who.auto{background:#E6F8EE;color:#0B6B3A}
+.addr{border:2px dashed var(--acc);border-radius:14px;padding:14px 16px;text-align:center;font-weight:700;color:var(--ink);font-size:18px;overflow-wrap:anywhere;background:#fff}
+.fine{font-size:13px;line-height:1.5;color:var(--muted)}
+.foot{padding:20px 24px 28px;text-align:left}
+
+/* A: pass */
+.a{background:var(--paper)}
+.a .top{background:var(--ink);padding:28px 28px 34px}
+.a .logo{border:1px solid #2A3552}
+.a .brandrow{display:flex;align-items:center;gap:12px;color:#fff;font-weight:600;font-size:16px}
+.a h1{color:#fff;font-size:36px;line-height:1.15;font-weight:700;margin-top:26px;letter-spacing:-.01em}
+.a .top p{color:#B9C3DA;margin-top:10px;font-size:17px}
+.a .pad{padding:20px 16px 0}
+.a .pass{background:#fff;border:1px solid var(--rule);border-radius:20px;padding:22px}
+.a .facts{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.a .fact{display:flex;gap:12px;align-items:center;font-size:15px;line-height:1.35;color:var(--ink);font-weight:600}
+.a .fact i{width:42px;height:42px;border-radius:50%;background:var(--sky);color:var(--acc);display:grid;place-items:center;flex:none}
+.a .fact i .ico{width:22px;height:22px}
+.a .fact small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.a .cut{border-top:2px dashed var(--rule);margin:22px -22px;position:relative}
+.a .cut::before,.a .cut::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--paper);border:1px solid var(--rule)}
+.a .cut::before{left:-11px;clip-path:inset(0 0 0 50%)}
+.a .cut::after{right:-11px;clip-path:inset(0 50% 0 0)}
+.a .lbl{font-weight:600;color:var(--ink);font-size:15px;margin-bottom:8px}
+.a .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+.a .st{text-align:center;font-size:14px;line-height:1.35;color:var(--ink);font-weight:600}
+.a .st i{width:48px;height:48px;border-radius:50%;background:var(--sky);color:var(--acc);display:grid;place-items:center;margin:0 auto 8px}
+.a .st .who{margin-top:6px}
+.a .cta{margin-top:24px}
+.a .below{text-align:center;margin-top:16px;font-size:15px}
+
+/* B: four months */
+.b{background:#fff}
+.b .head{padding:24px 28px 0;display:flex;align-items:center;gap:12px;font-weight:700;font-size:16px;color:var(--ink)}
+.b .intro{padding:22px 28px 0}
+.b h1{font-size:34px;line-height:1.15;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.b .intro p{margin-top:10px;font-size:17px}
+.b .months{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:24px 20px 0}
+.b .mo{border:1px solid var(--rule);border-radius:16px;overflow:hidden;background:#fff}
+.b .mo .pic{background:var(--sky);padding:10px}
+.b .mo .pic svg{width:100%;height:auto}
+.b .mo .tx{padding:12px 14px 14px}
+.b .mo .k{font-size:13px;color:var(--muted)}
+.b .mo h3{font-size:16px;line-height:1.25;color:var(--ink);font-weight:700;margin:2px 0 4px}
+.b .mo p{font-size:13px;line-height:1.4;color:var(--muted)}
+.b .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:24px 28px 0;border-top:1.5px solid var(--ink)}
+.b .nums div{padding:14px 10px 0 0;border-left:0;font-size:13px;line-height:1.35;color:var(--muted)}
+.b .nums b{display:block;font-size:30px;line-height:1.1;color:var(--acc);font-weight:700}
+.b .join{margin:26px 20px 0;background:var(--sky);border-radius:20px;padding:22px}
+.b .join h2{font-size:20px;color:var(--ink);line-height:1.25}
+.b .join p{margin:6px 0 16px;font-size:15px}
+.b .join .btn{margin-top:16px}
+.b .join .addr{background:#fff}
+
+/* C: three steps (card explainer) */
+.c{background:#EEF3FF}
+.c .hd{background:var(--ink);text-align:center;padding:26px 24px 30px}
+.c .pill{display:inline-flex;align-items:center;gap:10px;background:#fff;color:var(--ink);border-radius:999px;padding:7px 16px 7px 8px;font-weight:700;font-size:15px}
+.c .pill .logo{width:28px;height:28px;border-radius:8px}
+.c h1{color:#fff;font-size:34px;line-height:1.15;font-weight:700;margin:22px auto 0;max-width:520px;text-wrap:balance;letter-spacing:-.01em}
+.c .hd p{color:#B9C3DA;margin-top:10px;font-size:17px}
+.c .body{padding:16px 16px 0}
+.c .card{background:#fff;border-radius:22px;padding:20px;margin-top:12px}
+.c .flow{display:grid;grid-template-columns:1fr 26px 1fr 26px 1fr;align-items:start;gap:4px}
+.c .nd{text-align:center;font-size:14px;font-weight:700;color:var(--ink);line-height:1.3}
+.c .nd .tile{width:64px;height:64px;border-radius:18px;background:#F4F7FF;color:var(--acc);display:grid;place-items:center;margin:0 auto 8px;position:relative}
+.c .nd .tile .ico{width:30px;height:30px;stroke-width:1.8}
+.c .nd .tile b{position:absolute;top:-7px;left:-7px;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;border:2px solid #fff;font-size:12px;display:grid;place-items:center}
+.c .nd .who{margin-top:6px}
+.c .go{height:64px;display:grid;place-items:center;color:var(--acc)}
+.c .go .ico{width:20px;height:20px}
+.c .card h2{font-size:20px;color:var(--ink);line-height:1.25;margin-bottom:12px}
+.c .way{display:flex;align-items:center;gap:12px;border-radius:14px;padding:12px 14px;margin-top:10px;font-size:15px;line-height:1.35;font-weight:600;color:var(--ink)}
+.c .way .mk{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none;margin-left:auto}
+.c .way .mk .ico{width:16px;height:16px;stroke-width:3}
+.c .good{background:#E6F8EE}.c .good .mk{background:#12894A}
+.c .bad{background:#FFF0EE}.c .bad .mk{background:#C8392B}
+.c .way small{display:block;font-weight:400;color:var(--body);font-size:13px}
+.c .cta{padding:18px 16px 0}
+.c .foot{padding-top:16px}
+
+/* D: a note */
+.d{background:var(--paper);padding:20px 16px 8px}
+.d .hdr{display:flex;align-items:center;gap:10px;padding:4px 8px 14px;font-weight:700;color:var(--ink);font-size:15px}
+.d .hdr .logo{width:32px;height:32px;border-radius:8px}
+.d .letter{background:#fff;border:1px solid var(--rule);border-radius:20px;padding:28px 26px}
+.d .me{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.d .ph{width:52px;height:52px;border-radius:50%;background:var(--sky);color:var(--acc);display:grid;place-items:center;flex:none}
+.d .me b{display:block;color:var(--ink);font-size:16px;line-height:1.2}
+.d .me span{font-size:13px;color:var(--muted)}
+.d h1{font-size:28px;line-height:1.2;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.d p{margin-top:12px}
+.d .tl{margin:22px 0 6px;position:relative}
+.d .tl::before{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:2px;background:#C9D6F5}
+.d .row{display:flex;gap:14px;align-items:flex-start;position:relative;padding-bottom:16px}
+.d .row:last-child{padding-bottom:0}
+.d .row .n{width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center;flex:none;position:relative}
+.d .row.fin .n{background:#0B8A4F}
+.d .row div{padding-top:2px;color:var(--ink);font-weight:600;font-size:16px;line-height:1.4}
+.d .row div span{display:block;font-weight:400;color:var(--body);font-size:15px}
+.d .addr{margin-top:6px;font-size:16px;text-align:left;padding:10px 12px;display:inline-block;max-width:100%}
+.d .cta{margin-top:22px}
+.d .btn{display:inline-block}
+.d .sign{margin-top:22px;color:var(--ink)}
+.d .help{margin-top:18px;border-top:1px solid var(--rule);padding-top:14px;font-size:14px;color:var(--muted)}
+
+/* phone: container query here; in the real email this is @media (max-width:480px) in a <style> block */
+@container (max-width:480px){
+  .a h1,.b h1,.c h1{font-size:28px}
+  .a .facts{grid-template-columns:1fr}
+  .a .top,.b .intro,.b .head{padding-left:20px;padding-right:20px}
+  .a .steps{gap:6px}.a .st{font-size:13px}
+  .b .months{grid-template-columns:1fr;padding:20px 12px 0;gap:10px}
+  .b .nums{margin:20px 20px 0}
+  .b .join{margin:22px 12px 0;padding:18px}
+  .c .flow{grid-template-columns:1fr 18px 1fr 18px 1fr}
+  .c .nd{font-size:13px}.c .nd .tile{width:56px;height:56px}
+  .d .letter{padding:22px 18px}.d h1{font-size:25px}
+  .btn{padding:17px 20px}
+}
+</style>
+</head>
+<body>
+
+<!-- icons (24 grid, 2px stroke, round ends). In the email they are exported as PNG. -->
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-inf" viewBox="0 0 24 24"><path d="M12 12c-2-2.5-4-4-6-4a4 4 0 0 0 0 8c2 0 4-1.5 6-4zm0 0c2 2.5 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.5-6 4z"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3z"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+</svg>
+
+<!-- month drawings (260 x 120). Flat colours from the guide; exported as PNG for the email. -->
+<svg style="display:none" aria-hidden="true" font-family="Figtree,Segoe UI,Arial,sans-serif">
+  <symbol id="m1" viewBox="0 0 260 120">
+    <g stroke="#0057FB" stroke-width="2" fill="none"><path d="M96 60H74M96 60l-18-30M96 60l-18 30"/></g>
+    <rect x="96" y="40" width="68" height="40" rx="10" fill="#0057FB"/><text x="130" y="65" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">One app</text>
+    <g font-size="13" font-weight="700" text-anchor="middle">
+      <rect x="14" y="14" width="64" height="30" rx="8" fill="#FFF1DB"/><text x="46" y="34" fill="#7A4A00">AWS</text>
+      <rect x="14" y="45" width="64" height="30" rx="8" fill="#E3F0FB"/><text x="46" y="65" fill="#0B4F8A">Azure</text>
+      <rect x="14" y="76" width="64" height="30" rx="8" fill="#E4F3E8"/><text x="46" y="96" fill="#1B6B36">Google</text>
+    </g>
+    <g stroke="#0057FB" stroke-width="2" fill="none"><path d="M164 60h22"/></g>
+    <circle cx="214" cy="60" r="26" fill="#E2F6EB"/><path d="m202 60 8 8 15-17" stroke="#0B8A4F" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="m2" viewBox="0 0 260 120">
+    <rect x="14" y="14" width="232" height="92" rx="12" fill="#fff"/>
+    <g font-size="12" fill="#5D6479"><text x="28" y="36">Before</text><text x="28" y="62">After</text></g>
+    <rect x="76" y="24" width="158" height="16" rx="8" fill="#E3E8F3"/><rect x="76" y="24" width="158" height="16" rx="8" fill="#FFF4E5"/><rect x="76" y="24" width="158" height="16" rx="8" fill="#B54708"/>
+    <rect x="76" y="50" width="158" height="16" rx="8" fill="#E3E8F3"/><rect x="76" y="50" width="84" height="16" rx="8" fill="#0057FB"/>
+    <rect x="28" y="78" width="204" height="22" rx="11" fill="#E2F6EB"/><text x="130" y="94" font-size="12" font-weight="700" fill="#0B6B3D" text-anchor="middle">You save ₹59,500 a month</text>
+  </symbol>
+  <symbol id="m3" viewBox="0 0 260 120">
+    <g stroke="#0057FB" stroke-width="2"><path d="M62 52h18M122 52h18M182 52h18"/></g>
+    <g font-size="12" font-weight="700" text-anchor="middle">
+      <rect x="10" y="34" width="52" height="36" rx="10" fill="#fff" stroke="#DFE3EC"/><text x="36" y="57" fill="#0C1226">Code</text>
+      <rect x="80" y="34" width="42" height="36" rx="10" fill="#fff" stroke="#DFE3EC"/><text x="101" y="57" fill="#0C1226">Build</text>
+      <rect x="140" y="34" width="42" height="36" rx="10" fill="#fff" stroke="#DFE3EC"/><text x="161" y="57" fill="#0C1226">Test</text>
+      <rect x="200" y="34" width="50" height="36" rx="10" fill="#0057FB"/><text x="225" y="57" fill="#fff">K8s</text>
+    </g>
+    <g fill="#0B8A4F"><circle cx="101" cy="84" r="7"/><circle cx="161" cy="84" r="7"/><circle cx="225" cy="84" r="7"/></g>
+    <g stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="m97.5 84 3 3 5-6M157.5 84l3 3 5-6M221.5 84l3 3 5-6"/></g>
+    <rect x="62" y="98" width="136" height="14" rx="7" fill="#E2F6EB"/><text x="130" y="109" font-size="11" font-weight="700" fill="#0B6B3D" text-anchor="middle">Every step passed</text>
+  </symbol>
+  <symbol id="m4" viewBox="0 0 260 120">
+    <rect x="22" y="12" width="150" height="96" rx="12" fill="#fff" stroke="#DFE3EC"/>
+    <rect x="36" y="26" width="70" height="10" rx="5" fill="#0C1226"/>
+    <rect x="36" y="46" width="118" height="8" rx="4" fill="#E3E8F3"/><rect x="36" y="62" width="96" height="8" rx="4" fill="#E3E8F3"/>
+    <rect x="36" y="80" width="34" height="18" rx="6" fill="#E5EDFF"/><rect x="76" y="80" width="34" height="18" rx="6" fill="#E3F0FB"/><rect x="116" y="80" width="34" height="18" rx="6" fill="#E4F3E8"/>
+    <circle cx="206" cy="44" r="16" fill="#E5EDFF"/><circle cx="206" cy="38" r="6" fill="#0057FB"/><path d="M194 56a12 12 0 0 1 24 0" fill="#0057FB"/>
+    <rect x="182" y="72" width="68" height="34" rx="10" fill="#E2F6EB"/><text x="216" y="86" font-size="10" font-weight="700" fill="#0B6B3D" text-anchor="middle">Ready for</text><text x="216" y="98" font-size="10" font-weight="700" fill="#0B6B3D" text-anchor="middle">interviews</text>
+  </symbol>
+</svg>
+
+<header class="bar">
+  <h1>Invite email · email-v20</h1>
+  <div class="grp seg" id="vs"><span>Variant</span>
+    <button data-v="a" aria-pressed="true">A Pass</button>
+    <button data-v="b" aria-pressed="false">B Four months</button>
+    <button data-v="c" aria-pressed="false">C Three steps</button>
+    <button data-v="d" aria-pressed="false">D A note</button>
+  </div>
+  <div class="grp seg" id="ws"><span>Width</span>
+    <button data-w="640" aria-pressed="true">Desktop</button>
+    <button data-w="375" aria-pressed="false">Phone</button>
+  </div>
+  <div class="grp"><span>Name</span><input id="nm" value="Pooja Patil" aria-label="Name"></div>
+  <div class="grp"><span>Email</span><input id="ad" class="em-in" value="patilpooja2523@gmail.com" aria-label="Email"></div>
+</header>
+
+<main class="stage">
+  <div class="inbox" aria-label="How it looks in an inbox">
+    <img src="../../apps/academy/public/cloudcadre/brand/icon-192.png" alt="">
+    <div class="tx"><b>FinOps Trainings by CloudCadre</b><span id="subj"></span><span id="pre" style="font-size:13px"></span></div>
+    <time>9:41</time>
+  </div>
+  <p class="inbox-cap">What the person sees before they open it. The first line after the subject is the hidden preview text.</p>
+
+  <div class="frame" id="frame">
+
+  <!-- ============ A · Pass ============ -->
+  <div class="em a v on" data-v="a" data-subject="You're in, {first}. Your CEAP access is ready" data-pre="There is nothing to pay. Sign up with this email and your course opens.">
+    <div class="top">
+      <div class="brandrow"><img class="logo" src="../../apps/academy/public/cloudcadre/brand/icon-192.png" alt="">FinOps Trainings by CloudCadre</div>
+      <h1>You're in, <span data-first></span>.</h1>
+      <p>I have given you access to the CloudCadre Elite Architect Program.</p>
+    </div>
+    <div class="pad">
+      <div class="pass">
+        <div class="facts">
+          <div class="fact"><i><svg class="ico"><use href="#i-wallet"/></svg></i><span>Nothing to pay<small>Your seat is covered</small></span></div>
+          <div class="fact"><i><svg class="ico"><use href="#i-inf"/></svg></i><span>No end date<small>Your access does not expire</small></span></div>
+          <div class="fact"><i><svg class="ico"><use href="#i-video"/></svg></i><span>4 months, live online<small>With recordings to replay</small></span></div>
+          <div class="fact"><i><svg class="ico"><use href="#i-flag"/></svg></i><span>34 labs, 1 capstone<small>A mentor checks your work</small></span></div>
+        </div>
+        <div class="cut"></div>
+        <p class="lbl">Sign up with exactly this email</p>
+        <div class="addr" data-email></div>
+        <p class="fine" style="margin-top:8px">Your access is matched to this address. Another address will not open the course.</p>
+        <div class="steps">
+          <div class="st"><i><svg class="ico"><use href="#i-mail"/></svg></i>Create your account<br><span class="who you">You</span></div>
+          <div class="st"><i><svg class="ico"><use href="#i-code"/></svg></i>Enter the 6-digit code<br><span class="who you">You</span></div>
+          <div class="st"><i><svg class="ico"><use href="#i-book"/></svg></i>Your course opens<br><span class="who auto">Automatic</span></div>
+        </div>
+        <div class="cta"><a class="btn" href="#">Create your account</a></div>
+        <p class="below">Already have an account? <a class="link" href="#">Log in</a> with the same email.</p>
+      </div>
+    </div>
+    <div class="foot fine">You got this because FinOps Trainings by CloudCadre added <span data-email></span> to its learner list. If you did not expect it, you can ignore this email. Nothing happens until you create an account.</div>
+  </div>
+
+  <!-- ============ B · Four months ============ -->
+  <div class="em b v" data-v="b" data-subject="You have access to the CloudCadre Elite Architect Program" data-pre="Four months, 34 labs, nothing to pay. Create your account to start.">
+    <div class="head"><img class="logo" src="../../apps/academy/public/cloudcadre/brand/icon-192.png" alt="">FinOps Trainings by CloudCadre</div>
+    <div class="intro">
+      <h1>Your four months start here, <span data-first></span></h1>
+      <p>I have given you access to the CloudCadre Elite Architect Program. There is nothing to pay.</p>
+    </div>
+    <div class="months">
+      <div class="mo"><div class="pic"><svg viewBox="0 0 260 120"><use href="#m1"/></svg></div><div class="tx"><span class="k">Month 1 · 12 labs</span><h3>One app on three clouds</h3><p>You build: one web app on AWS, Azure and Google Cloud</p></div></div>
+      <div class="mo"><div class="pic"><svg viewBox="0 0 260 120"><use href="#m2"/></svg></div><div class="tx"><span class="k">Month 2 · 8 labs</span><h3>A smaller cloud bill</h3><p>You build: a cost review of a real bill</p></div></div>
+      <div class="mo"><div class="pic"><svg viewBox="0 0 260 120"><use href="#m3"/></svg></div><div class="tx"><span class="k">Month 3 · 14 labs</span><h3>Code to Kubernetes</h3><p>You build: a pipeline from code to Kubernetes</p></div></div>
+      <div class="mo"><div class="pic"><svg viewBox="0 0 260 120"><use href="#m4"/></svg></div><div class="tx"><span class="k">Month 4 · Capstone</span><h3>Design it, defend it</h3><p>You build: a capstone, then two mock interviews</p></div></div>
+    </div>
+    <div class="nums">
+      <div><b>4</b>months, live online</div>
+      <div><b>34</b>labs a mentor checks</div>
+      <div><b>₹0</b>to pay for you</div>
+    </div>
+    <div class="join">
+      <h2>Create your account with this email</h2>
+      <p>You will get a 6-digit code. Enter it and the course opens.</p>
+      <div class="addr" data-email></div>
+      <a class="btn" href="#">Create your account</a>
+    </div>
+    <div class="foot fine">Already have an account? <a class="link" href="#">Log in</a> with the same email.<br><br>You got this because FinOps Trainings by CloudCadre added <span data-email></span> to its learner list. If you did not expect it, you can ignore this email.</div>
+  </div>
+
+  <!-- ============ C · Three steps ============ -->
+  <div class="em c v" data-v="c" data-subject="Open your CEAP access in 3 steps" data-pre="Use this exact email. It takes two minutes and there is nothing to pay.">
+    <div class="hd">
+      <span class="pill"><img class="logo" src="../../apps/academy/public/cloudcadre/brand/icon-192.png" alt="">FinOps Trainings by CloudCadre</span>
+      <h1>Open your course in 3 steps</h1>
+      <p>I added you to CEAP, <span data-first></span>. There is nothing to pay.</p>
+    </div>
+    <div class="body">
+      <div class="card">
+        <div class="flow">
+          <div class="nd"><div class="tile"><b>1</b><svg class="ico"><use href="#i-mail"/></svg></div>Sign up<br><span class="who you">You</span></div>
+          <div class="go"><svg class="ico"><use href="#i-next"/></svg></div>
+          <div class="nd"><div class="tile"><b>2</b><svg class="ico"><use href="#i-code"/></svg></div>Enter the code<br><span class="who you">You</span></div>
+          <div class="go"><svg class="ico"><use href="#i-next"/></svg></div>
+          <div class="nd"><div class="tile" style="background:#0057FB;color:#fff"><b style="background:#0B8A4F">3</b><svg class="ico"><use href="#i-book"/></svg></div>Course opens<br><span class="who auto">Automatic</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Use this exact email</h2>
+        <div class="addr" data-email></div>
+        <div class="way good"><span>Sign up with this address<small>The course opens when you enter the code</small></span><span class="mk"><svg class="ico"><use href="#i-check"/></svg></span></div>
+        <div class="way bad"><span>Sign up with a different address<small>Nothing opens. Write to me and I will fix it</small></span><span class="mk"><svg class="ico"><use href="#i-x"/></svg></span></div>
+      </div>
+    </div>
+    <div class="cta"><a class="btn" href="#">Create your account</a></div>
+    <div class="foot fine">Already have an account? <a class="link" href="#">Log in</a> with the same email.<br><br>You got this because FinOps Trainings by CloudCadre added <span data-email></span> to its learner list. If you did not expect it, you can ignore this email.</div>
+  </div>
+
+  <!-- ============ D · A note ============ -->
+  <div class="em d v" data-v="d" data-subject="{first}, I've added you to CEAP" data-pre="There is nothing to pay. Here is how to get in.">
+    <div class="hdr"><img class="logo" src="../../apps/academy/public/cloudcadre/brand/icon-192.png" alt="">FinOps Trainings by CloudCadre</div>
+    <div class="letter">
+      <div class="me"><div class="ph"><svg class="ico" style="width:26px;height:26px"><use href="#i-user"/></svg></div><div><b>[Mentor name]</b><span>Your mentor at CloudCadre</span></div></div>
+      <h1>Hi <span data-first></span>, you are in.</h1>
+      <p>I have added you to the CloudCadre Elite Architect Program. There is nothing to pay. This is how you get in:</p>
+      <div class="tl">
+        <div class="row"><span class="n">1</span><div>Create your account<span>Use this exact email, so I can match you to the list:</span><div class="addr" data-email></div></div></div>
+        <div class="row"><span class="n">2</span><div>Enter the 6-digit code<span>It arrives in your inbox within a minute.</span></div></div>
+        <div class="row fin"><span class="n"><svg class="ico" style="width:16px;height:16px;stroke-width:3"><use href="#i-check"/></svg></span><div>Your course opens<span>Start with Month 1.</span></div></div>
+      </div>
+      <div class="cta"><a class="btn" href="#">Create your account</a></div>
+      <p class="fine" style="margin-top:14px">Already have an account? <a class="link" href="#">Log in</a> with the same email.</p>
+      <p class="sign">See you in class,<br><b>[Mentor name]</b></p>
+      <p class="help">Stuck on a step? WhatsApp me on [number].</p>
+    </div>
+    <div class="foot fine">You got this because FinOps Trainings by CloudCadre added <span data-email></span> to its learner list. If you did not expect it, you can ignore this email.</div>
+  </div>
+
+  </div>
+
+  <section class="notes" id="notes">
+    <div class="note"><h2>What each one is for</h2>
+      <ul>
+        <li><b>A Pass.</b> The "you are in" moment. Four facts in a card, the email in a dashed box, three steps with who does what. Best if you want it to feel like something was given to them.</li>
+        <li><b>B Four months.</b> Shows what they will build, one drawing per month, so the email also sells the first week. Longest of the four.</li>
+        <li><b>C Three steps.</b> The card-explainer look. The right-versus-wrong rows answer the one thing that goes wrong: signing up with another email.</li>
+        <li><b>D A note.</b> First person, one column, almost no decoration. Most likely to be read to the end, and the only one where a reply or WhatsApp feels natural. Needs a real name and photo.</li>
+      </ul>
+      <p style="margin-top:10px">My pick is <b>A for the first mail, with C's right-versus-wrong rows added</b>. It carries the most useful information with the least reading.</p>
+    </div>
+    <div class="note"><h2>Pictures</h2>
+      <p>I drew all the pictures in code, so nothing is blocked on you: the icons, the four month drawings and the pass card. I export them to PNG when you pick a variant. They use only the colours from the guide.</p>
+      <p style="margin-top:8px"><b>Only one thing needs a real image.</b> Variant D wants a real photo of the mentor (<span class="tag-ph">placeholder</span> circle here). The guide bans AI faces, so please use a real one.</p>
+      <p style="margin-top:8px">If you still want a ChatGPT picture, this is the one that fits the guide (an optional wide banner for the top of A or B):</p>
+      <pre>Flat vector illustration, 1200x480, no text, no people. A single laptop screen showing three simple cloud shapes connected by thin lines to one blue app block. Solid flat colours only: navy #0C1226, blue #0057FB, light blue #EEF3FF, white. Straight edges, no gradients, no glow, no shadows, no 3D, no swooshes. Plenty of empty space on the left.</pre>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s) }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)) }
+  var state = { v: 'a', w: '640' }
+  var nm = $('#nm'), ad = $('#ad')
+  function render() {
+    var full = nm.value.trim(), first = full.split(/\s+/)[0] || 'there'
+    $$('[data-first]').forEach(function (e) { e.textContent = first })
+    $$('[data-email]').forEach(function (e) { e.textContent = ad.value.trim() })
+    $$('.v').forEach(function (e) { e.classList.toggle('on', e.dataset.v === state.v) })
+    $$('#vs button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === state.v) })
+    $$('#ws button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.w === state.w) })
+    document.documentElement.style.setProperty('--w', state.w + 'px')
+    var cur = $('.v.on')
+    $('#subj').textContent = cur.dataset.subject.replace('{first}', first)
+    $('#pre').textContent = cur.dataset.pre
+    history.replaceState(null, '', '#v=' + state.v + '&w=' + state.w)
+  }
+  $('#vs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { state.v = b.dataset.v; render() } })
+  $('#ws').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { state.w = b.dataset.w; render() } })
+  nm.addEventListener('input', render); ad.addEventListener('input', render)
+  var m = /v=([a-d])/.exec(location.hash), w = /w=(\d+)/.exec(location.hash)
+  if (m) state.v = m[1]; if (w) state.w = w[1]
+  render()
+})()
+</script>
+</body>
+</html>

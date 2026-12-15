@@ -35,6 +35,16 @@ describe('inviteEmail', () => {
     expect(m.text).toContain('https://a.test/signup?email=asha%2B1%40x.test')
     expect(m.html).toContain('href="https://a.test/signup?email=asha%2B1%40x.test"')
   })
+  it('shows the address, the steps and one button, and still reads as plain text', () => {
+    const m = inviteEmail(base)
+    expect(m.html.match(/Create your account<\/a>/g)).toHaveLength(1)
+    expect(m.html).toContain('asha+1@x.test')
+    expect(m.text).toContain('1. Create your account with this email address: asha+1@x.test')
+    expect(m.text).toContain('Log in with the same email: https://a.test/login')
+  })
+  it('says "Hi there," when there is no name', () => {
+    expect(inviteEmail({ ...base, name: null }).text).toContain('Hi there,')
+  })
   it('escapes names and course titles in the HTML', () => {
     const m = inviteEmail({ ...base, name: '<img>', course: 'A <b> course' })
     expect(m.html).not.toContain('<img>')

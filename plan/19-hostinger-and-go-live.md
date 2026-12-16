@@ -67,7 +67,7 @@ EDUCORE_DOMAIN_MAP={"finopstrainings.com":{"tenantId":"<uuid>","slug":"cloudcadr
 
 ### Class recordings from SharePoint (optional)
 
-Off until `RECORDINGS_SITE_URL` and `RECORDINGS_ACADEMY` are set. Then also add `MUX_TOKEN_ID` and `MUX_TOKEN_SECRET`, and check the three `AZURE_*` values and `CRON_SECRET` are there (`RECORDINGS_FOLDER` is optional). The Azure app needs the Graph application permission `Sites.Selected` with admin consent, plus `read` on that one site.
+Off until `RECORDINGS_SITE_URL` and `RECORDINGS_ACADEMY` are set. Then also add `MUX_TOKEN_ID` and `MUX_TOKEN_SECRET`, and check `CRON_SECRET` is there (`RECORDINGS_FOLDER` is optional). The Microsoft app needs the Graph application permission `Sites.Selected` with admin consent plus `read` on that one site, or `Sites.Read.All`. If it is not the app in `AZURE_*` (recordings in another Microsoft 365 tenant), set all three `RECORDINGS_AZURE_*`. A OneDrive works too: use `https://<tenant>-my.sharepoint.com/personal/<user>` as the site and always set `RECORDINGS_FOLDER`.
 
 1. Restart the app, open the course in admin, and under **Class recordings from SharePoint** choose the month and press **Turn on**. **Check now** imports at once (5 files a run).
 2. Schedule `GET https://<academy address>/api/cron/recordings` every 10 to 15 minutes with the header `Authorization: Bearer <CRON_SECRET>`.

@@ -2,7 +2,7 @@ import 'server-only'
 import { getPlane } from '@educore/auth'
 import { createPrivilegedDb } from '@educore/auth/privileged'
 import { MuxError, muxClient } from '../mux-api'
-import { pickNewRecordings, recordingKey, recordingTitle, recordingsConfig, recordingsTarget, type KnownRecording, type RecordingFile } from '../recordings'
+import { pickNewRecordings, recordingKey, recordingTitle, recordingsAzure, recordingsConfig, recordingsTarget, type KnownRecording, type RecordingFile } from '../recordings'
 import { GraphError, sharePointClient } from '../sharepoint'
 
 // THE RECORDINGS IMPORT. It runs without a signed-in user (scheduler, or a staff button that has already checked the
@@ -37,8 +37,8 @@ export function importRecordings(tenant: { id: string; slug: string }): Promise<
 
 function words(e: unknown): string {
   if (e instanceof GraphError) {
-    if (e.status === 401) return 'Microsoft sign-in failed. Check the AZURE settings; the client secret may have expired.'
-    if (e.status === 403) return 'Microsoft refused access to the site. Check the Sites.Selected permission and the app’s read access to this site.'
+    if (e.status === 401) return 'Microsoft sign-in failed. Check the RECORDINGS_AZURE (or AZURE) settings; the client secret may have expired.'
+    if (e.status === 403) return 'Microsoft refused access to the site. Check the app’s Microsoft Graph permission, its admin consent and its access to this site.'
     if (e.status === 404) return 'The SharePoint site or folder was not found. Check RECORDINGS_SITE_URL and RECORDINGS_FOLDER.'
     return `Microsoft did not answer properly (${e.status}). Try again later.`
   }
@@ -95,7 +95,7 @@ async function runImport(tenant: { id: string; slug: string }): Promise<ImportRe
     if (!section.data) return { ...report, ok: false, error: 'The month chosen for new recordings was deleted. Choose another.' }
 
     // 3. What is new in SharePoint?
-    const sharepoint = await sharePointClient({ tenantId: process.env.AZURE_TENANT_ID!, clientId: process.env.AZURE_CLIENT_ID!, clientSecret: process.env.AZURE_CLIENT_SECRET! })
+    const sharepoint = await sharePointClient(recordingsAzure())
     const files = await sharepoint.listFiles(config.siteUrl, config.folder)
     const taken = await mine()
     if (taken.error) throw new Error(taken.error.message)

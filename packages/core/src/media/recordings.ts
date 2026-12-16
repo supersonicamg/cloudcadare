@@ -11,7 +11,16 @@ export interface RecordingsConfig {
   missing: string[]
 }
 
-const NEEDED = ['AZURE_TENANT_ID', 'AZURE_CLIENT_ID', 'AZURE_CLIENT_SECRET', 'MUX_TOKEN_ID', 'MUX_TOKEN_SECRET'] as const
+/**
+ * The app that reads the recordings. They may sit in another Microsoft 365 tenant than the one that sends mail, so
+ * RECORDINGS_AZURE_* wins over AZURE_*. The three are never mixed: setting any of them asks for all of them.
+ */
+export function recordingsAzure(env: Record<string, string | undefined> = process.env) {
+  const parts = ['TENANT_ID', 'CLIENT_ID', 'CLIENT_SECRET'] as const
+  const prefix = parts.some((p) => env[`RECORDINGS_AZURE_${p}`]?.trim()) ? 'RECORDINGS_AZURE_' : 'AZURE_'
+  const [tenantId, clientId, clientSecret] = parts.map((p) => env[prefix + p]?.trim() ?? '') as [string, string, string]
+  return { tenantId, clientId, clientSecret, missing: parts.map((p) => prefix + p).filter((n) => !env[n]?.trim()) }
+}
 
 /** null: this deployment does not import recordings at all. */
 export function recordingsConfig(env: Record<string, string | undefined> = process.env): RecordingsConfig | null {
@@ -19,7 +28,8 @@ export function recordingsConfig(env: Record<string, string | undefined> = proce
   const academy = env.RECORDINGS_ACADEMY?.trim()
   if (!siteUrl || !academy) return null
   const folder = (env.RECORDINGS_FOLDER ?? '').trim().replace(/^\/+|\/+$/g, '')
-  return { siteUrl, academy, folder, missing: NEEDED.filter((n) => !env[n]?.trim()) }
+  const mux = ['MUX_TOKEN_ID', 'MUX_TOKEN_SECRET'].filter((n) => !env[n]?.trim())
+  return { siteUrl, academy, folder, missing: [...recordingsAzure(env).missing, ...mux] }
 }
 
 export interface RecordingFile {

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { muxClient } from './mux-api'
-import { pickNewRecordings, recordingKey, recordingTitle, recordingsConfig, recordingsTarget, type RecordingFile } from './recordings'
+import { pickNewRecordings, recordingKey, recordingTitle, recordingsAzure, recordingsConfig, recordingsTarget, type RecordingFile } from './recordings'
 import { GraphError, sharePointClient } from './sharepoint'
 
 const full = {
@@ -16,6 +16,18 @@ describe('recordingsConfig', () => {
   it('names what is missing and tidies the folder', () => {
     expect(recordingsConfig({ ...full, MUX_TOKEN_SECRET: undefined, RECORDINGS_FOLDER: '/General/Recordings/' }))
       .toMatchObject({ missing: ['MUX_TOKEN_SECRET'], folder: 'General/Recordings' })
+  })
+})
+
+describe('recordingsAzure', () => {
+  it('uses the mail app unless the recordings have their own', () => {
+    expect(recordingsAzure(full)).toMatchObject({ tenantId: 't', clientId: 'c', clientSecret: 's', missing: [] })
+    expect(recordingsAzure({ ...full, RECORDINGS_AZURE_TENANT_ID: 'rt', RECORDINGS_AZURE_CLIENT_ID: 'rc', RECORDINGS_AZURE_CLIENT_SECRET: 'rs' }))
+      .toMatchObject({ tenantId: 'rt', clientId: 'rc', clientSecret: 'rs', missing: [] })
+  })
+  it('never mixes the two apps', () => {
+    expect(recordingsAzure({ ...full, RECORDINGS_AZURE_CLIENT_ID: 'rc' }))
+      .toMatchObject({ clientSecret: '', missing: ['RECORDINGS_AZURE_TENANT_ID', 'RECORDINGS_AZURE_CLIENT_SECRET'] })
   })
 })
 

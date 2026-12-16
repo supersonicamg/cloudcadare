@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { Logo } from '@educore/ui/marks'
+import { coverFor } from '@educore/core/media/recording-cover'
 import { dateShort, timeShort } from '@/lib/format'
 import { calendarLink, dayNum, dayWord, isOpenNow, joinOpensAt, monthName, monthYear, weekday, weekdayLong, type ClassSession } from '@/lib/live'
 import type { MaterialLesson } from '@/lib/topics'
@@ -108,9 +110,12 @@ export function RecordingCard({ slug, lesson: l, at }: { slug: string; lesson: M
     : l.pct > 0 ? <span className="t-label"><b>{l.pct}% watched</b>{notes}</span>
     : l.isNew ? <span className="t-label"><b>New</b>{notes}</span>
     : <span className="t-label">Not watched yet{notes}</span>
+  const cover = ready && !link ? coverFor(l.title) : null
   const body = (
     <>
-      <span className={`rth${link || !ready ? ' soft' : ''}`}>
+      <span className={`rth${link || !ready ? ' soft' : ''}${cover ? ` cv cv-${cover.tone}` : ''}`}>
+        {cover?.logo && <Logo name={cover.logo} className="lg" />}
+        {cover && <span className={`sj${cover.label.length > 8 ? ' long' : ''}`} aria-hidden="true">{cover.label}</span>}
         {at && <span className="d"><b>{dayNum(at)}</b><span>{monthName(at)}</span></span>}
         {link && <span className="src"><Ic n="ext" s />Teams link</span>}
         {ready && !link && <span className="pl"><Ic n="play" /></span>}

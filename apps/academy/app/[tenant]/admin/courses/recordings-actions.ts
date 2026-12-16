@@ -81,13 +81,13 @@ export async function checkRecordings(_s: RecordingsState, _form: FormData): Pro
 /** Shows a hidden topic to students, or hides it again. A video that Mux is still preparing cannot be shown. */
 export async function setTopicShown(courseId: string, lessonId: string, shown: boolean, _form: FormData): Promise<void> {
   const a = await requireActionAccess({ permission: 'course.manage', feature: 'catalog.courses' })
-  const { data: l } = await a.db.from('lessons').select('media_asset_id').eq('id', lessonId).eq('course_id', courseId).is('deleted_at', null).maybeSingle()
+  const { data: l } = await a.db.from('lessons').select('media_asset_id, published_at').eq('id', lessonId).eq('course_id', courseId).is('deleted_at', null).maybeSingle()
   if (!l) return
   if (shown && l.media_asset_id) {
     const { data: m } = await a.db.from('media_assets').select('status').eq('id', l.media_asset_id).maybeSingle()
     if (m && m.status !== 'ready') return
   }
-  const { error } = await a.db.from('lessons').update({ is_published: shown, ...(shown ? { published_at: new Date().toISOString() } : {}) }).eq('id', lessonId).eq('course_id', courseId)
+  const { error } = await a.db.from('lessons').update({ is_published: shown, ...(shown && !l.published_at ? { published_at: new Date().toISOString() } : {}) }).eq('id', lessonId).eq('course_id', courseId)
   if (error) throw new Error('The topic could not be changed.')
   done(a)
 }

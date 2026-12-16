@@ -116,7 +116,7 @@ async function runImport(tenant: { id: string; slug: string }): Promise<ImportRe
           .order('position', { ascending: false }).limit(1).maybeSingle()
         const lesson = await db.from('lessons').insert({
           tenant_id: tenant.id, course_id: course.id, section_id: target.sectionId, type: 'live', title, position: (last.data?.position ?? 0) + 1,
-          media_asset_id: media.data.id, is_published: false, completion_rule: { type: 'watch_pct', pct: 90 },
+          media_asset_id: media.data.id, is_published: false, published_at: f.createdAt, completion_rule: { type: 'watch_pct', pct: 90 },
         })
         if (lesson.error) throw new Error(lesson.error.message)
         const asset = await mux.createFromUrl({ url: await sharepoint.downloadUrl(f), title, passthrough: recordingKey(f) })

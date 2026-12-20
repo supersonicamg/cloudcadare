@@ -74,7 +74,7 @@ describe('pickNewRecordings', () => {
 
 describe('recordingsTarget', () => {
   it('reads the course setting', () => {
-    expect(recordingsTarget({ recordings: { section_id: 's1' } })).toEqual({ sectionId: 's1', since: null })
+    expect(recordingsTarget({ recordings: { section_id: 's1' } })).toEqual({ sectionId: 's1', since: null, batchId: null })
     expect(recordingsTarget({ sequential: true })).toBeNull()
     expect(recordingsTarget(null)).toBeNull()
   })

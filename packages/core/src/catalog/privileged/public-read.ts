@@ -119,13 +119,14 @@ export async function getPublicCourse(tenantId: string, slug: string): Promise<P
   if (error) throw new Error(`course read failed: ${error.message}`)
   if (!c) return null
 
-  const [secs, lessons] = await Promise.all([
+  const [secs, lessons, batched] = await Promise.all([
     db.from('course_sections').select('id, parent_id, label, title, description, position')
       .eq('tenant_id', tenantId).eq('course_id', c.id).eq('is_published', true).is('deleted_at', null).order('position'),
-    db.from('lessons').select('id, section_id, title, type, duration_seconds, is_preview, position')
+    db.from('lessons').select('id, section_id, title, type, duration_seconds, is_preview, position, batch_id')
       .eq('tenant_id', tenantId).eq('course_id', c.id).eq('is_published', true).is('deleted_at', null).order('position'),
+    db.from('batch_courses').select('batch_id, batches!inner(created_at)').eq('tenant_id', tenantId).eq('course_id', c.id),
   ])
-  if (secs.error || lessons.error) throw new Error('curriculum read failed')
+  if (secs.error || lessons.error || batched.error) throw new Error('curriculum read failed')
 
   const offer = await getOffer(tenantId, c.id)
 
@@ -133,8 +134,12 @@ export async function getPublicCourse(tenantId: string, slug: string): Promise<P
   for (const s of secs.data ?? []) {
     byId.set(s.id, { id: s.id, parentId: s.parent_id, label: s.label, title: s.title, description: s.description, lessons: [], children: [] })
   }
-  for (const l of lessons.data ?? []) {
-    byId.get(l.section_id)?.lessons.push({ id: l.id, title: l.title, type: l.type, durationSeconds: l.duration_seconds, isPreview: l.is_preview })
+  // The public syllabus is titles only: the shared lessons plus the first batch's (the same rule as courses.lesson_count).
+  // A later batch's classes are never listed, and nothing that belongs to a batch can be previewed.
+  const born = (b: { created_at: string } | { created_at: string }[]) => (Array.isArray(b) ? b[0]!.created_at : b.created_at)
+  const first = [...(batched.data ?? [])].sort((a, b) => born(a.batches).localeCompare(born(b.batches)) || a.batch_id.localeCompare(b.batch_id))[0]?.batch_id
+  for (const l of (lessons.data ?? []).filter((x) => !x.batch_id || x.batch_id === first)) {
+    byId.get(l.section_id)?.lessons.push({ id: l.id, title: l.title, type: l.type, durationSeconds: l.duration_seconds, isPreview: l.is_preview && !l.batch_id })
   }
   const roots: PublicSection[] = []
   for (const s of byId.values()) {
@@ -188,7 +193,7 @@ export async function getPublicPreview(tenantId: string, slug: string, lessonId:
   if (!c) return null
   const { data: previews } = await db.from('lessons')
     .select('id, title, summary, type, body, external_url, media_asset_id, duration_seconds, section_id, position')
-    .eq('tenant_id', tenantId).eq('course_id', c.id).eq('is_preview', true).eq('is_published', true).is('deleted_at', null).order('position')
+    .eq('tenant_id', tenantId).eq('course_id', c.id).eq('is_preview', true).eq('is_published', true).is('deleted_at', null).is('batch_id', null).order('position')
   const l = previews?.find((p) => p.id === lessonId)
   if (!l) return null
   return {
@@ -202,7 +207,7 @@ export async function getPublicPreview(tenantId: string, slug: string, lessonId:
 export async function previewLessonFile(tenantId: string, lessonId: string): Promise<{ mediaAssetId: string; type: string } | null> {
   const db = createPrivilegedDb(getPlane(null))
   const { data } = await db.from('lessons').select('media_asset_id, type, courses!inner(status, visibility, deleted_at)')
-    .eq('tenant_id', tenantId).eq('id', lessonId).eq('is_preview', true).eq('is_published', true).is('deleted_at', null).maybeSingle()
+    .eq('tenant_id', tenantId).eq('id', lessonId).eq('is_preview', true).eq('is_published', true).is('deleted_at', null).is('batch_id', null).maybeSingle()
   const c = Array.isArray(data?.courses) ? data.courses[0] : data?.courses
   if (!data || !data.media_asset_id || !c || c.status !== 'published' || c.deleted_at || c.visibility === 'private') return null
   return { mediaAssetId: data.media_asset_id, type: data.type }

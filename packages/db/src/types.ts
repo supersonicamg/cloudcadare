@@ -1365,14 +1365,14 @@ isOneToOne: false
                   ]
                 },"lesson_resources": {
                   Row: {
-                    "allow_download": boolean,"body": Json | null,"created_at": string,"deleted_at": string | null,"external_url": string | null,"id": string,"kind": string,"lesson_id": string,"live_session_id": string | null,"media_asset_id": string | null,"position": number,"tenant_id": string,"title": string
+                    "allow_download": boolean,"batch_id": string | null,"body": Json | null,"created_at": string,"deleted_at": string | null,"external_url": string | null,"id": string,"kind": string,"lesson_id": string,"live_session_id": string | null,"media_asset_id": string | null,"position": number,"tenant_id": string,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "allow_download"?: boolean,"body"?: Json | null,"created_at"?: string,"deleted_at"?: string | null,"external_url"?: string | null,"id"?: string,"kind"?: string,"lesson_id": string,"live_session_id"?: string | null,"media_asset_id"?: string | null,"position"?: number,"tenant_id": string,"title": string
+                    "allow_download"?: boolean,"batch_id"?: string | null,"body"?: Json | null,"created_at"?: string,"deleted_at"?: string | null,"external_url"?: string | null,"id"?: string,"kind"?: string,"lesson_id": string,"live_session_id"?: string | null,"media_asset_id"?: string | null,"position"?: number,"tenant_id": string,"title": string
                   }
                   Update: {
-                    "allow_download"?: boolean,"body"?: Json | null,"created_at"?: string,"deleted_at"?: string | null,"external_url"?: string | null,"id"?: string,"kind"?: string,"lesson_id"?: string,"live_session_id"?: string | null,"media_asset_id"?: string | null,"position"?: number,"tenant_id"?: string,"title"?: string
+                    "allow_download"?: boolean,"batch_id"?: string | null,"body"?: Json | null,"created_at"?: string,"deleted_at"?: string | null,"external_url"?: string | null,"id"?: string,"kind"?: string,"lesson_id"?: string,"live_session_id"?: string | null,"media_asset_id"?: string | null,"position"?: number,"tenant_id"?: string,"title"?: string
                   }
                   Relationships: [
                     {
@@ -1415,14 +1415,14 @@ isOneToOne: false
                   Relationships: []
                 },"lessons": {
                   Row: {
-                    "assignment_id": string | null,"body": Json | null,"completion_rule": NonNullable<Json>,"course_id": string,"created_at": string,"deleted_at": string | null,"duration_seconds": number | null,"embed": Json | null,"external_url": string | null,"id": string,"is_mandatory": boolean,"is_preview": boolean,"is_published": boolean,"media_asset_id": string | null,"needs_look": boolean,"position": number,"published_at": string | null,"section_id": string,"settings": NonNullable<Json>,"summary": string | null,"tenant_id": string,"test_id": string | null,"title": string,"type": string,"unlock_rule": NonNullable<Json>,"updated_at": string,"xp_points": number
+                    "assignment_id": string | null,"batch_id": string | null,"body": Json | null,"completion_rule": NonNullable<Json>,"course_id": string,"created_at": string,"deleted_at": string | null,"duration_seconds": number | null,"embed": Json | null,"external_url": string | null,"id": string,"is_mandatory": boolean,"is_preview": boolean,"is_published": boolean,"media_asset_id": string | null,"needs_look": boolean,"position": number,"published_at": string | null,"section_id": string,"settings": NonNullable<Json>,"summary": string | null,"tenant_id": string,"test_id": string | null,"title": string,"type": string,"unlock_rule": NonNullable<Json>,"updated_at": string,"xp_points": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "assignment_id"?: string | null,"body"?: Json | null,"completion_rule"?: NonNullable<Json>,"course_id": string,"created_at"?: string,"deleted_at"?: string | null,"duration_seconds"?: number | null,"embed"?: Json | null,"external_url"?: string | null,"id"?: string,"is_mandatory"?: boolean,"is_preview"?: boolean,"is_published"?: boolean,"media_asset_id"?: string | null,"needs_look"?: boolean,"position"?: number,"published_at"?: string | null,"section_id": string,"settings"?: NonNullable<Json>,"summary"?: string | null,"tenant_id": string,"test_id"?: string | null,"title": string,"type": string,"unlock_rule"?: NonNullable<Json>,"updated_at"?: string,"xp_points"?: number
+                    "assignment_id"?: string | null,"batch_id"?: string | null,"body"?: Json | null,"completion_rule"?: NonNullable<Json>,"course_id": string,"created_at"?: string,"deleted_at"?: string | null,"duration_seconds"?: number | null,"embed"?: Json | null,"external_url"?: string | null,"id"?: string,"is_mandatory"?: boolean,"is_preview"?: boolean,"is_published"?: boolean,"media_asset_id"?: string | null,"needs_look"?: boolean,"position"?: number,"published_at"?: string | null,"section_id": string,"settings"?: NonNullable<Json>,"summary"?: string | null,"tenant_id": string,"test_id"?: string | null,"title": string,"type": string,"unlock_rule"?: NonNullable<Json>,"updated_at"?: string,"xp_points"?: number
                   }
                   Update: {
-                    "assignment_id"?: string | null,"body"?: Json | null,"completion_rule"?: NonNullable<Json>,"course_id"?: string,"created_at"?: string,"deleted_at"?: string | null,"duration_seconds"?: number | null,"embed"?: Json | null,"external_url"?: string | null,"id"?: string,"is_mandatory"?: boolean,"is_preview"?: boolean,"is_published"?: boolean,"media_asset_id"?: string | null,"needs_look"?: boolean,"position"?: number,"published_at"?: string | null,"section_id"?: string,"settings"?: NonNullable<Json>,"summary"?: string | null,"tenant_id"?: string,"test_id"?: string | null,"title"?: string,"type"?: string,"unlock_rule"?: NonNullable<Json>,"updated_at"?: string,"xp_points"?: number
+                    "assignment_id"?: string | null,"batch_id"?: string | null,"body"?: Json | null,"completion_rule"?: NonNullable<Json>,"course_id"?: string,"created_at"?: string,"deleted_at"?: string | null,"duration_seconds"?: number | null,"embed"?: Json | null,"external_url"?: string | null,"id"?: string,"is_mandatory"?: boolean,"is_preview"?: boolean,"is_published"?: boolean,"media_asset_id"?: string | null,"needs_look"?: boolean,"position"?: number,"published_at"?: string | null,"section_id"?: string,"settings"?: NonNullable<Json>,"summary"?: string | null,"tenant_id"?: string,"test_id"?: string | null,"title"?: string,"type"?: string,"unlock_rule"?: NonNullable<Json>,"updated_at"?: string,"xp_points"?: number
                   }
                   Relationships: [
                     {
@@ -2941,6 +2941,12 @@ isOneToOne: false
                            },
 "get_test_overview":
 { Args: { "p_test_id": string }; Returns: Json
+                           },
+"open_batch":
+{ Args: { "p_batch": string | null,"p_course": string,"p_name": string | null,"p_start": string | null,"p_take_existing": boolean }; Returns: string
+                           },
+"set_student_batch":
+{ Args: { "p_batch": string | null,"p_course": string,"p_enrollments": string[],"p_list": string[] }; Returns: number
                            },
 "grant_enrollment":
 { Args: { "p_course_id": string,"p_expires_at"?: string,"p_member_id": string }; Returns: string

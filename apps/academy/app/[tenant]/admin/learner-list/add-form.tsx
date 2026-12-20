@@ -42,6 +42,7 @@ export function AddForm({ courses, batches }: { courses: Option[]; batches: Opti
         <div className="grid gap-2">
           <label htmlFor="batch_id" className="t-label !text-fg">Batch <span className="font-normal text-mute">(optional)</span></label>
           <select id="batch_id" name="batch_id" className={inputSm}><option value="">No batch</option>{batches.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}</select>
+          {batches.length > 0 && <p className="t-small">Class recordings are shown to their own batch only. With no batch, this person sees none until you choose one.</p>}
         </div>
       </div>
       <div className="grid gap-2">

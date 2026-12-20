@@ -90,8 +90,8 @@ export function pickNewRecordings(
 }
 
 /** The course setting that says where new recordings go (courses.settings.recordings). */
-export function recordingsTarget(settings: unknown): { sectionId: string; since: string | null } | null {
-  const r = (settings as { recordings?: { section_id?: unknown; since?: unknown } } | null)?.recordings
+export function recordingsTarget(settings: unknown): { sectionId: string; since: string | null; batchId: string | null } | null {
+  const r = (settings as { recordings?: { section_id?: unknown; since?: unknown; batch_id?: unknown } } | null)?.recordings
   if (!r || typeof r.section_id !== 'string') return null
-  return { sectionId: r.section_id, since: typeof r.since === 'string' ? r.since : null }
+  return { sectionId: r.section_id, since: typeof r.since === 'string' ? r.since : null, batchId: typeof r.batch_id === 'string' ? r.batch_id : null }
 }

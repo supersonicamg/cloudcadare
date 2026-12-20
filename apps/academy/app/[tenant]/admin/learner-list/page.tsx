@@ -46,7 +46,7 @@ export default async function LearnerList(props: PageProps<'/[tenant]/admin/lear
   const [rows, nWaiting, nClaimed, nExpired, nAll, courses, batches] = await Promise.all([
     list, count('waiting'), count('claimed'), count('expired'), count(),
     a.db.from('courses').select('id, title').is('deleted_at', null).order('title'),
-    a.db.from('batches').select('id, name').in('status', ['upcoming', 'enrolling', 'ongoing']).order('start_date', { ascending: false }).limit(50),
+    a.db.from('batches').select('id, name, batch_courses(courses(title))').in('status', ['upcoming', 'enrolling', 'ongoing']).order('start_date', { ascending: false }).limit(50),
   ])
   const counts = { waiting: nWaiting.count ?? 0, claimed: nClaimed.count ?? 0, expired: nExpired.count ?? 0, all: nAll.count ?? 0 }
   const total = rows.count ?? 0
@@ -130,7 +130,7 @@ export default async function LearnerList(props: PageProps<'/[tenant]/admin/lear
           <Card>
             <h2 id="add-h" className="t-section mb-4">Add emails</h2>
             {courses.data?.length
-              ? <AddForm courses={courses.data.map((c) => ({ id: c.id, label: c.title }))} batches={(batches.data ?? []).map((b) => ({ id: b.id, label: b.name }))} />
+              ? <AddForm courses={courses.data.map((c) => ({ id: c.id, label: c.title }))} batches={(batches.data ?? []).map((b) => ({ id: b.id, label: [b.name, one(one(b.batch_courses)?.courses ?? null)?.title].filter(Boolean).join(' · ') }))} />
               : <p className="t-body">Create a course first, then add emails to it.</p>}
           </Card>
         </section>

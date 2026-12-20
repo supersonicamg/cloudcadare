@@ -14,6 +14,7 @@ export function studentPages(a: Access): Page[] {
   return only([
     { href: '/admin/enrolments', label: 'Students with access', show },
     { href: '/admin/learner-list', label: 'Approve emails in advance', show },
+    { href: '/admin/batches', label: 'Batches', show: show && isEnabled(a.bundle.features, 'cohort.batches') },
   ])
 }
 

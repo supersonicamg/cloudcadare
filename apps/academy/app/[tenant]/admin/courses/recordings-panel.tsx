@@ -9,8 +9,10 @@ import { checkRecordings, saveRecordings, stopRecordings, type RecordingsState }
 export interface RecordingsPanelProps {
   courseId: string
   months: { id: string; name: string }[]
+  /** The course's batches. Empty: the course is not split into batches. */
+  batches: { id: string; name: string }[]
   /** Where new recordings go now; null when this course does not receive them. */
-  target: { sectionId: string; since: string | null } | null
+  target: { sectionId: string; since: string | null; batchId: string | null } | null
   /** Settings not filled in on the server yet. */
   missing: string[]
 }
@@ -24,7 +26,7 @@ function Result({ s }: { s: RecordingsState }) {
   )
 }
 
-export function RecordingsPanel({ courseId, months, target, missing }: RecordingsPanelProps) {
+export function RecordingsPanel({ courseId, months, batches, target, missing }: RecordingsPanelProps) {
   const [checked, check, checking] = useActionState<RecordingsState, FormData>(checkRecordings, {})
   const [saved, save, saving] = useActionState<RecordingsState, FormData>(saveRecordings.bind(null, courseId), {})
   const month = months.find((m) => m.id === target?.sectionId)
@@ -36,6 +38,14 @@ export function RecordingsPanel({ courseId, months, target, missing }: Recording
           {months.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
         </select>
       </Field>
+      {batches.length > 0 && (
+        <Field id="batch_id" label="They belong to" hint="Only this batch will see them. With no batch chosen, no student sees them until you add them to one.">
+          <select id="batch_id" name="batch_id" key={target?.batchId ?? 'none'} defaultValue={target?.batchId ?? ''} className={inputSm}>
+            <option value="">No batch yet</option>
+            {batches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+          </select>
+        </Field>
+      )}
       <label className="flex min-h-11 items-center gap-3 t-label !text-fg">
         <input type="checkbox" name="include_old" className="h-5 w-5" /> Also bring in recordings that are already in SharePoint
       </label>

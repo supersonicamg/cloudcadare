@@ -23,14 +23,14 @@ async function allowed() {
 type Settings = { [k: string]: Json }
 
 /** Keeps the `recordings` key on one course only: the one given, or none. */
-async function saveTarget(a: Access, target: { courseId: string; sectionId: string; since: string | null } | null) {
+async function saveTarget(a: Access, target: { courseId: string; sectionId: string; since: string | null; batchId: string | null } | null) {
   const { data, error } = await a.db.from('courses').select('id, settings').is('deleted_at', null)
   if (error) throw new Error(error.message)
   for (const c of data) {
     const { recordings: had, ...rest } = (c.settings ?? {}) as Settings
     const mine = target && c.id === target.courseId
     if (!mine && !had) continue
-    const settings = mine ? { ...rest, recordings: { section_id: target.sectionId, since: target.since } } : rest
+    const settings = mine ? { ...rest, recordings: { section_id: target.sectionId, since: target.since, batch_id: target.batchId } } : rest
     const saved = await a.db.from('courses').update({ settings }).eq('id', c.id)
     if (saved.error) throw new Error(saved.error.message)
   }
@@ -39,6 +39,8 @@ async function saveTarget(a: Access, target: { courseId: string; sectionId: stri
 export async function saveRecordings(courseId: string, _s: RecordingsState, form: FormData): Promise<RecordingsState> {
   const sectionId = z.uuid().safeParse(form.get('section_id'))
   if (!sectionId.success) return { error: 'Choose a month.' }
+  const batchId = z.uuid().nullable().safeParse(form.get('batch_id') || null)
+  if (!batchId.success) return { error: 'Choose a batch.' }
   try {
     const a = await allowed()
     const { data: section } = await a.db.from('course_sections').select('id').eq('id', sectionId.data).eq('course_id', courseId).is('deleted_at', null).maybeSingle()
@@ -47,7 +49,11 @@ export async function saveRecordings(courseId: string, _s: RecordingsState, form
     const before = recordingsTarget(course?.settings)
     // Changing the month keeps the start date; turning it on starts from now unless the older ones are asked for.
     const since = form.get('include_old') === 'on' ? null : before ? before.since : new Date().toISOString()
-    await saveTarget(a, { courseId, sectionId: sectionId.data, since })
+    if (batchId.data) {
+      const { data: link } = await a.db.from('batch_courses').select('batch_id').eq('course_id', courseId).eq('batch_id', batchId.data).maybeSingle()
+      if (!link) return { error: 'That batch is not part of this course.' }
+    }
+    await saveTarget(a, { courseId, sectionId: sectionId.data, since, batchId: batchId.data })
     done(a)
     return { message: 'Saved.' }
   } catch (e) {

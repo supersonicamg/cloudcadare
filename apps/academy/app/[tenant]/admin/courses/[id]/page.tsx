@@ -47,13 +47,13 @@ export default async function EditCourse({ params, searchParams }: PageProps<'/[
   // Months only: the "parts" a course used to have inside a month are kept in the database but hidden (plan/18).
   const [secs, lessonData, sale] = await Promise.all([
     a.db.from('course_sections').select('id, label, title, position, is_published').eq('course_id', id).is('parent_id', null).is('deleted_at', null).order('position'),
-    a.db.from('lessons').select('id, section_id, title, type, duration_seconds, is_preview, media_asset_id, external_url, written:body->>format, is_published, needs_look')
+    a.db.from('lessons').select('id, section_id, title, type, duration_seconds, is_preview, media_asset_id, external_url, written:body->>format, is_published, needs_look, batch_id')
       .eq('course_id', id).is('deleted_at', null).order('position'),
     commerceOn ? loadSale(a, id) : Promise.resolve(null),
   ])
   const sections: SectionRow[] = secs.data ?? []
   const lessonIds = (lessonData.data ?? []).map((l) => l.id)
-  const resData = lessonIds.length ? await a.db.from('lesson_resources').select('lesson_id, kind').in('lesson_id', lessonIds).is('deleted_at', null) : { data: [] as { lesson_id: string; kind: string }[] }
+  const resData = lessonIds.length ? await a.db.from('lesson_resources').select('lesson_id, kind, batch_id').in('lesson_id', lessonIds).is('deleted_at', null) : { data: [] as { lesson_id: string; kind: string; batch_id: string | null }[] }
   const kinds = new Map<string, Partial<Record<ItemKind, number>>>()
   for (const r of resData.data ?? []) { const m = kinds.get(r.lesson_id) ?? {}; m[r.kind as ItemKind] = (m[r.kind as ItemKind] ?? 0) + 1; kinds.set(r.lesson_id, m) }
   const sectionIds = new Set(sections.map((s) => s.id))
@@ -61,6 +61,13 @@ export default async function EditCourse({ params, searchParams }: PageProps<'/[
   const mediaIds = (lessonData.data ?? []).filter((l) => !l.is_published && l.media_asset_id).map((l) => l.media_asset_id!)
   const busy = mediaIds.length ? await a.db.from('media_assets').select('id').in('id', mediaIds).neq('status', 'ready') : { data: [] as { id: string }[] }
   const preparing = new Set((busy.data ?? []).map((m) => m.id))
+  // Once a course has batches, a class recording with no batch is shown to no student: say so.
+  const links = isEnabled(a.bundle.features, 'cohort.batches') ? await a.db.from('batch_courses').select('batches(id, name)').eq('course_id', id) : { data: [] }
+  const batches = (links.data ?? []).flatMap((l) => (Array.isArray(l.batches) ? l.batches : l.batches ? [l.batches] : []))
+  const inBatch = new Set((lessonData.data ?? []).filter((l) => l.batch_id).map((l) => l.id))
+  const noBatch = !batches.length ? 0
+    : (lessonData.data ?? []).filter((l) => l.type === 'live' && !l.batch_id).length
+      + (resData.data ?? []).filter((r) => r.kind === 'recording' && !r.batch_id && !inBatch.has(r.lesson_id)).length
   const recordings = recordingsConfig()
   const showRecordings = recordings?.academy === a.bundle.tenant.slug && manage && can(a, 'content.upload') && isEnabled(a.bundle.features, 'content.video')
   const lessons: LessonRow[] = (lessonData.data ?? []).filter((l) => sectionIds.has(l.section_id)).map((l) => ({ ...l, contents: contentsLine(kinds.get(l.id)), preparing: preparing.has(l.media_asset_id ?? '') }))
@@ -105,8 +112,14 @@ export default async function EditCourse({ params, searchParams }: PageProps<'/[
           {tab === 'price' && <Price id={id} a={a} sale={sale} />}
           {tab === 'lessons' && (
             <div className="grid gap-5">
+              {noBatch > 0 && (
+                <p role="status" className="rounded-2xl bg-tint-2 px-4 py-3 t-label !text-fg">
+                  {noBatch === 1 ? '1 class recording has no batch' : `${noBatch} class recordings have no batch`}, so no student can see {noBatch === 1 ? 'it' : 'them'}.{' '}
+                  <Link href="/admin/batches" className="!text-primary underline underline-offset-4">Choose a batch</Link>
+                </p>
+              )}
               {showRecordings && !mode && (
-                <RecordingsPanel courseId={id} missing={recordings!.missing} target={recordingsTarget(course.settings)}
+                <RecordingsPanel courseId={id} missing={recordings!.missing} target={recordingsTarget(course.settings)} batches={batches}
                   months={sections.map((s) => ({ id: s.id, name: s.label ? `${s.label}: ${s.title}` : s.title }))} />
               )}
               <Outline courseId={id} a={a} sections={sections} lessons={lessons} manage={manage} canUpload={canUpload} mode={mode} base={base} />

@@ -2,46 +2,58 @@
 
 import { useState } from 'react'
 import { useKeepForm } from '@/lib/use-keep-form'
-import { Check, Field, Msg } from '../_components/ui'
+import { Field, Msg } from '../_components/ui'
 import { createBatch } from './actions'
 
-export function NewBatchForm({ courses, unused }: {
-  courses: { id: string; title: string; hasBatch: boolean }[]
-  /** Batches that no course uses yet. */
-  unused: { id: string; name: string }[]
+const sixMonthsOn = (day: string) => {
+  if (!day) return ''
+  const d = new Date(`${day}T00:00:00Z`)
+  d.setUTCMonth(d.getUTCMonth() + 6)
+  return d.toISOString().slice(0, 10)
+}
+
+export function NewBatchForm({ courses, batches }: {
+  courses: { id: string; title: string }[]
+  batches: { id: string; name: string; courseIds: string[] }[]
 }) {
   const [s, onSubmit, pending] = useKeepForm(createBatch)
-  const [courseId, setCourseId] = useState(courses[0]?.id ?? '')
-  const [existing, setExisting] = useState('')
-  const first = !courses.find((c) => c.id === courseId)?.hasBatch
+  const [course, setCourse] = useState(courses[0]?.id ?? '')
+  const [access, setAccess] = useState('')
+  const [touched, setTouched] = useState(false)
+  const [from, setFrom] = useState('')
+  const earlier = batches.filter((b) => b.courseIds.includes(course))
   return (
-    <form onSubmit={onSubmit} className="form">
-      <Field id="course_id" label="Course">
-        <select id="course_id" name="course_id" required value={courseId} onChange={(e) => setCourseId(e.target.value)} className="in-t">
-          {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
-        </select>
-      </Field>
-      {unused.length > 0 && (
-        <Field id="existing" label="Batch">
-          <select id="existing" name="existing" value={existing} onChange={(e) => setExisting(e.target.value)} className="in-t">
-            <option value="">Make a new one</option>
-            {unused.map((b) => <option key={b.id} value={b.id}>Use “{b.name}”</option>)}
+    <form onSubmit={onSubmit} className="form" style={{ paddingTop: 20 }}>
+      {courses.length > 1 ? (
+        <Field id="course_id" label="Course">
+          <select id="course_id" name="course_id" value={course} onChange={(e) => { setCourse(e.target.value); setFrom('') }} className="in-t">
+            {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
           </select>
         </Field>
-      )}
-      {!existing && (
-        <div className="f2">
-          <Field id="name" label="Batch name"><input id="name" name="name" required maxLength={80} placeholder="January 2027 batch" className="in-t" /></Field>
-          <Field id="start" label="Starts on" optional><input id="start" name="start" type="date" className="in-t" /></Field>
-        </div>
-      )}
-      {first && (
-        <Check name="take" defaultChecked title="Put the current students and recordings in this batch"
-          hint="Keep this ticked if they belong to it. Unticked, students see no class recordings until you add both to a batch." />
+      ) : <input type="hidden" name="course_id" value={course} />}
+      <Field id="name" label="Name"><input id="name" name="name" required maxLength={80} placeholder="CEAP Batch 5" className="in-t" autoFocus /></Field>
+      <div className="f2">
+        <Field id="start" label="First day" optional><input id="start" name="start" type="date" className="in-t" /></Field>
+        <Field id="end" label="Last day" optional>
+          <input id="end" name="end" type="date" className="in-t" onChange={(e) => { if (!touched) setAccess(sixMonthsOn(e.target.value)) }} />
+        </Field>
+      </div>
+      <Field id="access" label="Access ends" optional hint="For everyone you add to this batch. Filled in as 6 months after the last day.">
+        <input id="access" name="access" type="date" className="in-t" value={access} onChange={(e) => { setAccess(e.target.value); setTouched(true) }} />
+      </Field>
+      <label className="chk"><input type="checkbox" name="takes_new" defaultChecked />New paying students join this batch</label>
+      {earlier.length > 0 ? (
+        <Field id="copy" label="Start with" hint={from ? 'Copied sessions stay hidden until you show them. Videos are not uploaded again.' : undefined}>
+          <select id="copy" name="copy" value={from} onChange={(e) => setFrom(e.target.value)} className="in-t">
+            <option value="">Nothing yet</option>
+            {earlier.map((b) => <option key={b.id} value={b.id}>Sessions and files from {b.name}</option>)}
+          </select>
+        </Field>
+      ) : (
+        <label className="chk"><input type="checkbox" name="take" defaultChecked />Put the current students and class recordings in this batch</label>
       )}
       {s.error && <Msg tone="bad">{s.error}</Msg>}
-      {s.saved && <Msg tone="ok">{s.message}</Msg>}
-      <div><button className="btn" disabled={pending} aria-busy={pending}>{pending ? 'Saving…' : 'Create batch'}</button></div>
+      <div><button className="btn" disabled={pending} aria-busy={pending}>{pending ? 'Creating…' : 'Create batch'}</button></div>
     </form>
   )
 }

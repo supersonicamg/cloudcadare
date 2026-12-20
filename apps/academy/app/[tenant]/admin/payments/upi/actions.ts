@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
-import { ActionDenied, MfaRequired, requireActionAccess } from '@/lib/dal'
+import { ActionDenied, MfaRequired, requireActionAccess, type Access } from '@/lib/dal'
 import { kickOutbox } from '@/lib/outbox'
 
 const NEED = { permission: 'payment.verify', feature: 'commerce.checkout' } as const
@@ -32,6 +32,22 @@ const dbError = (m: string) =>
   : m.includes('proof_not_found') ? 'That payment was not found.'
   : 'Could not save. Try again.'
 
+/** Puts what this order opened into the chosen batch. */
+async function joinBatch(a: Access, proofId: string, batchId: string): Promise<boolean> {
+  const proof = await a.db.from('payment_proofs').select('order_id').eq('id', proofId).maybeSingle()
+  if (!proof.data) return false
+  const items = await a.db.from('order_items').select('id').eq('order_id', proof.data.order_id)
+  if (!items.data?.length) return false
+  const opened = await a.db.from('enrollments').select('id, course_id, batch_id').in('order_item_id', items.data.map((i) => i.id))
+  if (opened.error) return false
+  for (const e of opened.data) {
+    if (e.batch_id === batchId) continue
+    const { error } = await a.db.rpc('set_student_batch', { p_course: e.course_id, p_batch: batchId, p_enrollments: [e.id], p_list: [] })
+    if (error) return false
+  }
+  return true
+}
+
 export async function approveProof(proofId: string, _prev: ReviewState, form: FormData): Promise<ReviewState> {
   const id = z.uuid().safeParse(proofId)
   if (!id.success) return { error: 'That payment was not found.' }
@@ -43,11 +59,16 @@ export async function approveProof(proofId: string, _prev: ReviewState, form: Fo
     if (error) return { error: dbError(error.message) }
     const r = data as { state: string; order_status: string; already: boolean }
     revalidatePath('/admin/payments/upi')
+    // A new paid student starts in the batch taking students; staff may have chosen another.
+    const chosen = z.uuid().safeParse(form.get('batch_id'))
+    const moved = !r.already && r.order_status === 'paid' && chosen.success ? await joinBatch(a, id.data, chosen.data) : true
     kickOutbox()
     if (r.already) return { done: r.state === 'rejected' ? 'rejected' : 'approved', message: 'Someone already decided this payment. The list is up to date now.' }
     return {
       done: 'approved',
-      message: r.order_status === 'paid' ? 'Verified. The order is paid and the learner has access. A receipt is on its way by email.' : 'Verified. Part of the order is paid; the learner can pay the rest.',
+      message: r.order_status !== 'paid' ? 'Verified. Part of the order is paid; the learner can pay the rest.'
+        : moved ? 'Verified. The order is paid and the learner has access. A receipt is on its way by email.'
+        : 'Verified and paid, but the batch was not set. Open the student and choose their batch.',
     }
   } catch (e) {
     return { error: problem(e) }

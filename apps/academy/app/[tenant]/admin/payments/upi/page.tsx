@@ -4,10 +4,12 @@ import { notFound } from 'next/navigation'
 import { REJECT_REASON_TEXT } from '@educore/core/commerce/upi'
 import { isEnabled } from '@educore/features'
 import { can, holds, requireAccess, type Access } from '@/lib/dal'
+import { loadBatchRefs } from '@/lib/admin-people'
 import { dateShort, nowMs, timeShort } from '@/lib/format'
 import { money } from '@/lib/money'
 import { tenantOrigin } from '@/lib/outbox'
 import { Chip, PageHeader, initials } from '../../_components/ui'
+import { PaymentTabs } from '../../_components/payment-tabs'
 import { Ico } from '../../_components/icons'
 import { ReviewForm } from './review-form'
 
@@ -31,6 +33,21 @@ function waited(ms: number) {
   return h < 24 ? `${h} h ${min % 60 ? `${min % 60} min` : ''}`.trim() : `${h} h`
 }
 const when = (iso: string) => `${dateShort(iso)}, ${timeShort(iso)}`
+
+/** The batches of the ordered course, and the one a new payment joins (the database's rule). Null without batches. */
+async function batchChoice(a: Access, orderId: string): Promise<{ list: { id: string; name: string }[]; joins: string } | null> {
+  if (!isEnabled(a.bundle.features, 'cohort.batches')) return null
+  const items = await a.db.from('order_items').select('product_id').eq('order_id', orderId)
+  if (!items.data?.length) return null
+  const courses = await a.db.from('product_items').select('course_id').in('product_id', items.data.map((i) => i.product_id)).not('course_id', 'is', null).limit(1)
+  const course = courses.data?.[0]?.course_id
+  if (!course) return null
+  const [intake, batches] = await Promise.all([a.db.rpc('intake_batch', { p_course: course }), loadBatchRefs(a)])
+  const list = batches.filter((b) => b.courseIds.includes(course) && b.status !== 'completed' && b.status !== 'cancelled')
+  // Before migration 41 there is no rule in the database: the batch marked as taking students, else the latest.
+  const joins = list.find((b) => b.id === intake.data)?.id ?? list.find((b) => b.takesNew)?.id ?? list[0]?.id
+  return joins ? { list: list.map((b) => ({ id: b.id, name: b.name })), joins } : null
+}
 
 export default async function UpiQueue(props: PageProps<'/[tenant]/admin/payments/upi'>) {
   const sp = await props.searchParams
@@ -118,6 +135,10 @@ export default async function UpiQueue(props: PageProps<'/[tenant]/admin/payment
       : selected.state === 'rejected' ? <Chip tone="warn" dot>Sent back</Chip>
       : <Chip tone="warn" dot>Waiting</Chip>
     const next = selected.state !== 'pending_review' ? (waiting.data ?? []).find((r) => r.id !== selected.id) : undefined
+    const choice = selected.state === 'pending_review' ? await batchChoice(a, selected.order_id) : null
+    const joins = choice?.list.find((b) => b.id === choice.joins)?.name
+    // Choosing another batch changes a student's access, which needs that permission too.
+    const mayChoose = can(a, 'enrollment.manage')
 
     panel = (
       <aside id="review" aria-label="Review payment" className="pn review">
@@ -174,9 +195,13 @@ export default async function UpiQueue(props: PageProps<'/[tenant]/admin/payment
           canVerify={canVerify}
           message={message}
           chatHref={chatHref}
+          batches={mayChoose ? choice?.list ?? [] : []}
+          joins={choice?.joins ?? ''}
         />
         {selected.state === 'pending_review' && canVerify && (
-          <p className="small">Approving enrols {m?.display_name} in {course}, marks the order paid and sends the receipt by email.</p>
+          <p className="small">
+            Approving gives {m?.display_name} access to {course}{joins && !mayChoose ? <> in <b style={{ color: 'var(--ink)', fontWeight: 600 }}>{joins}</b></> : null}, marks the order paid and sends the receipt by email.
+          </p>
         )}
         {next && <Link href={`${href({ status: null, p: next.id })}#review`} className="btn btn-line">Next payment</Link>}
       </aside>
@@ -186,6 +211,7 @@ export default async function UpiQueue(props: PageProps<'/[tenant]/admin/payment
   return (
     <>
       <PageHeader title="Payments to check" lead="Look for each payment in your bank or UPI app, then approve it. The course opens only after you approve." />
+      <PaymentTabs current="/admin/payments/upi" />
 
       <div className={panel ? 'split' : 'stack'}>
         <section aria-labelledby="q-h" className="pn" style={{ minWidth: 0 }}>

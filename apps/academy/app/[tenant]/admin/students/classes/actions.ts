@@ -7,7 +7,6 @@ import type { KeepState } from '@/lib/use-keep-form'
 
 const SCHEDULE = { permission: 'live.manage', feature: 'live.classes' } as const
 const MARK = { permission: 'attendance.mark', feature: 'live.attendance' } as const
-const PAGE = '/admin/students/classes'
 
 /** Where the link goes decides the word the learner sees. */
 function providerOf(url: URL) {
@@ -64,7 +63,7 @@ export async function addClass(_s: KeepState, form: FormData): Promise<KeepState
       tenant_id: a.bundle.tenant.id, host_member_id: a.memberId, series_id: series, ...row(v, new Date(start.getTime() + i * 7 * 86_400_000)),
     })))
     if (error) return { error: 'Could not add the class. Try again.' }
-    revalidatePath(PAGE)
+    revalidatePath('/admin', 'layout')
     return { saved: true, message: `${v.weeks > 1 ? `${v.weeks} weekly classes of “${v.title}” are` : `“${v.title}” is`} on the students’ Live classes page. The Join button opens 10 minutes before the start.` }
   } catch (e) {
     return { error: why(e) }
@@ -78,7 +77,7 @@ export async function updateClass(sessionId: string, _s: KeepState, form: FormDa
     const a = await requireActionAccess(SCHEDULE)
     const { data, error } = await a.db.from('live_sessions').update(row(r.v, r.start)).eq('id', z.uuid().parse(sessionId)).neq('status', 'cancelled').select('id')
     if (error || !data.length) return { error: 'Could not save. Try again.' }
-    revalidatePath(PAGE)
+    revalidatePath('/admin', 'layout')
     return { saved: true, message: 'Saved. Students see the new details.' }
   } catch (e) {
     return { error: why(e) }
@@ -99,7 +98,7 @@ export async function cancelClass(sessionId: string, form: FormData): Promise<vo
   }
   const { error } = await a.db.from('live_sessions').update({ status: 'cancelled' }).in('id', ids)
   if (error) throw new Error('Could not cancel the class')
-  revalidatePath(PAGE)
+  revalidatePath('/admin', 'layout')
 }
 
 /** For someone who came another way (a shared screen, a phone call). */
@@ -110,5 +109,5 @@ export async function markPresent(sessionId: string, memberId: string, _form: Fo
     status: 'present', source: 'manual', marked_by: a.memberId,
   }, { onConflict: 'live_session_id,member_id' })
   if (error) throw new Error('Could not mark them present')
-  revalidatePath(PAGE)
+  revalidatePath('/admin', 'layout')
 }

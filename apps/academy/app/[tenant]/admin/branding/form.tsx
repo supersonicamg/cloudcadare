@@ -26,7 +26,7 @@ export function BrandingForm(props: { displayName: string; tagline: string; prim
 
   return (
     <form action={action}>
-      <PageHeader title="Name and logo" lead="Your academy’s name, logo, one-line description and colours.">
+      <PageHeader back={{ href: '/admin/settings', label: 'Settings' }} title="Name and logo" lead="Your academy’s name, logo, one-line description and colours.">
         <button className="btn" disabled={pending} aria-busy={pending}>{pending ? 'Saving…' : 'Save changes'}</button>
       </PageHeader>
       <div className="stack">

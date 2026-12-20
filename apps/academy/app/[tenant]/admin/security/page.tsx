@@ -16,7 +16,7 @@ export default async function Security({ searchParams }: PageProps<'/[tenant]/ad
 
   return (
     <>
-      <PageHeader title="My account" lead="Your own sign-in. Changing prices, access or settings needs a second check: a 6-digit code from an app on your phone." />
+      <PageHeader back={{ href: '/admin/settings', label: 'Settings' }} title="My account" lead="Your own sign-in. Changing prices, access or settings needs a second check: a 6-digit code from an app on your phone." />
       <div className="stack narrow">
       <Card title="Name and password" lead={a.memberName}>
         <p className="small">These are changed on your own account pages, the same ones students use.</p>

@@ -7,16 +7,18 @@ import { Ico, type AdminIcon } from './icons'
 import { searchAdmin, type Hit } from './search-actions'
 import type { NavGroup, NavLink } from './sections'
 
-/** The page in the menu that the address belongs to: the longest entry it starts with, so a sub page lights its parent. */
+/** The menu entry the address belongs to: the longest address it starts with, so a sub page lights its place. */
 function currentOf(path: string, groups: NavGroup[]) {
-  let best = ''
+  let best = '', length = 0
   for (const g of groups) for (const i of g.items) {
-    const under = i.href === '/admin' ? path === '/admin' : path === i.href || path.startsWith(`${i.href}/`)
-    if (under && i.href.length > best.length) best = i.href
+    if (i.menu === false) continue
+    for (const at of [i.href, ...(i.under ?? [])]) {
+      const under = at === '/admin' ? path === '/admin' : path === at || path.startsWith(`${at}/`)
+      if (under && at.length > length) { best = i.href; length = at.length }
+    }
   }
   // With one course the menu points straight at it; the course list still belongs to that entry.
   if (!best && path.startsWith('/admin/courses')) best = groups.flatMap((g) => g.items).find((i) => i.href.startsWith('/admin/courses'))?.href ?? ''
-  // An order opened from search has no menu entry of its own without order rights; nothing lights up then.
   return best
 }
 
@@ -25,11 +27,11 @@ export function SideNav({ groups, onPick }: { groups: NavGroup[]; onPick?: () =>
   const current = currentOf(usePathname(), groups)
   return (
     <nav aria-label="Admin" className="side-nav">
-      {groups.map((g) => (
+      {groups.filter((g) => g.items.some((i) => i.menu !== false)).map((g) => (
         <div key={g.title ?? 'top'} className="side-g">
           {g.title && <p>{g.title}</p>}
           <ul>
-            {g.items.map((i) => (
+            {g.items.filter((i) => i.menu !== false).map((i) => (
               <li key={i.href}>
                 <Link href={i.href} aria-current={current === i.href ? 'page' : undefined} onClick={onPick}>
                   <Ico n={i.icon} />
@@ -105,7 +107,8 @@ export function SearchBox({ groups, actions }: { groups: NavGroup[]; actions: Na
     return () => { live = false; clearTimeout(wait) }
   }, [term])
 
-  const pages = groups.flatMap((g) => g.items.map((i) => ({ ...i, note: g.title })))
+  // With nothing typed only the menu's places are listed; typing also finds the pages inside them.
+  const pages = groups.flatMap((g) => g.items.map((i) => ({ ...i, note: undefined as string | undefined }))).filter((i) => term || i.menu !== false)
   const entries: Entry[] = [
     ...actions.filter((i) => !term || matches(i, term)).map((i) => ({ href: i.href, label: i.label, icon: i.icon, group: 'Do' })),
     ...pages.filter((i) => !term || matches(i, term)).map((i) => ({ href: i.href, label: i.label, note: i.note, icon: i.icon, group: 'Go to' })),

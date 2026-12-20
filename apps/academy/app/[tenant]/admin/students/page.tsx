@@ -1,89 +1,62 @@
+import { Suspense } from 'react'
 import Link from 'next/link'
-import { whatsappLink, daysBetween, dayIn } from '@educore/core/reports'
-import { can, requireAccess } from '@/lib/dal'
+import { requireAccess } from '@/lib/dal'
 import { nowMs } from '@/lib/format'
-import { byStudent, loadEnrolments, readAll } from '@/lib/admin-students'
+import { byUrgency, loadPeople } from '@/lib/admin-people'
 import { rights } from '../_components/sections'
 import { Empty, PageHeader } from '../_components/ui'
 import { Ico } from '../_components/icons'
-import { nudge } from './nudge'
-import { PeopleList, type Filter, type Row } from './people-list'
+import { Panel } from '../_components/panel'
+import { AddStudentsPanel } from './add-students'
+import { PersonPanel, PanelWait } from './person-panel'
+import { PeopleList } from './people-list'
+import { toRow } from './rows'
 
-export const metadata = { title: 'All students' }
+export const metadata = { title: 'Students' }
 
-const FILTERS: Filter[] = ['all', 'attention', 'active', 'none', 'nocourse', 'invited', 'suspended']
-
-/* Everyone the academy teaches, or means to: with a course, signed up without one, invited, or suspended. */
+/* Everyone the academy teaches, or means to (plan/20 §6). It opens on the people who need something. */
 export default async function Students({ searchParams }: PageProps<'/[tenant]/admin/students'>) {
-  const { show } = await searchParams
+  const sp = await searchParams
+  const str = (v: unknown) => (typeof v === 'string' ? v : '')
   const a = await requireAccess({ permission: 'member.view' }, '/admin/students')
   const r = rights(a)
-  const tz = a.bundle.tenant.timezone
   const now = nowMs()
+  const { people, batches, mayGrant, locked } = await loadPeople(a, now)
 
-  const [members, staff, enrolments, invited] = await Promise.all([
-    readAll((from, to) => a.db.from('tenant_members').select('id, display_name, email, phone, joined_at, status').neq('status', 'erased').order('joined_at', { ascending: false }).order('id').range(from, to)),
-    readAll((from, to) => a.db.from('member_roles').select('member_id, roles!inner(kind)').eq('roles.kind', 'staff').order('member_id').range(from, to)),
-    loadEnrolments(a),
-    r.grant
-      ? readAll((from, to) => a.db.from('access_whitelist').select('id, email_norm, full_name, created_at, courses(title)').eq('status', 'waiting').order('created_at', { ascending: false }).order('id').range(from, to))
-      : [],
-  ])
+  const rows = [...people].sort(byUrgency).map((p) => toRow(a, p, mayGrant))
 
-  const team = new Set(staff.map((s) => s.member_id))
-  const study = new Map(byStudent(enrolments, now, tz).map((s) => [s.memberId, s]))
-  const courses = new Map<string, string[]>()
-  for (const e of enrolments) courses.set(e.memberId, [...(courses.get(e.memberId) ?? []), e.courseTitle])
-  const daysSince = (iso: string) => daysBetween(dayIn(iso, tz), dayIn(now, tz))
-
-  const rows: Row[] = members
-    // Staff are on the Team page. Someone who is staff and also studying still counts as a student.
-    .filter((m) => !team.has(m.id) || study.has(m.id))
-    .map((m) => {
-      const s = study.get(m.id)
-      const email = m.email?.toString() ?? ''
-      const name = m.display_name || email || 'Student'
-      const state = m.status === 'suspended' ? 'suspended' : !s ? 'nocourse' : !r.progress ? 'enrolled' : s.status
-      return {
-        id: m.id, href: `/admin/students/${m.id}`, name, email, courses: courses.get(m.id) ?? [], state,
-        done: s?.done ?? 0, total: s?.total ?? 0, daysAway: s?.daysAway ?? null, joinedDays: daysSince(s?.joinedAt ?? m.joined_at),
-        whatsapp: whatsappLink(m.phone, nudge(name, s?.daysAway ?? null)), phone: m.phone ?? '',
-      }
-    })
-
-  // One line per invited person, however many courses they were invited to.
-  const have = new Set(members.map((m) => m.email?.toString().toLowerCase()))
-  const waiting = new Map<string, Row>()
-  for (const w of invited) {
-    const email = String(w.email_norm)
-    const course = (Array.isArray(w.courses) ? w.courses[0] : w.courses)?.title ?? ''
-    const row = waiting.get(email)
-    if (row) row.courses.push(course)
-    else if (!have.has(email)) {
-      waiting.set(email, {
-        id: w.id, href: `/admin/students/invites?q=${encodeURIComponent(email)}`, name: w.full_name || email, email, courses: [course], state: 'invited',
-        done: 0, total: 0, daysAway: null, joinedDays: daysSince(w.created_at), whatsapp: null, phone: '',
-      })
-    }
-  }
-
-  const all = [...rows, ...waiting.values()]
-  const initial = FILTERS.find((f) => f === show) ?? 'all'
+  const open = str(sp.s) || str(sp.i)
+  const person = open ? people.find((p) => (sp.s ? p.memberId === sp.s : p.invites.some((i) => i.id === sp.i))) : undefined
+  const show = (['needs', 'all', 'invited'] as const).find((x) => x === sp.show) ?? 'needs'
 
   return (
     <>
-      <PageHeader title="All students" lead="Everyone with a course, signed up without one, invited or suspended. Choose a name to change their courses or details.">
-        {r.grant && <Link className="btn" href="/admin/students/add"><Ico n="userplus" />Add students</Link>}
+      <PageHeader title="Students">
+        {r.certificates && <Link className="btn btn-line" href="/admin/certificates"><Ico n="cert" />Certificates</Link>}
+        {r.grant && <Link className="btn" href="/admin/students?add=1" scroll={false}><Ico n="userplus" />Add students</Link>}
       </PageHeader>
-      {r.grant && !can(a, 'enrollment.manage') && (
+      {locked && (
         <p className="note-line" style={{ marginBottom: 16 }}>
-          <Ico n="shield" /><span>To also see people you invited, <Link className="link" style={{ fontSize: 'inherit' }} href="/admin/mfa?next=%2Fadmin%2Fstudents">enter your two-step code</Link>.</span>
+          <Ico n="shield" /><span>To see invited people or change access, <Link className="link" style={{ fontSize: 'inherit' }} href="/admin/mfa?next=%2Fadmin%2Fstudents">enter your two-step code</Link>.</span>
         </p>
       )}
-      {all.length === 0 ? (
+      {rows.length === 0 ? (
         <div className="pn"><Empty icon="users" title="No students yet">They appear here when they sign up or pay. You can also add them yourself with Add students.</Empty></div>
       ) : (
-        <PeopleList key={initial} rows={all} initial={initial} progress={r.progress} />
+        <PeopleList rows={rows} initial={show} batches={batches.map((b) => ({ id: b.id, name: b.name }))} mayGrant={mayGrant} />
+      )}
+
+      {open && (
+        <Panel key={open} close="/admin/students" title={person?.name ?? 'Student'} sub={person && [person.email, person.phone].filter(Boolean).join(' · ')}>
+          <Suspense fallback={<PanelWait />}>
+            <PersonPanel memberId={str(sp.s) || null} inviteId={str(sp.i) || null} />
+          </Suspense>
+        </Panel>
+      )}
+      {!open && sp.add && r.grant && (
+        <Panel close="/admin/students" title="Add students" wide>
+          <Suspense fallback={<PanelWait />}><AddStudentsPanel batchId={str(sp.batch) || null} close="/admin/students" /></Suspense>
+        </Panel>
       )}
     </>
   )

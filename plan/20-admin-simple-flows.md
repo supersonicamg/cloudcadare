@@ -1,6 +1,6 @@
-# 20. Admin, designed again from the jobs (plan, not built)
+# 20. Admin, designed again from the jobs
 
-Version 2, 2026-12-20. Replaces version 1 of the same day. **Status: waiting for the owner. Nothing here is built.**
+Version 2, 2026-12-20. Replaces version 1 of the same day. **Status: built 2026-12-20; not yet live. PROGRESS.md lists what differs from this plan and how to switch it on.**
 
 Version 1 rearranged the screens we have. This one starts from what an admin has to get done, and only then decides the screens. What the code can already do was used as a fact check (§8), not as a starting point. Names and numbers in the sketches are made up.
 

@@ -6,8 +6,8 @@ import type { AdminIcon } from './icons'
 // The admin's map: every place in one list, grouped by the job it does. The sidebar, the mobile menu and the search box
 // all read it, so a new page is added here once. Each person sees only what they may open (the page checks again).
 
-/** `words` are other things a person might type to find the page. */
-export interface NavLink { href: string; label: string; icon: AdminIcon; badge?: number; words?: string }
+/** `words` are other things a person might type to find the page. `menu: false` pages are reached from their place or by search. */
+export interface NavLink { href: string; label: string; icon: AdminIcon; badge?: number; words?: string; menu?: boolean; under?: string[] }
 export interface NavGroup { title?: string; items: NavLink[] }
 
 export const canTeach = (a: Access) => isEnabled(a.bundle.features, 'catalog.courses') && (can(a, 'course.manage') || can(a, 'course.view_all'))
@@ -46,39 +46,37 @@ export async function waitingPayments(a: Access): Promise<number> {
 
 export function adminNav(a: Access, { waiting = 0, oneCourse = null as string | null } = {}): NavGroup[] {
   const r = rights(a)
-  const groups: { title?: string; items: (NavLink & { show: boolean })[] }[] = [
-    { items: [{ href: '/admin', label: 'Home', icon: 'home', words: 'dashboard overview', show: true }] },
-    { title: 'Students', items: [
-      { href: '/admin/students', label: 'All students', icon: 'users', words: 'people learners members list', show: r.people },
-      { href: '/admin/students/add', label: 'Add students', icon: 'userplus', words: 'enrol enroll grant give access invite email whitelist', show: r.grant },
-      { href: '/admin/batches', label: 'Batches', icon: 'layers', words: 'cohort group', show: r.batches },
-      { href: '/admin/certificates', label: 'Certificates', icon: 'cert', words: 'completion', show: r.certificates },
-    ] },
-    { title: 'Teaching', items: [
-      { href: oneCourse ? `/admin/courses/${oneCourse}` : '/admin/courses', label: oneCourse ? 'Course content' : 'Courses', icon: 'book', words: 'videos upload topics months syllabus price', show: r.teach },
-      { href: '/admin/students/classes', label: 'Live classes', icon: 'cal', words: 'schedule attendance teams zoom meeting', show: r.classes },
-      { href: '/admin/students/insights', label: 'Progress', icon: 'chart', words: 'insights reports analytics watch', show: r.progress },
-    ] },
-    { title: 'Money', items: [
-      { href: '/admin/payments/upi', label: 'Payments to check', icon: 'inbox', badge: waiting || undefined, words: 'upi approve screenshot verify', show: r.checkPayments },
-      { href: '/admin/orders', label: 'Orders', icon: 'receipt', words: 'sales revenue refund invoice', show: r.orders },
-      { href: '/admin/coupons', label: 'Discount codes', icon: 'tag', words: 'coupon offer', show: r.coupons },
-      { href: '/admin/payments', label: 'Payment setup', icon: 'card', words: 'upi id razorpay qr bank how students pay', show: r.paymentSetup },
-    ] },
-    { title: 'Website', items: [
-      { href: '/admin/branding', label: 'Name and logo', icon: 'globe', words: 'branding colours colors tagline', show: r.website },
-      { href: '/admin/contact', label: 'Contact details', icon: 'phone', words: 'whatsapp phone email address support', show: r.website },
-    ] },
-    { title: 'Settings', items: [
-      { href: '/admin/team', label: 'Team', icon: 'team', words: 'staff roles permissions instructor admin invite', show: r.team },
-      { href: '/admin/settings', label: 'Sign-up and checkout', icon: 'sliders', words: 'settings preferences options code verification online payments', show: r.settings },
-      { href: '/admin/activity', label: 'Activity log', icon: 'clock', words: 'audit history who changed', show: r.activity },
-      { href: '/admin/security', label: 'My account', icon: 'shield', words: 'password two step code security profile name', show: true },
-    ] },
+  const money = r.checkPayments ? '/admin/payments/upi' : r.orders ? '/admin/orders' : r.coupons ? '/admin/coupons' : null
+  const course = oneCourse ? `/admin/courses/${oneCourse}` : '/admin/courses'
+  // Six places (plan/20 §3). An academy without batches keeps its classes and progress pages in the menu.
+  const main: (NavLink & { show: boolean })[] = [
+    { href: '/admin', label: 'Home', icon: 'home', words: 'dashboard overview needs you', show: true },
+    { href: '/admin/batches', label: 'Batches', icon: 'layers', words: 'cohort group sessions recordings files sharepoint classes', show: r.batches, under: r.batches ? ['/admin/students/classes', '/admin/students/insights'] : [] },
+    { href: '/admin/students', label: 'Students', icon: 'users', words: 'people learners members list', show: r.people, under: ['/admin/certificates'] },
+    { href: '/admin/students/classes', label: 'Live classes', icon: 'cal', words: 'schedule attendance teams zoom meeting', show: r.classes && !r.batches },
+    { href: '/admin/students/insights', label: 'Progress', icon: 'chart', words: 'insights reports analytics watch', show: r.progress && !r.batches },
+    { href: money ?? '/admin/payments', label: 'Payments', icon: 'card', badge: waiting || undefined, words: 'upi approve screenshot verify orders money', show: money !== null, under: ['/admin/orders', '/admin/coupons', '/admin/payments/upi'] },
+    { href: course, label: oneCourse ? 'Course' : 'Courses', icon: 'book', words: 'videos upload topics months syllabus price lessons quiz', show: r.teach },
+    { href: '/admin/settings', label: 'Settings', icon: 'sliders', words: 'preferences website team account', show: true,
+      under: ['/admin/branding', '/admin/contact', '/admin/team', '/admin/activity', '/admin/security', ...(r.paymentSetup ? ['/admin/payments'] : [])] },
   ]
-  return groups
-    .map((g) => ({ title: g.title, items: g.items.filter((i) => i.show).map(({ show: _, ...i }) => i) }))
-    .filter((g) => g.items.length)
+  const more: (NavLink & { show: boolean })[] = [
+    { href: '/admin/students?add=1', label: 'Add students', icon: 'userplus', words: 'enrol enroll grant give access invite email whitelist', show: r.grant },
+    { href: '/admin/certificates', label: 'Certificates', icon: 'cert', words: 'completion', show: r.certificates },
+    { href: '/admin/students/classes', label: 'All live classes', icon: 'cal', words: 'schedule attendance teams zoom meeting', show: r.classes && r.batches },
+    { href: '/admin/students/insights', label: 'Progress by lesson', icon: 'chart', words: 'insights reports analytics watch', show: r.progress && r.batches },
+    { href: '/admin/payments/upi', label: 'Payments to check', icon: 'inbox', words: 'upi approve screenshot verify', show: r.checkPayments },
+    { href: '/admin/orders', label: 'All payments', icon: 'receipt', words: 'orders sales revenue refund invoice', show: r.orders },
+    { href: '/admin/coupons', label: 'Discount codes', icon: 'tag', words: 'coupon offer', show: r.coupons },
+    { href: '/admin/payments', label: 'How students pay', icon: 'card', words: 'payment setup upi id razorpay qr bank', show: r.paymentSetup },
+    { href: '/admin/branding', label: 'Name and logo', icon: 'globe', words: 'branding colours colors tagline website', show: r.website },
+    { href: '/admin/contact', label: 'Contact details', icon: 'phone', words: 'whatsapp phone email address support', show: r.website },
+    { href: '/admin/team', label: 'Team', icon: 'team', words: 'staff roles permissions instructor admin invite', show: r.team },
+    { href: '/admin/activity', label: 'Activity log', icon: 'clock', words: 'audit history who changed', show: r.activity },
+    { href: '/admin/security', label: 'My account', icon: 'shield', words: 'password two step code security profile name', show: true },
+  ]
+  const keep = (list: (NavLink & { show: boolean })[], menu: boolean) => list.filter((i) => i.show).map(({ show: _, ...i }) => ({ ...i, menu }))
+  return [{ items: keep(main, true) }, { title: 'More', items: keep(more, false) }]
 }
 
 /** Things to do, offered by the search box and the home page. */
@@ -86,8 +84,9 @@ export function quickActions(a: Access, oneCourse: string | null = null): NavLin
   const r = rights(a)
   const course = oneCourse ? `/admin/courses/${oneCourse}` : '/admin/courses'
   const list: (NavLink & { show: boolean })[] = [
-    { href: '/admin/students/add', label: 'Add students', icon: 'userplus', words: 'give access invite', show: r.grant },
-    { href: '/admin/students/classes?add=1', label: 'Schedule a class', icon: 'cal', words: 'add new live class', show: r.schedule },
+    { href: '/admin/students?add=1', label: 'Add students', icon: 'userplus', words: 'give access invite', show: r.grant },
+    { href: '/admin/batches?new=1', label: 'New batch', icon: 'layers', words: 'create cohort', show: r.batches },
+    { href: '/admin/students/classes?add=1', label: 'Schedule a class', icon: 'cal', words: 'add new live class', show: r.schedule && !r.batches },
     { href: oneCourse ? `${course}#add-videos` : course, label: 'Upload videos', icon: 'up', words: 'add lesson topic recording', show: r.editCourses },
     { href: '/admin/coupons#new', label: 'Make a discount code', icon: 'tag', words: 'new coupon offer', show: r.coupons },
     { href: '/admin/team', label: 'Add a team member', icon: 'team', words: 'staff instructor invite', show: r.team },

@@ -1,55 +1,17 @@
 'use server'
 
-import { cookies, headers } from 'next/headers'
 import { after } from 'next/server'
-import { createServerDb, getPlane, hasPlaneEnv } from '@educore/auth'
 import { describeAuthError, parseLogin, parseSignUp, safeNext, type AccountError } from '@educore/core/accounts'
 import { sendEmailCode } from '@educore/core/accounts/privileged'
-import { domainMapFromEnv, resolveHost } from '@educore/tenancy'
-import { loadTenantBundle } from '@educore/tenancy/privileged/load-tenant'
 import { emailCodeRequired } from '@/lib/email-code'
+import { connect, join, type Connection } from '@/lib/auth-connect'
 import { JOINED_PATH, autoJoinListed } from '@/lib/list-claim'
-
-// Server actions cannot read root params, so the tenant comes from the Host header via the same
-// resolver proxy.ts uses. The client never tells us which academy it is signing in to.
 
 export type AuthState = Partial<AccountError> & { done?: string }
 
-async function currentTenant() {
-  const host = (await headers()).get('host')
-  const r = await resolveHost(host, {
-    baseDomain: process.env.BASE_DOMAIN ?? 'localhost',
-    map: domainMapFromEnv(),
-    strict: Boolean(process.env.UPSTASH_REDIS_REST_URL),
-  })
-  if (r.kind !== 'tenant') return null
-  return loadTenantBundle(r.slug)
-}
-
-async function connect() {
-  if (!hasPlaneEnv()) return { error: 'Sign-in is not configured in this environment yet.' }
-  const tenant = await currentTenant()
-  if (!tenant) return { error: 'This academy is not available.' }
-  // Forward the visitor's browser name so "Where you are logged in" shows their device, not this server.
-  const ua = (await headers()).get('user-agent')?.slice(0, 300)
-  return { tenantId: tenant.tenant.id, planeId: tenant.tenant.planeId, db: createServerDb(getPlane(tenant.tenant.planeId), await cookies(), ua ? { headers: { 'User-Agent': ua } } : undefined) }
-}
-
-type Connection = Exclude<Awaited<ReturnType<typeof connect>>, { error: string }>
-
-/** First sign-in on this academy creates the membership (public.join_tenant: idempotent, honours closed signup). */
-async function join({ db, tenantId }: Connection, fullName: unknown): Promise<{ memberId: string } | { error: string }> {
-  const name = typeof fullName === 'string' ? fullName.trim().slice(0, 80) : ''
-  const { data, error } = await db.rpc('join_tenant', { p_tenant_id: tenantId, p_display_name: name || undefined })
-  if (!error && data) return { memberId: data }
-  await db.auth.signOut()
-  return {
-    error: error?.message.includes('signup_closed')
-      ? 'This academy is invitation-only.'
-      : error?.message.includes('member_blocked')
-        ? 'This account cannot sign in here. Contact the academy.'
-        : 'We could not finish signing you in.',
-  }
+async function refuse(c: Connection, r: { error: string; closed?: boolean }): Promise<AuthState> {
+  if (r.closed) await c.db.auth.signOut()
+  return { error: r.error }
 }
 
 /** Sends the code after the answer has gone out, so the learner reaches the code screen without waiting for the mail server. */
@@ -94,7 +56,7 @@ export async function signUp(_prev: AuthState, form: FormData): Promise<AuthStat
     return { error: 'Sign-up is not fully set up yet. Contact the academy.' }
   }
   const joined = await join(c, name)
-  if ('error' in joined) return joined
+  if ('error' in joined) return refuse(c, joined)
   const next = safeNext(form.get('next'))
   if (!(await emailCodeRequired(c.db, c.tenantId))) return { done: next === '/' ? '/dashboard' : next }
   // Nothing is granted until the email is confirmed (plan/16 §4.1): the code goes out now, whoever the address belongs to.
@@ -111,6 +73,6 @@ export async function signIn(_prev: AuthState, form: FormData): Promise<AuthStat
   const { data, error } = await c.db.auth.signInWithPassword(parsed.data)
   if (error) return describeAuthError(error, 'login')
   const joined = await join(c, data.user.user_metadata.full_name)
-  if ('error' in joined) return joined
+  if ('error' in joined) return refuse(c, joined)
   return { done: await destination(c, c, joined.memberId, safeNext(form.get('next'))) }
 }

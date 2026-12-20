@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { requireAccess } from '@/lib/dal'
 import { safeAdminNext } from '@/lib/admin-next'
@@ -17,7 +18,10 @@ export default async function Mfa({ searchParams }: PageProps<'/[tenant]/admin/m
   return (
     <>
       <PageHeader title="Confirm it is you" lead="This page changes money or access. Open the authenticator app on your phone and enter its 6-digit code." />
-      <Card className="narrow"><VerifyForm next={next} /></Card>
+      <Card className="narrow">
+        <VerifyForm next={next} />
+        {next === '/admin' && <p style={{ marginTop: 12 }}><Link className="link" href="/admin?later=1">Not now, just look around</Link></p>}
+      </Card>
     </>
   )
 }

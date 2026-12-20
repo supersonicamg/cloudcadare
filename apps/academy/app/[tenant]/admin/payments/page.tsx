@@ -6,7 +6,7 @@ import { Card, PageHeader } from '../_components/ui'
 import { GatewayForm } from './form'
 import { UpiForm } from './upi-form'
 
-export const metadata = { title: 'Payment setup' }
+export const metadata = { title: 'How students pay' }
 
 /* How students pay: the UPI panel first (it works today), then the Razorpay keys, saved separately. */
 export default async function Payments() {
@@ -22,7 +22,7 @@ export default async function Payments() {
 
   return (
     <>
-      <PageHeader title="Payment setup" lead="Choose how students pay you. UPI works now; cards and net banking need a Razorpay account." />
+      <PageHeader back={{ href: '/admin/settings', label: 'Settings' }} title="How students pay" lead="Choose how students pay you. UPI works now; cards and net banking need a Razorpay account." />
 
       <div className="cols c2e">
         <Card title="UPI QR" lead="Students scan a code, pay, and you approve it."><UpiForm s={upi} /></Card>

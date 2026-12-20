@@ -1,77 +1,105 @@
 import Link from 'next/link'
 import { can, requireAccess } from '@/lib/dal'
-import { dateLong } from '@/lib/format'
-import { Card, Empty, PageHeader } from '../_components/ui'
+import { loadBatchRefs } from '@/lib/admin-people'
+import { dateShort, nowMs, timeShort } from '@/lib/format'
+import { weekday } from '@/lib/live'
+import { Empty, PageHeader } from '../_components/ui'
 import { Ico } from '../_components/icons'
+import { Panel } from '../_components/panel'
 import { ConfirmButton } from '../_components/confirm'
 import { deleteBatch } from './actions'
 import { NewBatchForm } from './new-form'
 
 export const metadata = { title: 'Batches' }
 
-const one = <T,>(v: T | T[] | null) => (Array.isArray(v) ? v[0] : v) ?? null
-
-export default async function Batches() {
+export default async function Batches({ searchParams }: PageProps<'/[tenant]/admin/batches'>) {
+  const sp = await searchParams
   const a = await requireAccess({ permission: 'enrollment.manage', feature: 'cohort.batches' }, '/admin/batches')
-  const [batchRows, courseRows] = await Promise.all([
-    a.db.from('batches').select('id, name, start_date, batch_courses(course_id, courses(title))').order('created_at', { ascending: false }).limit(100),
+  const now = new Date(nowMs()).toISOString()
+  const [batches, courseRows, next] = await Promise.all([
+    loadBatchRefs(a),
     a.db.from('courses').select('id, title').is('deleted_at', null).neq('status', 'archived').order('title'),
+    a.db.from('live_sessions').select('batch_id, starts_at').neq('status', 'cancelled').not('batch_id', 'is', null).gte('ends_at', now).order('starts_at').limit(300),
   ])
-  if (batchRows.error || courseRows.error) throw new Error('Batches could not be read')
+  if (courseRows.error) throw new Error('Courses could not be read')
+  const nextOf = new Map<string, string>()
+  for (const s of next.data ?? []) if (!nextOf.has(s.batch_id!)) nextOf.set(s.batch_id!, s.starts_at)
 
-  const batches = await Promise.all(batchRows.data.map(async (b) => {
-    const [students, listed, lessons, items] = await Promise.all([
+  const rows = await Promise.all(batches.map(async (b) => {
+    const [students, listed, sessions] = await Promise.all([
       a.db.from('enrollments').select('id', { count: 'exact', head: true }).eq('batch_id', b.id).in('status', ['active', 'paused', 'completed']),
       a.db.from('access_whitelist').select('id', { count: 'exact', head: true }).eq('batch_id', b.id).eq('status', 'waiting'),
-      a.db.from('lessons').select('id', { count: 'exact', head: true }).eq('batch_id', b.id).eq('type', 'live').is('deleted_at', null),
-      a.db.from('lesson_resources').select('id', { count: 'exact', head: true }).eq('batch_id', b.id).eq('kind', 'recording').is('deleted_at', null),
+      a.db.from('lessons').select('id', { count: 'exact', head: true }).eq('batch_id', b.id).in('type', ['live', 'video']).is('deleted_at', null),
     ])
-    return {
-      id: b.id, name: b.name, start: b.start_date,
-      courses: b.batch_courses.flatMap((l) => { const c = one(l.courses); return c ? [c.title] : [] }),
-      courseIds: b.batch_courses.map((l) => l.course_id),
-      students: students.count ?? 0, waiting: listed.count ?? 0, recordings: (lessons.count ?? 0) + (items.count ?? 0),
-    }
+    return { ...b, students: students.count ?? 0, waiting: listed.count ?? 0, sessions: sessions.count ?? 0, next: nextOf.get(b.id) ?? null }
   }))
-  const taken = new Set(batches.flatMap((b) => b.courseIds))
+  const running = rows.filter((b) => b.courseIds.length && b.status !== 'completed' && b.status !== 'cancelled')
+  const finished = rows.filter((b) => b.courseIds.length && (b.status === 'completed' || b.status === 'cancelled'))
+  const unused = rows.filter((b) => !b.courseIds.length)
+  const courseName = new Map(courseRows.data.map((c) => [c.id, c.title]))
+
+  const list = (items: typeof rows) => (
+    <div className="todo">
+      {items.map((b) => (
+        <Link key={b.id} href={`/admin/batches/${b.id}`}>
+          <span className="ti"><Ico n="layers" /></span>
+          <span>
+            <b>{b.name}</b>
+            <span className="s">
+              {[
+                courseRows.data.length > 1 && b.courseIds.map((c) => courseName.get(c)).filter(Boolean).join(', '),
+                `${b.students} ${b.students === 1 ? 'student' : 'students'}${b.waiting ? `, ${b.waiting} invited and not in yet` : ''}`,
+                `${b.sessions} ${b.sessions === 1 ? 'session' : 'sessions'}`,
+                b.next ? `next class ${weekday(b.next)} ${dateShort(b.next)}, ${timeShort(b.next)}` : null,
+                b.takesNew ? 'new payments join here' : null,
+              ].filter(Boolean).join(' · ')}
+            </span>
+          </span>
+          <Ico n="right" className="go" />
+        </Link>
+      ))}
+    </div>
+  )
 
   return (
     <>
-      <PageHeader title="Batches" lead="Batches of one course share its lessons. Each batch sees only its own class recordings." />
-
+      <PageHeader title="Batches">
+        {courseRows.data.length > 0 && <Link className="btn" href="/admin/batches?new=1" scroll={false}><Ico n="plus" />New batch</Link>}
+      </PageHeader>
       <div className="stack">
-        <Card title="Your batches">
-          {batches.length ? (
-            <div className="todo">
-              {batches.map((b) => {
-                const body = (
-                  <>
-                    <span className="ti"><Ico n="users" /></span>
-                    <span>
-                      <b>{b.name}</b>
-                      <span className="s">
-                        {b.courses.length
-                          ? `${b.courses.join(', ')}${b.start ? ` · from ${dateLong(b.start)}` : ''} · ${b.students} with access${b.waiting ? ` · ${b.waiting} not joined yet` : ''} · ${b.recordings} ${b.recordings === 1 ? 'recording' : 'recordings'}`
-                          : 'Not used for a course yet. Choose it in the form below.'}
-                      </span>
-                    </span>
-                  </>
-                )
-                return b.courses.length
-                  ? <Link key={b.id} href={`/admin/batches/${b.id}`} aria-label={`${b.name}: students and recordings`}>{body}<Ico n="right" className="go" /></Link>
-                  : <div key={b.id} className="li">{body}{can(a, 'batch.manage') && !b.students && !b.waiting && !b.recordings && <ConfirmButton action={deleteBatch.bind(null, b.id)} label="Delete" name={`Delete ${b.name}`} yes="Yes, delete" question={`Delete ${b.name}?`} />}</div>
-              })}
-            </div>
-          ) : <Empty icon="users" title="No batches yet">Create the first one below.</Empty>}
-        </Card>
-
-        <Card title="New batch">
-          {courseRows.data.length
-            ? <NewBatchForm courses={courseRows.data.map((c) => ({ id: c.id, title: c.title, hasBatch: taken.has(c.id) }))}
-                unused={batches.filter((b) => !b.courses.length).map((b) => ({ id: b.id, name: b.name }))} />
-            : <p className="tl-empty">Create a course first.</p>}
-        </Card>
+        <section className="pn" aria-label="Running batches">
+          {running.length ? list(running) : (
+            <Empty icon="layers" title={courseRows.data.length ? 'No batch is running' : 'Make a course first'}>
+              {courseRows.data.length ? 'Create a batch, then add its students, sessions and class times.' : 'A batch is a group of students taking one course.'}
+            </Empty>
+          )}
+        </section>
+        {finished.length > 0 && (
+          <section className="pn">
+            <details className="fold"><summary>Finished batches ({finished.length})</summary>{list(finished)}</details>
+          </section>
+        )}
+        {unused.length > 0 && can(a, 'batch.manage') && (
+          <section className="pn">
+            <details className="fold">
+              <summary>Batches no course uses ({unused.length})</summary>
+              <ul className="plain-list">
+                {unused.map((b) => (
+                  <li key={b.id}>
+                    <span>{b.name}</span>
+                    {!b.students && !b.waiting && !b.sessions && <ConfirmButton action={deleteBatch.bind(null, b.id)} label="Delete" name={`Delete ${b.name}`} yes="Yes, delete" question={`Delete ${b.name}?`} />}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </section>
+        )}
       </div>
+      {sp.new && courseRows.data.length > 0 && (
+        <Panel close="/admin/batches" title="New batch">
+          <NewBatchForm courses={courseRows.data} batches={batches.map((b) => ({ id: b.id, name: b.name, courseIds: b.courseIds }))} />
+        </Panel>
+      )}
     </>
   )
 }

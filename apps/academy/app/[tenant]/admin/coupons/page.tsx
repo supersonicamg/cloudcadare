@@ -2,6 +2,7 @@ import { requireAccess } from '@/lib/dal'
 import { money } from '@/lib/money'
 import { dateLong } from '@/lib/format'
 import { Card, Chip, Empty, PageHeader } from '../_components/ui'
+import { PaymentTabs } from '../_components/payment-tabs'
 import { ConfirmButton } from '../_components/confirm'
 import { CopyButton } from '../_components/copy'
 import { deleteCoupon, setCouponActive } from './actions'
@@ -21,6 +22,7 @@ export default async function Coupons() {
   return (
     <>
       <PageHeader title="Discount codes" lead="A discount code lowers the price of one order when a student types it at checkout." />
+      <PaymentTabs current="/admin/coupons" />
 
       <div className="cols c2">
         <Card title="Your codes">

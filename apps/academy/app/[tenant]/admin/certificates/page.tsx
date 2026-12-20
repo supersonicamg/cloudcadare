@@ -18,7 +18,7 @@ export default async function Certificates({ searchParams }: PageProps<'/[tenant
   const { data } = await read
   return (
     <>
-      <PageHeader title="Certificates" lead="Students get one automatically when they finish a course. You can switch this off in a course’s details." />
+      <PageHeader back={{ href: '/admin/students', label: 'Students' }} title="Certificates" lead="Students get one automatically when they finish a course. You can switch this off in a course’s details." />
       <div className="pn">
         <form action="/admin/certificates" role="search" className="filters">
           <label className="find">

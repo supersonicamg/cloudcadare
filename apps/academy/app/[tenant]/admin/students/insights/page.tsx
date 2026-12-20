@@ -89,7 +89,7 @@ export default async function Insights() {
         <Nums items={[
           { label: 'Studied this week', value: studiedCount, unit: `of ${students.length}`, sub: 'Watched or finished something' },
           { label: 'Average progress', value: avg === null ? '–' : `${avg}%`, sub: 'Of each student’s topics' },
-          { label: 'Gone quiet', value: quiet, sub: <Link className="link" style={{ fontSize: 'inherit' }} href="/admin/students?show=attention">{inactive} for two weeks or more</Link> },
+          { label: 'Gone quiet', value: quiet, sub: <Link className="link" style={{ fontSize: 'inherit' }} href="/admin/students">{inactive} for two weeks or more</Link> },
           { label: 'Video watched this week', value: hoursText(seconds), sub: studiedCount ? `${hoursText(seconds / studiedCount)} each, on average` : 'Nothing yet' },
         ]} />
         <Card title="Students who studied each week" lead={weekLead}>

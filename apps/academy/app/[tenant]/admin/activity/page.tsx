@@ -33,7 +33,7 @@ export default async function Activity() {
 
   return (
     <>
-      <PageHeader title="Activity log" lead="What your team changed, newest first. Nobody can edit or delete these lines." />
+      <PageHeader back={{ href: '/admin/settings', label: 'Settings' }} title="Activity log" lead="What your team changed, newest first. Nobody can edit or delete these lines." />
       <div className="pn">
         {rows.length ? (
           <div className="rows" style={{ '--cols': 'minmax(0,1.6fr) minmax(0,1fr) 150px' } as React.CSSProperties}>

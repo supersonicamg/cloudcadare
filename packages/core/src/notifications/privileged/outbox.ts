@@ -1,4 +1,5 @@
 import 'server-only'
+import { inviteUrl } from '../../accounts/privileged/invite'
 import { getPlane } from '@educore/auth'
 import { createPrivilegedDb } from '@educore/auth/privileged'
 import type { Database } from '@educore/db/types'
@@ -124,7 +125,7 @@ async function sendInvite(ev: OutboxEvent, sender: EmailSender | null, origin: (
   const email = (ev.payload as { email?: unknown } | null)?.email
   if (typeof email !== 'string' || !ev.aggregate_id) return 'skipped'
   // Only while the row is still waiting: staff may have removed it, or the person may have joined already.
-  const { data: row, error } = await db().from('access_whitelist').select('full_name, expires_at, courses(title, delivery_mode, lesson_count)')
+  const { data: row, error } = await db().from('access_whitelist').select('id, full_name, expires_at, courses(title, delivery_mode, lesson_count)')
     .eq('tenant_id', ev.tenant_id).eq('course_id', ev.aggregate_id).eq('email_norm', email).eq('status', 'waiting').maybeSingle()
   if (error) throw new Error(`invite lookup failed: ${error.message}`)
   const academy = row ? await mailingAcademy(ev.tenant_id) : null
@@ -134,6 +135,7 @@ async function sendInvite(ev: OutboxEvent, sender: EmailSender | null, origin: (
   const mail = inviteEmail({
     academy: name, course: course?.title ?? 'your course', name: row.full_name, email, origin: origin(academy.tenant.slug),
     expiresAt: row.expires_at, delivery: course?.delivery_mode, lessons: course?.lesson_count,
+    joinUrl: inviteUrl(origin(academy.tenant.slug), row.id),
   })
   return deliver({ tenantId: ev.tenant_id, memberId: null, eventKey: 'whitelist.invited', to: email, academy: name, ...mail }, sender)
 }

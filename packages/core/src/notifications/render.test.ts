@@ -35,6 +35,12 @@ describe('inviteEmail', () => {
     expect(m.text).toContain('https://a.test/signup?email=asha%2B1%40x.test')
     expect(m.html).toContain('href="https://a.test/signup?email=asha%2B1%40x.test"')
   })
+  it('uses the personal link when there is one, with no sign-up code step', () => {
+    const m = inviteEmail({ ...base, joinUrl: 'https://a.test/join/abc' })
+    expect(m.html).toContain('href="https://a.test/join/abc"')
+    expect(m.text).toContain('Choose your password: https://a.test/join/abc')
+    expect(m.text).not.toContain('6-digit')
+  })
   it('speaks as the organisation, never as one person', () => {
     const m = inviteEmail(base)
     expect(m.text).toContain('We have given you access to CEAP.')

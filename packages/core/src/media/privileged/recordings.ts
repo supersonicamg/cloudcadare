@@ -25,6 +25,56 @@ const STUCK_MS = 30 * 60_000
 const empty = (): ImportReport => ({ ok: true, imported: [], ready: 0, failed: 0, waiting: 0 })
 const running = new Map<string, Promise<ImportReport>>()
 
+type Db = ReturnType<typeof createPrivilegedDb>
+type Mux = ReturnType<typeof muxClient>
+
+const sharepointVideos = (db: Db, tenantId: string) => db.from('media_assets').select('id, external_id, status, metadata, created_at, deleted_at')
+  .eq('tenant_id', tenantId).eq('provider', 'mux').eq('metadata->>source', 'sharepoint')
+
+/** Removes a half-made import so that the next run can try the file again. */
+async function forget(db: Db, tenantId: string, mediaId: string) {
+  await db.from('lessons').delete().eq('tenant_id', tenantId).eq('media_asset_id', mediaId).eq('is_published', false)
+  await db.from('media_assets').delete().eq('tenant_id', tenantId).eq('id', mediaId)
+}
+
+/** Videos Mux was still preparing: mark them ready or failed. One added with "show when ready" is shown now. */
+async function settle(db: Db, mux: Mux, tenantId: string): Promise<{ ready: number; failed: number }> {
+  const out = { ready: 0, failed: 0 }
+  const pending = await sharepointVideos(db, tenantId).in('status', ['uploading', 'processing']).is('deleted_at', null)
+  if (pending.error) throw new Error(pending.error.message)
+  for (const row of pending.data) {
+    if (!row.external_id) {
+      if (Date.now() - Date.parse(row.created_at) > STUCK_MS) await forget(db, tenantId, row.id)
+      continue
+    }
+    const asset = await mux.get(row.external_id).catch((e) => { if (e instanceof MuxError && e.status === 404) return null; throw e })
+    if (asset?.status === 'ready') {
+      const seconds = asset.duration ? Math.round(asset.duration) : null
+      await db.from('media_assets').update({ status: 'ready', duration_seconds: seconds }).eq('tenant_id', tenantId).eq('id', row.id)
+      if (seconds) await db.from('lessons').update({ duration_seconds: seconds }).eq('tenant_id', tenantId).eq('media_asset_id', row.id)
+      if ((row.metadata as { show?: boolean }).show) await db.from('lessons').update({ is_published: true }).eq('tenant_id', tenantId).eq('media_asset_id', row.id).is('deleted_at', null)
+      out.ready++
+    } else if (!asset || asset.status === 'errored') {
+      await db.from('media_assets').update({ status: 'failed' }).eq('tenant_id', tenantId).eq('id', row.id)
+      await db.from('lessons').update({ deleted_at: new Date().toISOString() }).eq('tenant_id', tenantId).eq('media_asset_id', row.id).eq('is_published', false)
+      out.failed++
+    }
+  }
+  return out
+}
+
+/** The same check without an import, for the scheduler and for a batch page that is open. Quiet when Mux is not set up. */
+export async function finishVideos(tenantId: string): Promise<{ ready: number; failed: number }> {
+  const id = process.env.MUX_TOKEN_ID, secret = process.env.MUX_TOKEN_SECRET
+  if (!id || !secret) return { ready: 0, failed: 0 }
+  try {
+    return await settle(createPrivilegedDb(getPlane(null)), muxClient({ id, secret }), tenantId)
+  } catch (e) {
+    words(e)
+    return { ready: 0, failed: 0 }
+  }
+}
+
 /** One run at a time per academy: the scheduler and the button may arrive together. */
 export function importRecordings(tenant: { id: string; slug: string }): Promise<ImportReport> {
   let run = running.get(tenant.id)
@@ -35,7 +85,7 @@ export function importRecordings(tenant: { id: string; slug: string }): Promise<
   return run
 }
 
-function words(e: unknown): string {
+export function words(e: unknown): string {
   if (e instanceof GraphError) {
     if (e.status === 401) return 'Microsoft sign-in failed. Check the RECORDINGS_AZURE (or AZURE) settings; the client secret may have expired.'
     if (e.status === 403) return 'Microsoft refused access to the site. Check the app’s Microsoft Graph permission, its admin consent and its access to this site.'
@@ -54,36 +104,12 @@ async function runImport(tenant: { id: string; slug: string }): Promise<ImportRe
   if (config.missing.length) return { ...report, ok: false, error: `Settings still missing: ${config.missing.join(', ')}.` }
   const db = createPrivilegedDb(getPlane(null))
   const mux = muxClient({ id: process.env.MUX_TOKEN_ID!, secret: process.env.MUX_TOKEN_SECRET! })
-  const mine = () => db.from('media_assets').select('id, external_id, status, metadata, created_at, deleted_at')
-    .eq('tenant_id', tenant.id).eq('provider', 'mux').eq('metadata->>source', 'sharepoint')
-
-  /** Removes a half-made import so that the next run can try the file again. */
-  const forget = async (mediaId: string) => {
-    await db.from('lessons').delete().eq('tenant_id', tenant.id).eq('media_asset_id', mediaId).eq('is_published', false)
-    await db.from('media_assets').delete().eq('tenant_id', tenant.id).eq('id', mediaId)
-  }
 
   try {
     // 1. Finish what earlier runs started. This works even when SharePoint cannot be reached.
-    const pending = await mine().in('status', ['uploading', 'processing']).is('deleted_at', null)
-    if (pending.error) throw new Error(pending.error.message)
-    for (const row of pending.data) {
-      if (!row.external_id) {
-        if (Date.now() - Date.parse(row.created_at) > STUCK_MS) await forget(row.id)
-        continue
-      }
-      const asset = await mux.get(row.external_id).catch((e) => { if (e instanceof MuxError && e.status === 404) return null; throw e })
-      if (asset?.status === 'ready') {
-        const seconds = asset.duration ? Math.round(asset.duration) : null
-        await db.from('media_assets').update({ status: 'ready', duration_seconds: seconds }).eq('tenant_id', tenant.id).eq('id', row.id)
-        if (seconds) await db.from('lessons').update({ duration_seconds: seconds }).eq('tenant_id', tenant.id).eq('media_asset_id', row.id)
-        report.ready++
-      } else if (!asset || asset.status === 'errored') {
-        await db.from('media_assets').update({ status: 'failed' }).eq('tenant_id', tenant.id).eq('id', row.id)
-        await db.from('lessons').update({ deleted_at: new Date().toISOString() }).eq('tenant_id', tenant.id).eq('media_asset_id', row.id).eq('is_published', false)
-        report.failed++
-      }
-    }
+    const settled = await settle(db, mux, tenant.id)
+    report.ready = settled.ready
+    report.failed = settled.failed
 
     // 2. Where do new ones go? Staff choose a month on the course page.
     const courses = await db.from('courses').select('id, settings').eq('tenant_id', tenant.id).is('deleted_at', null)
@@ -97,7 +123,7 @@ async function runImport(tenant: { id: string; slug: string }): Promise<ImportRe
     // 3. What is new in SharePoint?
     const sharepoint = await sharePointClient(recordingsAzure())
     const files = await sharepoint.listFiles(config.siteUrl, config.folder)
-    const taken = await mine()
+    const taken = await sharepointVideos(db, tenant.id)
     if (taken.error) throw new Error(taken.error.message)
     const known: KnownRecording[] = taken.data.map((r) => ({ key: String((r.metadata as { item?: string }).item ?? ''), failed: r.status === 'failed' }))
     const { pick, waiting } = pickNewRecordings(files, known, { since: target.since, now: Date.now(), limit: PER_RUN })
@@ -125,7 +151,7 @@ async function runImport(tenant: { id: string; slug: string }): Promise<ImportRe
         if (saved.error) throw new Error(saved.error.message)
         report.imported.push(title)
       } catch (e) {
-        await forget(media.data.id)
+        await forget(db, tenant.id, media.data.id)
         throw e
       }
     }

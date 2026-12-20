@@ -29,6 +29,7 @@ for f in $(ls "$DIR"/supabase/migrations/*.sql | sort); do
 done
 
 run "$DIR/tests/smoke_test.sql" postgres 2>&1 | grep -E "PASS|ERROR|PASSED|CONTEXT"
+run "$DIR/tests/admin_flows.sql" postgres 2>&1 | grep -E "ok:|ERROR|CONTEXT"
 run "$DIR/tests/lint.sql" postgres
 
 echo "Container '$NAME' left running for inspection:  $RT exec -it $NAME psql -U postgres"

@@ -31,7 +31,7 @@ export default async function Team() {
 
   return (
     <>
-      <PageHeader title="Team" lead="The people who help you run the academy, and what each of them may do." />
+      <PageHeader back={{ href: '/admin/settings', label: 'Settings' }} title="Team" lead="The people who help you run the academy, and what each of them may do." />
       <div className="cols c2">
         <Card title={`On the team (${list.length})`}>
           <ul className="team">

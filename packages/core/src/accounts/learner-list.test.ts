@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LIST_MAX, parseLearnerList } from './learner-list'
+import { LIST_MAX, parseLearnerList, suggestEmail } from './learner-list'
 
 describe('parseLearnerList', () => {
   it('reads one address per line, lower-cased and trimmed', () => {
@@ -36,5 +36,17 @@ describe('parseLearnerList', () => {
     const r = parseLearnerList(many)
     expect(r.valid).toHaveLength(LIST_MAX)
     expect(r.tooMany).toBe(true)
+  })
+})
+
+describe('phone numbers and mistyped domains', () => {
+  it('takes a number out of the line, however it is spaced', () => {
+    expect(parseLearnerList('a@x.com, Anita Desai, 98765 43210\nb@x.com\t+44 7700 900123').valid).toEqual([
+      { email: 'a@x.com', name: 'Anita Desai', phone: '+919876543210' },
+      { email: 'b@x.com', phone: '+447700900123' },
+    ])
+  })
+  it('suggests the usual fix', () => {
+    expect([suggestEmail('anita@gmial.com'), suggestEmail('anita@gmail.com')]).toEqual(['anita@gmail.com', null])
   })
 })

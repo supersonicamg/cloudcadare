@@ -19,8 +19,11 @@ const nextConfig: NextConfig = {
     { source: '/learn', destination: '/dashboard', permanent: true },
     { source: '/welcome-back', destination: '/dashboard', permanent: true },
     { source: '/logged-out', destination: '/', permanent: true },
-    { source: '/admin/enrolments', destination: '/admin/students/add', permanent: true },
-    { source: '/admin/learner-list', destination: '/admin/students/invites', permanent: true },
+    { source: '/admin/enrolments', destination: '/admin/students?add=1', permanent: false },
+    { source: '/admin/learner-list', destination: '/admin/students?show=invited', permanent: false },
+    // Adding and inviting are panels on the one student list (plan/20 §7).
+    { source: '/admin/students/add', destination: '/admin/students?add=1', permanent: false },
+    { source: '/admin/students/invites', destination: '/admin/students?show=invited', permanent: false },
   ],
 }
 

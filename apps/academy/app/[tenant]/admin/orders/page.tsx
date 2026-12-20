@@ -2,6 +2,7 @@ import { requireAccess } from '@/lib/dal'
 import { money } from '@/lib/money'
 import { dateLong } from '@/lib/format'
 import { PageHeader } from '../_components/ui'
+import { PaymentTabs } from '../_components/payment-tabs'
 import { OrderList, type OrderRow } from './list'
 
 export const metadata = { title: 'Orders' }
@@ -25,7 +26,8 @@ export default async function Orders() {
 
   return (
     <>
-      <PageHeader title="Orders" lead="Every checkout, newest first. Open one to see the payment or give a refund." />
+      <PageHeader title="All payments" lead="Every checkout, newest first. Open one to see the payment or give a refund." />
+      <PaymentTabs current="/admin/orders" />
       {rows.length
         ? <OrderList rows={rows} />
         : <div className="pn"><p className="empty-row">No orders yet. They appear here as soon as a student starts to check out.</p></div>}

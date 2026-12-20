@@ -17,7 +17,10 @@
     "./commerce": "./src/commerce/index.ts",
     "./commerce/upi": "./src/commerce/upi.ts",
     "./notifications": "./src/notifications/index.ts",
-    "./reports": "./src/reports/index.ts"
+    "./reports": "./src/reports/index.ts",
+    "./reports/person": "./src/reports/person.ts",
+    "./media/library": "./src/media/library.ts",
+    "./accounts/invite-token": "./src/accounts/invite-token.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

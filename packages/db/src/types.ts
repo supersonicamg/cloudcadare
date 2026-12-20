@@ -1719,14 +1719,14 @@ isOneToOne: false
                   ]
                 },"access_whitelist": {
                   Row: {
-                    "added_by": string,"batch_id": string | null,"claimed_at": string | null,"claimed_by": string | null,"course_id": string,"created_at": string,"email_norm": string,"enrollment_id": string | null,"expires_at": string | null,"full_name": string | null,"id": string,"note": string | null,"status": string,"tenant_id": string
+                    "added_by": string,"batch_id": string | null,"claimed_at": string | null,"claimed_by": string | null,"course_id": string,"created_at": string,"email_norm": string,"enrollment_id": string | null,"expires_at": string | null,"full_name": string | null,"id": string,"note": string | null,"phone": string | null,"status": string,"tenant_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "added_by": string,"batch_id"?: string | null,"claimed_at"?: string | null,"claimed_by"?: string | null,"course_id": string,"created_at"?: string,"email_norm": string,"enrollment_id"?: string | null,"expires_at"?: string | null,"full_name"?: string | null,"id"?: string,"note"?: string | null,"status"?: string,"tenant_id": string
+                    "added_by": string,"batch_id"?: string | null,"claimed_at"?: string | null,"claimed_by"?: string | null,"course_id": string,"created_at"?: string,"email_norm": string,"enrollment_id"?: string | null,"expires_at"?: string | null,"full_name"?: string | null,"id"?: string,"note"?: string | null,"phone"?: string | null,"status"?: string,"tenant_id": string
                   }
                   Update: {
-                    "added_by"?: string,"batch_id"?: string | null,"claimed_at"?: string | null,"claimed_by"?: string | null,"course_id"?: string,"created_at"?: string,"email_norm"?: string,"enrollment_id"?: string | null,"expires_at"?: string | null,"full_name"?: string | null,"id"?: string,"note"?: string | null,"status"?: string,"tenant_id"?: string
+                    "added_by"?: string,"batch_id"?: string | null,"claimed_at"?: string | null,"claimed_by"?: string | null,"course_id"?: string,"created_at"?: string,"email_norm"?: string,"enrollment_id"?: string | null,"expires_at"?: string | null,"full_name"?: string | null,"id"?: string,"note"?: string | null,"phone"?: string | null,"status"?: string,"tenant_id"?: string
                   }
                   Relationships: [
 {
@@ -2948,6 +2948,8 @@ isOneToOne: false
 "set_student_batch":
 { Args: { "p_batch": string | null,"p_course": string,"p_enrollments": string[],"p_list": string[] }; Returns: number
                            },
+"intake_batch": { Args: { "p_course": string }; Returns: string },
+"restore_enrollment": { Args: { "p_enrollment_id": string,"p_expires_at"?: string }; Returns: string },
 "grant_enrollment":
 { Args: { "p_course_id": string,"p_expires_at"?: string,"p_member_id": string }; Returns: string
                            },

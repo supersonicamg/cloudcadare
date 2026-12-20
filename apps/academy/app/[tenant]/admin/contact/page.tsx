@@ -10,7 +10,7 @@ export default async function Contact() {
   const c = (data?.contact ?? {}) as { whatsapp?: string; phone?: string; email?: string; address?: string }
   return (
     <>
-      <PageHeader title="Contact details" lead="How students and visitors reach you. These show on your website, sign-in pages and checkout." />
+      <PageHeader back={{ href: '/admin/settings', label: 'Settings' }} title="Contact details" lead="How students and visitors reach you. These show on your website, sign-in pages and checkout." />
       <Card className="narrow">
         <ContactForm whatsapp={c.whatsapp ?? ''} phone={c.phone ?? ''} email={c.email ?? ''} address={c.address ?? ''} />
       </Card>

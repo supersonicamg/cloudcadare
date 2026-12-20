@@ -131,7 +131,7 @@ export default async function Classes({ searchParams }: PageProps<'/[tenant]/adm
                           const wa = whatsappLink(e.phone, nudge(e.name, null) + `I did not see you in “${s.title}”. Is everything all right?`)
                           return (
                             <li key={e.memberId}>
-                              <Link className="who" href={`/admin/students/${e.memberId}`} style={{ textDecoration: 'none' }}><span className="av" aria-hidden="true">{initials(e.name)}</span>{e.name}</Link>
+                              <Link className="who" href={`/admin/students?s=${e.memberId}`} style={{ textDecoration: 'none' }}><span className="av" aria-hidden="true">{initials(e.name)}</span>{e.name}</Link>
                               <span className="acts-row">
                                 {rights.mark && <form action={markPresent.bind(null, s.id, e.memberId)}><SubmitButton className="link" busyLabel="Marking…">Mark present</SubmitButton></form>}
                                 {wa && <a className="ibtn" href={wa} target="_blank" rel="noopener noreferrer" aria-label={`Message ${e.name} on WhatsApp`}><Ico n="wa" /></a>}

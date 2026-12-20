@@ -46,20 +46,28 @@ export function inviteFacts(v: { expiresAt?: string | null; delivery?: string | 
  */
 export function inviteEmail(v: {
   academy: string; course: string; name: string | null; email: string; origin: string
+  joinUrl?: string
   expiresAt?: string | null; delivery?: string | null; lessons?: number | null
 }) {
-  const signUp = `${v.origin}/signup?email=${encodeURIComponent(v.email)}`
+  // A personal link joins them in one step; without one they sign up with the same address.
+  const signUp = v.joinUrl ?? `${v.origin}/signup?email=${encodeURIComponent(v.email)}`
   const logIn = `${v.origin}/login`
   const first = v.name?.trim().split(/\s+/)[0] || ''
   const heading = first ? `You're in, ${first}.` : "You're in."
   const lead = `We have given you access to ${v.course}.`
   const facts = inviteFacts(v)
-  const steps = [
-    { icon: 'mail', label: 'Create your account', who: 'You', you: true },
-    { icon: 'shield', label: 'Enter the 6-digit code', who: 'You', you: true },
-    { icon: 'book', label: 'Your course opens', who: 'Automatic', you: false },
-  ]
-  const preheader = 'There is nothing to pay. Sign up with this email and your course opens.'
+  const personal = Boolean(v.joinUrl)
+  const steps = personal
+    ? [{ icon: 'mail', label: 'Choose a password', who: 'You', you: true }, { icon: 'book', label: 'Your course opens', who: 'Automatic', you: false }]
+    : [
+        { icon: 'mail', label: 'Create your account', who: 'You', you: true },
+        { icon: 'shield', label: 'Enter the 6-digit code', who: 'You', you: true },
+        { icon: 'book', label: 'Your course opens', who: 'Automatic', you: false },
+      ]
+  const preheader = `There is nothing to pay. ${personal ? 'Choose a password and your course opens.' : 'Sign up with this email and your course opens.'}`
+  const boxTitle = personal ? 'Your account email' : 'Sign up with exactly this email'
+  const boxNote = personal ? 'The button is yours alone and works for 14 days. Please do not forward this email.' : 'Your access is matched to this address. Another address will not open the course.'
+  const action = personal ? 'Choose your password' : 'Create your account'
   const why = `You got this because ${v.academy} added ${v.email} to its learner list. If you did not expect it, you can ignore this email. Nothing happens until you create an account.`
 
   const e = escapeHtml
@@ -72,7 +80,7 @@ export function inviteEmail(v: {
 </tr></table></td>`
   const rows: string[] = []
   for (let i = 0; i < facts.length; i += 2) rows.push(`<tr>${factCell(facts[i]!)}${facts[i + 1] ? factCell(facts[i + 1]!) : '<td class="col" width="50%"></td>'}</tr>`)
-  const stepCell = (s: (typeof steps)[number]) => `<td width="33%" valign="top" align="center" style="padding:0 4px;font:600 14px/1.35 ${font};color:#0C1226">
+  const stepCell = (s: (typeof steps)[number]) => `<td width="${100 / steps.length}%" valign="top" align="center" style="padding:0 4px;font:600 14px/1.35 ${font};color:#0C1226">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td>${img(s.icon, 48)}</td></tr></table>
 <div style="padding-top:8px">${e(s.label)}</div>
 <div style="padding-top:6px"><span style="display:inline-block;border-radius:999px;padding:3px 10px;font:600 13px/1.3 ${font};background:${s.you ? '#FFF0D6' : '#E6F8EE'};color:${s.you ? '#8A5200' : '#0B6B3A'}">${s.who}</span></div></td>`
@@ -94,11 +102,11 @@ export function inviteEmail(v: {
 <tr><td style="padding:16px 0 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;border:1px solid #DFE3EC;border-radius:20px"><tr><td class="pad" style="padding:22px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rows.join('')}</table>
 <div style="border-top:2px dashed #DFE3EC;margin:6px 0 20px"></div>
-<div style="font:600 15px/1.4 ${font};color:#0C1226;padding-bottom:8px">Sign up with exactly this email</div>
+<div style="font:600 15px/1.4 ${font};color:#0C1226;padding-bottom:8px">${boxTitle}</div>
 <div style="border:2px dashed #0057FB;border-radius:14px;padding:14px 16px;text-align:center;font:700 18px/1.4 ${font};color:#0C1226;word-break:break-all">${e(v.email)}</div>
-<div style="font:400 13px/1.5 ${font};color:#5D6479;padding-top:8px">Your access is matched to this address. Another address will not open the course.</div>
+<div style="font:400 13px/1.5 ${font};color:#5D6479;padding-top:8px">${boxNote}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px"><tr>${steps.map(stepCell).join('')}</tr></table>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px"><tr><td align="center" bgcolor="#0057FB" style="border-radius:999px"><a href="${e(signUp)}" style="display:block;padding:18px 28px;font:600 17px/1 ${font};color:#ffffff;text-decoration:none;border-radius:999px">Create your account</a></td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px"><tr><td align="center" bgcolor="#0057FB" style="border-radius:999px"><a href="${e(signUp)}" style="display:block;padding:18px 28px;font:600 17px/1 ${font};color:#ffffff;text-decoration:none;border-radius:999px">${action}</a></td></tr></table>
 <div style="text-align:center;padding-top:16px;font:400 15px/1.5 ${font};color:#3B4257">Already have an account? <a href="${e(logIn)}" style="color:#0C1226;font-weight:600;text-decoration:underline">Log in</a> with the same email.</div>
 </td></tr></table></td></tr>
 <tr><td style="padding:20px 24px 0 24px;font:400 13px/1.5 ${font};color:#5D6479">${e(why)}</td></tr>
@@ -109,9 +117,9 @@ export function inviteEmail(v: {
     subject: `${heading.replace(/\.$/, '')}. Your access to ${v.course} is ready`.replace(/[\r\n]+/g, ' ').slice(0, 200),
     text: [
       heading, lead, 'There is nothing to pay.',
-      `Sign up with exactly this email: ${v.email}\nYour access is matched to this address. Another address will not open the course.`,
+      `${boxTitle}: ${v.email}\n${boxNote}`,
       steps.map((s, i) => `${i + 1}. ${s.label}`).join('\n'),
-      `Create your account: ${signUp}`,
+      `${action}: ${signUp}`,
       `Already have an account? Log in with the same email: ${logIn}`,
       why,
     ].join('\n\n'),

@@ -183,7 +183,7 @@ export function ResourceUploader({ courseId, topicId }: { courseId: string; topi
                 <i style={{ width: `${i.state === 'failed' ? 100 : i.percent}%`, ...(i.state === 'failed' ? { background: 'var(--warn)' } : null) }} />
               </div>
               <p className="small" style={i.state === 'failed' ? { color: 'var(--warn)' } : undefined} role={i.state === 'failed' ? 'alert' : undefined}>
-                {i.state === 'waiting' ? 'Waiting' : i.state === 'sending' ? `${i.percent}%` : i.state === 'done' ? 'Added to the topic' : i.error}
+                {i.state === 'waiting' ? 'Waiting' : i.state === 'sending' ? `${i.percent}%` : i.state === 'done' ? 'Added' : i.error}
               </p>
             </li>
           ))}

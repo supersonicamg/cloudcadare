@@ -21,6 +21,9 @@ export function ReviewForm(p: {
   canVerify: boolean
   message: string
   chatHref: string | null
+  /** The running batches of this course, and the one a new payment joins. Empty when batches are not used. */
+  batches: { id: string; name: string }[]
+  joins: string
 }) {
   const [approve, approveAction, approving] = useActionState<ReviewState, FormData>(approveProof.bind(null, p.proofId), {})
   const [reject, rejectAction, rejecting] = useActionState<ReviewState, FormData>(rejectProof.bind(null, p.proofId), {})
@@ -62,6 +65,13 @@ export function ReviewForm(p: {
                 <input type="checkbox" name="whatsapp_seen" checked={seen} onChange={(e) => setSeen(e.target.checked)} />
                 <span>I saw the screenshot they sent on WhatsApp</span>
               </label>
+            )}
+            {p.batches.length > 0 && (
+              <Field id="join-batch" label="They join">
+                <select id="join-batch" name="batch_id" defaultValue={p.joins} className="in-t sm">
+                  {p.batches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+                </select>
+              </Field>
             )}
             <button disabled={!ready || approving} aria-busy={approving} className="btn">{approving ? 'Approving…' : 'Approve payment'}</button>
           </form>

@@ -1,6 +1,9 @@
 // Sign-up and sign-in with email + password, shared by the academy app and the console.
 // There is no mail server, so nothing here is verified: an email address or WhatsApp number is what the person typed.
 import { z } from 'zod'
+import { normaliseWhatsapp } from './phone'
+
+export * from './phone'
 
 export const PASSWORD_MIN = 8
 /** Supabase Auth (bcrypt) ignores anything past 72 characters, so it rejects longer passwords. */
@@ -9,16 +12,6 @@ export const PASSWORD_MAX = 72
 export type AccountField = 'name' | 'email' | 'whatsapp' | 'password' | 'code'
 export interface AccountError { error: string; field?: AccountField }
 type Parsed<T> = { ok: true; data: T } | ({ ok: false } & AccountError)
-
-/** Stored as +<country><number>. A bare 10-digit mobile number is read as Indian (+91). */
-export function normaliseWhatsapp(raw: string): string | null {
-  let n = raw.replace(/[\s().-]/g, '')
-  if (n.startsWith('00')) n = `+${n.slice(2)}`
-  else if (/^0?[6-9]\d{9}$/.test(n)) n = `+91${n.slice(-10)}`
-  else if (/^91[6-9]\d{9}$/.test(n)) n = `+${n}`
-  if (n.startsWith('+91') && !/^\+91[6-9]\d{9}$/.test(n)) return null
-  return /^\+[1-9]\d{7,14}$/.test(n) ? n : null
-}
 
 /** Only a path on this site. "//host" and "/\host" are read by browsers as another site. */
 export function safeNext(raw: unknown): string {
@@ -46,6 +39,19 @@ const signUpSchema = z.object({
   password: newPassword,
 })
 
+/** The form behind a personal invite link: the address comes from the invite, the number is optional. */
+const inviteSchema = z.object({
+  name: z.string().trim().min(2, 'Enter your full name.').max(80, 'Keep your name under 80 characters.'),
+  whatsapp: z.string().transform((raw, ctx) => {
+    if (!raw.trim()) return null
+    const n = normaliseWhatsapp(raw)
+    if (n) return n
+    ctx.addIssue({ code: 'custom', message: 'Enter a 10-digit mobile number, or start with + and your country code. You can also leave it empty.' })
+    return z.NEVER
+  }),
+  password: newPassword,
+})
+
 const resetRequestSchema = z.object({ email })
 const resetSchema = z.object({
   email,
@@ -65,6 +71,7 @@ function parse<T>(schema: z.ZodType<T>, form: FormData, keys: AccountField[]): P
 }
 
 export const parseSignUp = (form: FormData) => parse(signUpSchema, form, ['name', 'email', 'whatsapp', 'password'])
+export const parseInvite = (form: FormData) => parse(inviteSchema, form, ['name', 'whatsapp', 'password'])
 export const parseLogin = (form: FormData) => parse(loginSchema, form, ['email', 'password'])
 export const parseResetRequest = (form: FormData) => parse(resetRequestSchema, form, ['email'])
 export const parseReset = (form: FormData) => parse(resetSchema, form, ['email', 'code', 'password'])

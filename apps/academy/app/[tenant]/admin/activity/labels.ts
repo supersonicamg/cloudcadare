@@ -37,6 +37,6 @@ export function describe(action: string, entityType: string | null, entityId: st
   const member = entityType === 'tenant_members' ? entityId : typeof value(c, 'member_id') === 'string' ? (value(c, 'member_id') as string) : null
   const href = action.startsWith('team.') ? '/admin/team'
     : entityType === 'orders' && entityId ? `/admin/orders/${entityId}`
-    : member ? `/admin/students/${member}` : null
+    : member ? `/admin/students?s=${member}` : null
   return { what, detail, href }
 }

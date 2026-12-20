@@ -1,7 +1,7 @@
 'use client'
 
 import { useActionState, useState, useTransition } from 'react'
-import { button, hint, input, label } from '@/lib/ui'
+import { Field, Msg } from '../_components/ui'
 import { finishEnrol, startEnrol, type EnrolStart, type StepResult } from './actions'
 
 export function EnrolForm({ next }: { next: string }) {
@@ -11,12 +11,12 @@ export function EnrolForm({ next }: { next: string }) {
 
   if (!setup) {
     return (
-      <div>
-        <button className={button} disabled={starting} aria-busy={starting} onClick={() => begin(async () => {
+      <div className="stack" style={{ gap: 12, justifyItems: 'start' }}>
+        <button className="btn" disabled={starting} aria-busy={starting} onClick={() => begin(async () => {
           const r = await startEnrol()
           if ('error' in r) setStartError(r.error); else setSetup(r)
         })}>{starting ? 'Starting…' : 'Set up authenticator app'}</button>
-        {startError && <p role="alert" className="mt-3 text-sm text-danger">{startError}</p>}
+        {startError && <Msg tone="bad">{startError}</Msg>}
       </div>
     )
   }
@@ -26,23 +26,23 @@ export function EnrolForm({ next }: { next: string }) {
 function Verify({ setup, next }: { setup: Extract<EnrolStart, { factorId: string }>; next: string }) {
   const [state, action, pending] = useActionState<StepResult, FormData>(finishEnrol.bind(null, setup.factorId, next), undefined)
   return (
-    <div className="grid max-w-md gap-5">
-      <ol className="list-decimal space-y-2 pl-5 text-[15px]">
-        <li>Open an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password, Authy).</li>
-        <li>Scan this code, or type the key by hand.</li>
-        <li>Enter the 6-digit code the app shows.</li>
-      </ol>
-      {/* eslint-disable-next-line @next/next/no-img-element -- inline SVG data URI from Supabase Auth */}
-      <img src={setup.qr} alt="QR code for your authenticator app" width={192} height={192} className="rounded-[var(--radius)] border border-border bg-white p-2" />
-      <p className="text-sm">Key: <code className="select-all break-all rounded bg-muted px-1.5 py-0.5" data-testid="totp-secret">{setup.secret}</code></p>
-      <form action={action} className="grid gap-3">
-        <div>
-          <label htmlFor="code" className={label}>Code</label>
-          <input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" required className={input} />
-          <p className={hint}>Keep the app: you will need it each time you sign in to change prices, payment settings or learners&rsquo; access.</p>
-        </div>
-        {state?.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}
-        <div><button className={button} disabled={pending} aria-busy={pending}>{pending ? 'Checking…' : 'Turn on two-step check'}</button></div>
+    <div className="stack">
+      <div className="qrbox">
+        {/* eslint-disable-next-line @next/next/no-img-element -- inline SVG data URI from Supabase Auth */}
+        <img src={setup.qr} alt="QR code for your authenticator app" width={192} height={192} className="qr" style={{ width: 192, height: 192 }} />
+        <ol className="stepl">
+          <li>Open an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password, Authy).</li>
+          <li>Scan this code, or type the key by hand.</li>
+          <li>Enter the 6-digit code the app shows.</li>
+        </ol>
+      </div>
+      <p className="small">Key: <code className="select-all break-all" data-testid="totp-secret" style={{ color: 'var(--ink)' }}>{setup.secret}</code></p>
+      <form action={action} className="form">
+        <Field id="code" label="Code" hint="Keep the app: you will need it each time you sign in to change prices, payment settings or students’ access.">
+          <input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" required className="in-t code" />
+        </Field>
+        {state?.error && <Msg tone="bad">{state.error}</Msg>}
+        <div><button className="btn" disabled={pending} aria-busy={pending}>{pending ? 'Checking…' : 'Turn on two-step check'}</button></div>
       </form>
     </div>
   )

@@ -1,8 +1,9 @@
 import { isEnabled } from '@educore/features'
 import { can, holds, type Access } from '@/lib/dal'
+import { studentRights } from '@/lib/admin-students'
 
-// The admin is five plain places. A place with more than one page shows them as tabs; each person sees only what
-// they may open (the page itself checks again).
+// The admin is five plain places: Home, Students, Course, Payments, Website. A place with more than one page shows
+// them in one tray; each person sees only what they may open (the page itself checks again).
 
 export interface Page { href: string; label: string; badge?: number }
 const only = (list: (Page & { show: boolean })[]): Page[] => list.filter((p) => p.show).map(({ show: _, ...p }) => p)
@@ -10,11 +11,16 @@ const only = (list: (Page & { show: boolean })[]): Page[] => list.filter((p) => 
 export const canTeach = (a: Access) => isEnabled(a.bundle.features, 'catalog.courses') && (can(a, 'course.manage') || can(a, 'course.view_all'))
 
 export function studentPages(a: Access): Page[] {
-  const show = isEnabled(a.bundle.features, 'catalog.courses') && holds(a, 'enrollment.manage')
+  const r = studentRights(a)
+  const grant = isEnabled(a.bundle.features, 'catalog.courses') && holds(a, 'enrollment.manage')
   return only([
-    { href: '/admin/enrolments', label: 'Students with access', show },
-    { href: '/admin/learner-list', label: 'Approve emails in advance', show },
-    { href: '/admin/batches', label: 'Batches', show: show && isEnabled(a.bundle.features, 'cohort.batches') },
+    { href: '/admin/students', label: 'Progress', show: r.progress },
+    { href: '/admin/students/insights', label: 'Insights', show: r.progress },
+    { href: '/admin/students/classes', label: 'Classes', show: r.attendance || r.schedule },
+    { href: '/admin/enrolments', label: 'Access', show: grant },
+    { href: '/admin/learner-list', label: 'Email list', show: grant },
+    { href: '/admin/batches', label: 'Batches', show: grant && isEnabled(a.bundle.features, 'cohort.batches') },
+    { href: '/admin/certificates', label: 'Certificates', show: isEnabled(a.bundle.features, 'learning.certificates') && can(a, 'certificate.manage') },
   ])
 }
 
@@ -27,9 +33,9 @@ export async function waitingPayments(a: Access): Promise<number> {
 export function paymentPages(a: Access, waiting = 0): Page[] {
   const sells = isEnabled(a.bundle.features, 'commerce.checkout')
   return only([
-    { href: '/admin/payments/upi', label: 'Payments to check', badge: waiting || undefined, show: sells && (holds(a, 'payment.verify') || can(a, 'order.view')) },
-    { href: '/admin/orders', label: 'All orders', show: sells && can(a, 'order.view') },
+    { href: '/admin/payments/upi', label: 'To check', badge: waiting || undefined, show: sells && (holds(a, 'payment.verify') || can(a, 'order.view')) },
+    { href: '/admin/orders', label: 'Orders', show: sells && can(a, 'order.view') },
     { href: '/admin/coupons', label: 'Discount codes', show: isEnabled(a.bundle.features, 'commerce.coupons') && can(a, 'coupon.manage') },
-    { href: '/admin/payments', label: 'How learners pay', show: sells && holds(a, 'price.manage') },
+    { href: '/admin/payments', label: 'How students pay', show: sells && holds(a, 'price.manage') },
   ])
 }

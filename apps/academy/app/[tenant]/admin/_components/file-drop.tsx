@@ -2,9 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Icon } from '@educore/ui/marks'
 import { checkFile, humanSize, uploadRule, type UploadType } from '@educore/core/media/files'
-import { buttonOutline, buttonSm } from '@/lib/ui'
+import { Ico } from './icons'
 import { FILE_PROBLEMS, sendFile } from './send-file'
 
 const WORDS: Record<UploadType, { noun: string; drop: string; choose: string; accepts: string }> = {
@@ -75,54 +74,46 @@ export function FileDrop({ courseId, lessonId, type, current }: {
   const limits = `${w.accepts}, up to ${Math.round(rule.maxBytes / 1024 / 1024)} MB.`
 
   return (
-    <div className="grid gap-3"
+    <div className="stack" style={{ gap: 12 }}
       onDragOver={(e) => { e.preventDefault(); if (!sending) setOver(true) }} onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); setOver(false); choose(e.dataTransfer.files) }}>
       {at ? (
-        <div className="grid gap-3 rounded-2xl border-2 border-border bg-white p-5">
-          <div className="flex items-center gap-3">
-            <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Icon name="doc" className="h-6 w-6" /></span>
-            <div className="min-w-0 flex-1">
-              <p className="break-all t-label !text-[16px] !text-fg">{at.file.name}</p>
-              <p className="t-small tnum">{at.state === 'failed' ? 'Stopped' : at.percent >= 99 ? 'Almost done…' : `${at.percent}% of ${humanSize(at.file.size)}`}</p>
-            </div>
+        <div className="upload">
+          <div className="upload-h">
+            <b className="break-all">{at.file.name}</b>
+            <span className="small tnum">{at.state === 'failed' ? 'Stopped' : at.percent >= 99 ? 'Almost done…' : `${at.percent}% of ${humanSize(at.file.size)}`}</span>
           </div>
-          <div role="progressbar" aria-label={`Uploading ${at.file.name}`} aria-valuenow={at.percent} aria-valuemin={0} aria-valuemax={100} className="h-2.5 overflow-hidden rounded-full bg-muted">
-            <div className={`h-full rounded-full transition-[width] ${at.state === 'failed' ? 'bg-danger' : 'bg-primary'}`} style={{ width: `${at.state === 'failed' ? 100 : at.percent}%` }} />
+          <div role="progressbar" aria-label={`Uploading ${at.file.name}`} aria-valuenow={at.percent} aria-valuemin={0} aria-valuemax={100} className="bar">
+            <i style={{ width: `${at.state === 'failed' ? 100 : at.percent}%`, ...(at.state === 'failed' ? { background: 'var(--warn)' } : null) }} />
           </div>
-          {at.error && <p role="alert" className="t-label !text-danger-ink">{at.error}</p>}
-          <div className="flex flex-wrap gap-3">
-            {at.state === 'failed' && <button type="button" className={buttonSm} onClick={() => void start(at.file)}>Try again</button>}
-            <button type="button" className="min-h-11 t-label !text-primary underline underline-offset-4"
-              onClick={() => { abort.current?.abort(); setAt(null) }}>{at.state === 'failed' ? 'Cancel' : 'Stop the upload'}</button>
+          {at.error && <p role="alert" className="msg bad">{at.error}</p>}
+          <div className="acts-row">
+            {at.state === 'failed' && <button type="button" className="btn btn-line sm" onClick={() => void start(at.file)}>Try again</button>}
+            <button type="button" className="link" onClick={() => { abort.current?.abort(); setAt(null) }}>{at.state === 'failed' ? 'Cancel' : 'Stop the upload'}</button>
           </div>
         </div>
       ) : current ? (
-        <div className={`flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border-2 p-4 sm:p-5 ${over ? 'border-primary bg-primary/10' : 'border-border bg-white'}`}>
-          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Icon name="doc" className="h-6 w-6" /></span>
-          <div className="min-w-0 flex-1 basis-48">
-            <p className="break-all t-label !text-[16px] !text-fg" data-testid="current-file">{current.name}</p>
-            <p className="t-small">{current.size ? `${humanSize(current.size)} · ` : ''}Students can open it now.</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {type !== 'recording' && (
-              <a href={`/api/lesson-file/${lessonId}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center px-3 t-label !text-primary underline underline-offset-4">Open</a>
-            )}
-            <button type="button" className={buttonOutline} onClick={() => input.current?.click()}>Replace</button>
-          </div>
-        </div>
+        <ul className="mat">
+          <li>
+            <span className="ti"><Ico n={type === 'recording' ? 'video' : 'pdf'} /></span>
+            <span><b className="break-all" data-testid="current-file">{current.name}</b><span>{current.size ? `${humanSize(current.size)} · ` : ''}Students can open it now.</span></span>
+            <span className="acts-row">
+              {type !== 'recording' && <a href={`/api/lesson-file/${lessonId}`} target="_blank" rel="noopener noreferrer" className="link">Open</a>}
+              <button type="button" className="btn btn-line sm" onClick={() => input.current?.click()}>Replace</button>
+            </span>
+          </li>
+        </ul>
       ) : (
-        <div className={`grid justify-items-center gap-3 rounded-2xl border-2 border-dashed px-5 py-10 text-center ${over ? 'border-primary bg-primary/10' : 'border-field bg-white'}`}>
-          <span className="grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary"><Icon name={type === 'recording' ? 'video' : 'doc'} className="h-7 w-7" /></span>
-          <p className="t-card">{w.drop}</p>
-          <button type="button" className={buttonSm} onClick={() => input.current?.click()}>{w.choose}</button>
-          <p className="t-small">{limits}</p>
+        <div className={`drop${over ? ' over' : ''}`}>
+          <Ico n="up" />
+          <span><b>{w.drop}</b> or</span>
+          <button type="button" className="btn btn-line sm" onClick={() => input.current?.click()}>{w.choose}</button>
         </div>
       )}
       {picker}
-      {problem && <p role="alert" className="rounded-xl bg-danger-bg px-4 py-3 t-label !text-danger-ink">{problem}</p>}
-      {done && !at && <p role="status" className="flex items-center gap-2 t-label !text-ok-ink"><Icon name="check" className="h-5 w-5" /> Uploaded. Students can open it now.</p>}
-      {current && !at && <p className="t-small">To replace it, drop another file here or press Replace. {limits}</p>}
+      {problem && <p role="alert" className="msg bad">{problem}</p>}
+      {done && !at && <p role="status" className="msg ok">Uploaded. Students can open it now.</p>}
+      {!at && <p className="small">{current ? 'To replace it, drop another file here or press Replace. ' : ''}{limits}</p>}
     </div>
   )
 }

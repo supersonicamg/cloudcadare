@@ -1,15 +1,14 @@
 import Link from 'next/link'
 import { requireAccess } from '@/lib/dal'
 import { money } from '@/lib/money'
-import { chipClass, td, th, tableWrap } from '@/lib/ui'
-import { PageHeader, Tabs } from '../_components/ui'
+import { dateLong } from '@/lib/format'
+import { Chip, PageHeader, Tabs, Who, type ChipTone } from '../_components/ui'
 import { paymentPages, waitingPayments } from '../_components/sections'
 
 export const metadata = { title: 'Orders' }
 
 const STATUS: Record<string, string> = { pending: 'Pending', awaiting_payment: 'Awaiting payment', paid: 'Paid', partially_paid: 'Partly paid', failed: 'Failed', cancelled: 'Cancelled', refunded: 'Refunded', partially_refunded: 'Partly refunded' }
-const TONE = { paid: 'ok', awaiting_payment: 'warn', pending: 'warn', partially_paid: 'warn', failed: 'bad', cancelled: 'quiet', refunded: 'info', partially_refunded: 'info' } as const
-const date = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+const TONE: Record<string, ChipTone> = { paid: 'ok', awaiting_payment: 'warn', pending: 'warn', partially_paid: 'warn', failed: 'warn', cancelled: 'quiet', refunded: 'on', partially_refunded: 'on' }
 
 export default async function Orders() {
   const a = await requireAccess({ permission: 'order.view', feature: 'commerce.checkout' }, '/admin/orders')
@@ -22,32 +21,25 @@ export default async function Orders() {
     <>
       <PageHeader title="Payments" lead="Your latest 100 orders. Open one to see the payment or give a refund." />
       <Tabs label="Payments" current="/admin/orders" items={paymentPages(a, await waitingPayments(a))} />
-      {data?.length ? (
-        <div className={`${tableWrap} rounded-[20px] bg-white p-5 ring-1 ring-border`}>
-          <table className="w-full text-[15px]">
-            <thead className="border-t-2 border-fg">
-              <tr><th className={th}>Order</th><th className={th}>Learner</th><th className={`${th} text-right`}>Total</th><th className={th}>Status</th><th className={`${th} hidden text-right md:table-cell`}>Placed</th></tr>
-            </thead>
-            <tbody>
-              {data.map((o) => {
-                const m = one(o.tenant_members)
-                return (
-                  <tr key={o.id}>
-                    <td className={td}>
-                      <Link href={`/admin/orders/${o.id}`} className="font-bold text-primary hover:underline">{o.order_items.map((i) => i.title_snapshot).join(', ') || o.order_no}</Link>
-                      <span className="block text-sm text-mute">{o.order_no}</span>
-                    </td>
-                    <td className={td}>{m?.display_name}<span className="block break-all text-sm text-mute">{m?.email}</span></td>
-                    <td className={`${td} whitespace-nowrap text-right font-semibold tabular-nums`}>{money(o.total_minor, o.currency)}</td>
-                    <td className={td}><span className={chipClass(TONE[o.status as keyof typeof TONE] ?? 'quiet')}>{STATUS[o.status] ?? o.status}</span></td>
-                    <td className={`${td} hidden whitespace-nowrap text-right md:table-cell`}>{date.format(new Date(o.placed_at))}</td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      ) : <p className="border-t-2 border-fg pt-6 text-[17px] text-grey">No orders yet. They appear here as soon as a learner starts to check out.</p>}
+      <div className="pn">
+        {data?.length ? (
+          <div className="rows" style={{ '--cols': 'minmax(0,1.4fr) minmax(0,1.4fr) 100px 140px 110px' } as React.CSSProperties}>
+            <div className="r h" aria-hidden="true"><span>Student</span><span>Course and order</span><span>Total</span><span>Status</span><span>Placed</span></div>
+            {data.map((o) => {
+              const m = one(o.tenant_members)
+              return (
+                <Link key={o.id} href={`/admin/orders/${o.id}`} className="r">
+                  <Who name={m?.display_name || m?.email?.toString() || 'Student'} sub={m?.email?.toString()} />
+                  <span className="t">{o.order_items.map((i) => i.title_snapshot).join(', ')}<span className="small" style={{ display: 'block' }}>{o.order_no}</span></span>
+                  <span className="t">{money(o.total_minor, o.currency)}</span>
+                  <span className="t"><Chip tone={TONE[o.status] ?? 'quiet'}>{STATUS[o.status] ?? o.status}</Chip></span>
+                  <span className="t">{dateLong(o.placed_at)}</span>
+                </Link>
+              )
+            })}
+          </div>
+        ) : <p className="empty-row">No orders yet. They appear here as soon as a student starts to check out.</p>}
+      </div>
     </>
   )
 }

@@ -2,10 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Icon } from '@educore/ui/marks'
 import { UPLOAD_PROBLEMS, checkServerUpload } from '@educore/core/media/upload'
-import { buttonOutline, buttonSm } from '@/lib/ui'
 import { cancelVideoUpload, createVideoLesson, finishVideoUpload, startVideoUpload } from '../courses/upload-actions'
+import { Ico } from './icons'
 import { Stopped, sendPieces, videoSeconds } from './upload-video'
 
 /** One lesson (replace or add its video), or a month: every chosen file becomes its own lesson there. */
@@ -96,14 +95,14 @@ export function VideoUploader({ courseId, to, hasVideo = false }: { courseId: st
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="stack" style={{ gap: 14 }}>
       {!single && (
-        <fieldset className="flex flex-wrap gap-3">
-          <legend className="t-label mb-2 !text-fg">What are you uploading?</legend>
+        <fieldset className="acts-row">
+          <legend className="lbl">What are you uploading?</legend>
           {([['live', 'Live class recordings'], ['video', 'Course videos']] as const).map(([value, text]) => (
-            <label key={value} className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border-2 border-border bg-white px-4 t-label !text-fg has-checked:border-primary has-checked:bg-primary/10">
-              <input type="radio" name={`kind-${'sectionId' in to ? to.sectionId : ''}`} checked={type === value} onChange={() => setType(value)} className="h-5 w-5 accent-[var(--color-primary)]" />
-              {text}
+            <label key={value} className="chk">
+              <input type="radio" name={`kind-${'sectionId' in to ? to.sectionId : ''}`} checked={type === value} onChange={() => setType(value)} />
+              <span>{text}</span>
             </label>
           ))}
         </fieldset>
@@ -113,41 +112,41 @@ export function VideoUploader({ courseId, to, hasVideo = false }: { courseId: st
         onDragOver={(e) => { e.preventDefault(); setOver(true) }}
         onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); choose(e.dataTransfer.files) }}
-        className={`grid justify-items-center gap-3 rounded-2xl border-2 border-dashed px-5 py-8 text-center ${over ? 'border-primary bg-primary/10' : 'border-field bg-white'}`}
+        className={`drop${over ? ' over' : ''}`}
       >
-        <Icon name="video" className="h-9 w-9 text-primary" />
-        <p className="t-card">{single ? (hasVideo ? 'Replace the video' : 'Add the video') : 'Drop your videos here'}</p>
-        <button type="button" className={buttonSm} onClick={() => input.current?.click()} disabled={single && busy}>
+        <Ico n="up" />
+        <span><b>{single ? (hasVideo ? 'Drop a new video here' : 'Drop the video here') : 'Drop videos here'}</b> or</span>
+        <button type="button" className="btn btn-line sm" onClick={() => input.current?.click()} disabled={single && busy}>
           {single ? 'Choose a video' : 'Choose videos'}
         </button>
-        <p className="t-small">MP4 or WebM, up to 4 GB each.{single ? '' : ' Each video becomes a lesson, named after its file.'}</p>
         <input ref={input} type="file" multiple={!single} accept="video/mp4,video/webm,.mp4,.webm" className="sr-only" tabIndex={-1}
           aria-label={single ? 'Video file' : 'Video files'} onChange={(e) => choose(e.target.files)} />
       </div>
+      <p className="small">MP4 or WebM, up to 4 GB each.{single ? '' : ' Each video becomes a topic, named after its file.'}</p>
 
-      {problem && <p role="alert" className="rounded-xl bg-danger-bg px-4 py-3 t-label !text-danger-ink">{problem}</p>}
+      {problem && <p role="alert" className="msg bad">{problem}</p>}
 
       {items.length > 0 && (
-        <ul className="grid gap-3" aria-live="polite">
+        <ul className="stack" style={{ gap: 10 }} aria-live="polite">
           {items.map((i) => {
             const pct = Math.floor((i.sent / i.file.size) * 100)
             return (
-              <li key={i.key} className="grid gap-2 rounded-2xl border border-border bg-white p-4">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <p className="min-w-0 break-all t-label !text-fg">{i.file.name}</p>
-                  <p className="t-small tnum">
+              <li key={i.key} className="upload">
+                <div className="upload-h">
+                  <b className="break-all">{i.file.name}</b>
+                  <span className="small tnum">
                     {i.state === 'waiting' ? 'Waiting' : i.state === 'saving' ? 'Almost done…' : i.state === 'done' ? 'Uploaded' : i.state === 'failed' ? 'Stopped' : `${pct}% of ${size(i.file.size)}`}
-                  </p>
+                  </span>
                 </div>
-                <div role="progressbar" aria-label={`Uploading ${i.file.name}`} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="h-2.5 overflow-hidden rounded-full bg-muted">
-                  <div className={`h-full rounded-full transition-[width] ${i.state === 'failed' ? 'bg-danger' : 'bg-primary'}`} style={{ width: `${pct}%` }} />
+                <div role="progressbar" aria-label={`Uploading ${i.file.name}`} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="bar">
+                  <i style={{ width: `${pct}%`, ...(i.state === 'failed' ? { background: 'var(--warn)' } : null) }} />
                 </div>
-                {i.error && <p role="alert" className="t-label !text-danger-ink">{i.error}</p>}
-                {i.state === 'done' && <p className="flex items-center gap-2 t-label !text-ok-ink"><Icon name="check" className="h-5 w-5" /> Learners can watch it now.</p>}
+                {i.error && <p role="alert" className="msg bad">{i.error}</p>}
+                {i.state === 'done' && <p className="msg ok">Learners can watch it now.</p>}
                 {i.state !== 'done' && i.state !== 'saving' && (
-                  <div className="flex gap-3">
-                    {i.state === 'failed' && <button type="button" className={buttonOutline} onClick={() => patch(i.key, { state: 'waiting', error: undefined })}>Try again</button>}
-                    <button type="button" className="min-h-11 t-label !text-primary underline underline-offset-4" onClick={() => remove(i)}>Cancel</button>
+                  <div className="acts-row">
+                    {i.state === 'failed' && <button type="button" className="btn btn-line sm" onClick={() => patch(i.key, { state: 'waiting', error: undefined })}>Try again</button>}
+                    <button type="button" className="link" onClick={() => remove(i)}>Cancel</button>
                   </div>
                 )}
               </li>
@@ -155,7 +154,7 @@ export function VideoUploader({ courseId, to, hasVideo = false }: { courseId: st
           })}
         </ul>
       )}
-      {busy && <p className="rounded-xl bg-tint-2 px-4 py-3 t-label !text-fg">Keep this page open until the upload finishes.</p>}
+      {busy && <p className="msg info">Keep this page open until the upload finishes.</p>}
     </div>
   )
 }

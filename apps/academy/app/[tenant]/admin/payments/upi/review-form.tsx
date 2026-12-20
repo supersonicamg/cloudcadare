@@ -1,8 +1,7 @@
 'use client'
 
 import { useActionState, useState } from 'react'
-import { Icon } from '@educore/ui/marks'
-import { buttonOutline, buttonSm, inputSm } from '@/lib/ui'
+import { Field, Msg } from '../../_components/ui'
 import { approveProof, rejectProof, type ReviewState } from './actions'
 
 const REASONS = [
@@ -13,13 +12,11 @@ const REASONS = [
   ['duplicate', 'Duplicate'],
 ] as const
 
-const tick = 'flex cursor-pointer items-start gap-3 rounded-xl border-2 border-field bg-white p-3.5 t-label !text-grey has-[:checked]:border-primary'
-
-/** The decision. Verify stays disabled until the "I can see the payment" tick is set; that tick is also checked by the database. */
+/** The decision. Approve stays disabled until the "I can see the payment" tick is set; that tick is also checked by the database. */
 export function ReviewForm(p: {
   proofId: string
   source: 'whatsapp' | 'upload'
-  courseTitle: string
+  amount: string
   pending: boolean
   canVerify: boolean
   message: string
@@ -43,59 +40,51 @@ export function ReviewForm(p: {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="form" style={{ gap: 14 }}>
       {p.pending && p.canVerify && (
         <>
-          <form action={approveAction} className="grid gap-3">
-            <label className={tick}>
-              <input type="checkbox" name="money_seen" checked={money} onChange={(e) => setMoney(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-primary)]" />
-              <span><b className="font-bold !text-fg">I can see this payment</b> in our UPI app or bank statement.</span>
+          <form action={approveAction} className="form" style={{ gap: 10 }}>
+            <label className="chk">
+              <input type="checkbox" name="money_seen" checked={money} onChange={(e) => setMoney(e.target.checked)} />
+              <span>I can see this payment of {p.amount} in my bank or UPI app</span>
             </label>
             {p.source === 'whatsapp' && (
-              <label className={tick}>
-                <input type="checkbox" name="whatsapp_seen" checked={seen} onChange={(e) => setSeen(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-primary)]" />
-                <span><b className="font-bold !text-fg">I saw the screenshot</b> the learner sent on WhatsApp.</span>
+              <label className="chk">
+                <input type="checkbox" name="whatsapp_seen" checked={seen} onChange={(e) => setSeen(e.target.checked)} />
+                <span>I saw the screenshot they sent on WhatsApp</span>
               </label>
             )}
-            <button disabled={!ready || approving} aria-busy={approving} className={`${buttonSm} !h-14 w-full !text-base`}>
-              {approving ? 'Verifying…' : `Verify and unlock ${p.courseTitle}`}
-            </button>
+            <button disabled={!ready || approving} aria-busy={approving} className="btn">{approving ? 'Approving…' : 'Approve payment'}</button>
           </form>
-          <details className="group rounded-xl border-2 border-field bg-white">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-3.5 t-label !font-bold !text-fg">
-              Reject with a reason
-              <span aria-hidden="true" className="text-xl leading-none group-open:hidden">+</span><span aria-hidden="true" className="hidden text-xl leading-none group-open:inline">–</span>
-            </summary>
-            <form action={rejectAction} className="grid gap-3 border-t border-border p-3.5">
-              <div className="grid gap-1.5">
-                <label htmlFor="rj-reason" className="t-label !text-fg">Reason</label>
-                <select id="rj-reason" name="reason" required defaultValue="" className={inputSm}>
+          <details className="disc">
+            <summary>Send back</summary>
+            <form action={rejectAction} className="form pn-nest" style={{ gap: 12 }}>
+              <Field id="rj-reason" label="Reason">
+                <select id="rj-reason" name="reason" required defaultValue="" className="in-t sm">
                   <option value="" disabled>Choose a reason</option>
                   {REASONS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
                 </select>
-              </div>
-              <div className="grid gap-1.5">
-                <label htmlFor="rj-note" className="t-label !text-fg">Note to the learner <span className="font-normal text-mute">(optional)</span></label>
-                <textarea id="rj-note" name="note" rows={3} maxLength={500} placeholder="Your screenshot shows ₹40,000. ₹9,999 is still due."
-                  className="w-full rounded-[10px] border-2 border-field bg-white px-3.5 py-2.5 t-label !text-fg outline-none focus:border-primary focus:ring-4 focus:ring-accent/55" />
-              </div>
-              <button disabled={rejecting} aria-busy={rejecting} className={`${buttonOutline} w-full`}>{rejecting ? 'Sending…' : 'Send rejection'}</button>
+              </Field>
+              <Field id="rj-note" label="Note to the student" optional>
+                <textarea id="rj-note" name="note" rows={3} maxLength={500} placeholder="Your screenshot shows ₹40,000. ₹9,999 is still due." className="in-t area" />
+              </Field>
+              <button disabled={rejecting} aria-busy={rejecting} className="btn btn-line sm">{rejecting ? 'Sending…' : 'Send it back'}</button>
             </form>
           </details>
         </>
       )}
 
-      {error && <p role="alert" className="t-label flex items-start gap-3 rounded-2xl bg-muted p-3.5 !text-fg shadow-[inset_3px_0_0_var(--color-fg)]"><Icon name="info" className="mt-0.5 h-5 w-5 shrink-0" />{error}</p>}
-      {result && <p role="status" className="t-label flex items-start gap-3 rounded-2xl bg-primary/10 p-3.5 !text-deep"><Icon name="check" className="mt-0.5 h-5 w-5 shrink-0" />{result.message}</p>}
+      {error && <Msg tone="bad">{error}</Msg>}
+      {result && <Msg tone="ok">{result.message}</Msg>}
 
-      <div className="grid gap-2 border-t border-border pt-4">
-        <p className="t-label !text-fg">Message for the learner</p>
-        <p className="t-small whitespace-pre-line break-words rounded-xl bg-muted p-3">{p.message}</p>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={copy} className={buttonOutline}>{copied ? 'Copied' : 'Copy WhatsApp message'}</button>
-          {p.chatHref && <a href={p.chatHref} target="_blank" rel="noopener noreferrer" className={buttonOutline}>Open chat</a>}
+      <div className="stack" style={{ gap: 8, borderTop: '1px solid var(--rule)', paddingTop: 14 }}>
+        <p className="lbl" style={{ margin: 0 }}>Message for the student</p>
+        <p className="small note-line break-words" style={{ whiteSpace: 'pre-line', display: 'block' }}>{p.message}</p>
+        <div className="acts-row">
+          <button type="button" onClick={copy} className="btn btn-line sm">{copied ? 'Copied' : 'Copy WhatsApp message'}</button>
+          {p.chatHref && <a href={p.chatHref} target="_blank" rel="noopener noreferrer" className="btn btn-line sm">Open chat</a>}
         </div>
-        <p className="t-small" aria-live="polite">{copied ? 'Copied to the clipboard.' : 'Email goes out by itself. WhatsApp is sent by hand.'}</p>
+        <p className="small" aria-live="polite">{copied ? 'Copied to the clipboard.' : 'Email goes out by itself. WhatsApp is sent by hand.'}</p>
       </div>
     </div>
   )

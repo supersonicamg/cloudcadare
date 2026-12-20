@@ -7,22 +7,17 @@ import { can, holds, requireAccess, type Access } from '@/lib/dal'
 import { dateShort, nowMs, timeShort } from '@/lib/format'
 import { money } from '@/lib/money'
 import { tenantOrigin } from '@/lib/outbox'
-import { inputSm, buttonOutline, td, th, tableWrap } from '@/lib/ui'
-import { PageHeader, Tabs } from '../../_components/ui'
+import { Chip, PageHeader, Tabs, initials } from '../../_components/ui'
+import { Ico } from '../../_components/icons'
 import { paymentPages } from '../../_components/sections'
-import { Icon } from '@educore/ui/marks'
-import { Note, StatusChip } from '../../../_components/parts'
 import { ReviewForm } from './review-form'
 
 export const metadata = { title: 'Payments to check' }
 
 /*
- * D1 · UPI payments queue.
- * 1. One job: turn a payment screenshot into access, safely. Nothing unlocks until staff approve.
- * 2. One main action: "Verify and unlock {course}" in the review panel (the only filled button).
- * 3. Reading order: title + one line -> text tabs with counts -> the queue, oldest first, with who, what, how long
- *    (dominant, left) -> the review panel (right): screenshot, automatic checks, the two ticks, the decision.
- *    The checks inform; they never decide. The ticks do: a screenshot can be faked, the money in the account cannot.
+ * UPI payments to check: turn a payment screenshot into access, safely. Nothing unlocks until staff approve. The queue is
+ * on the left, oldest first; the chosen payment is on the right. The automatic checks inform, they never decide. The
+ * ticks do: a screenshot can be faked, the money in the account cannot.
  */
 
 const TABS = [['waiting', 'Waiting'], ['action', 'Needs action'], ['verified', 'Verified'], ['all', 'All']] as const
@@ -37,13 +32,6 @@ function waited(ms: number) {
   return h < 24 ? `${h} h ${min % 60 ? `${min % 60} min` : ''}`.trim() : `${h} h`
 }
 const when = (iso: string) => `${dateShort(iso)}, ${timeShort(iso)}`
-/** A long program name on a button reads as its initials ("CloudCadre Elite Architect Program" -> "CEAP"). */
-function shortTitle(t: string) {
-  if (t.length <= 24) return t
-  const abbr = t.split(/\s+/).map((w) => w[0]?.toUpperCase() ?? '').join('')
-  return abbr.length >= 2 && abbr.length <= 6 ? abbr : 'the course'
-}
-const initials =(name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('')
 
 export default async function UpiQueue(props: PageProps<'/[tenant]/admin/payments/upi'>) {
   const sp = await props.searchParams
@@ -127,69 +115,71 @@ export default async function UpiQueue(props: PageProps<'/[tenant]/admin/payment
     const isPdf = selected.file_path?.toLowerCase().endsWith('.pdf')
     const proofUrl = `/api/payment-proof/${selected.id}`
     const stateChip =
-      selected.state === 'approved' ? <StatusChip tone="ok">Verified</StatusChip>
-      : selected.state === 'rejected' ? <StatusChip tone="action">Sent back</StatusChip>
-      : <StatusChip tone="wait">Waiting</StatusChip>
+      selected.state === 'approved' ? <Chip tone="ok" dot>Verified</Chip>
+      : selected.state === 'rejected' ? <Chip tone="warn" dot>Sent back</Chip>
+      : <Chip tone="warn" dot>Waiting</Chip>
+    const next = selected.state !== 'pending_review' ? (waiting.data ?? []).find((r) => r.id !== selected.id) : undefined
 
     panel = (
-      <aside id="review" aria-label="Review payment" className="grid content-start gap-4 rounded-[24px] border-2 border-fg bg-white p-5 xl:sticky xl:top-6">
-        <div className="flex items-start justify-between gap-3">
-          <div className="grid gap-0.5">
-            <h2 className="t-card">Review payment</h2>
-            <p className="t-small tnum">{o?.order_no} · {course}</p>
-          </div>
-          {stateChip}
-        </div>
+      <aside id="review" aria-label="Review payment" className="pn review">
+        <div className="pn-h" style={{ marginBottom: 0 }}><h2 className="h2">Review payment</h2>{stateChip}</div>
+        <p className="small">
+          <b style={{ color: 'var(--ink)', fontWeight: 600 }}>{m?.display_name}</b> · {o?.order_no} · {course} · {money(selected.amount_minor, cur)} · sent {when(selected.submitted_at)}
+          {m?.phone ? <> · {m.phone}</> : null}
+        </p>
 
         {selected.source === 'upload' && selected.file_path ? (
-          <div className="grid gap-2">
+          <div className="stack" style={{ gap: 8 }}>
             {isPdf ? (
-              <a href={proofUrl} target="_blank" rel="noopener noreferrer" className={`${buttonOutline} w-full`}>Open the PDF the learner sent</a>
+              <a href={proofUrl} target="_blank" rel="noopener noreferrer" className="btn btn-line sm">Open the PDF they sent</a>
             ) : (
-              <a href={proofUrl} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-2xl border border-border bg-muted">
-                {/* A proof of payment sent by the learner: private, short-lived link behind a permission check. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={proofUrl} alt={`Payment screenshot from ${m?.display_name}`} className="mx-auto max-h-[420px] w-auto object-contain" />
-              </a>
+              <>
+                <a href={proofUrl} target="_blank" rel="noopener noreferrer" className="proof">
+                  {/* A proof of payment sent by the learner: private, short-lived link behind a permission check. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={proofUrl} alt={`Payment screenshot from ${m?.display_name}`} />
+                </a>
+                <p className="small"><a href={proofUrl} target="_blank" rel="noopener noreferrer" className="link">Open full size</a></p>
+              </>
             )}
-            <p className="t-small">Uploaded by the learner, {when(selected.submitted_at)}{!isPdf && <> · <a href={proofUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline underline-offset-4">Open full size</a></>}</p>
           </div>
         ) : (
-          <Note icon="info">The learner sends the screenshot on WhatsApp{m?.phone ? <>, from <b className="tnum font-bold">{m.phone}</b></> : ''}. Find it there, then tick below.</Note>
+          <div className="note-line"><Ico n="info" /><span>They send the screenshot on WhatsApp{m?.phone ? <>, from <b>{m.phone}</b></> : ''}. Find it there, then tick below.</span></div>
         )}
 
-        <ul aria-label="Automatic checks" className="grid border-t-2 border-fg">
+        <ul className="checks" aria-label="Automatic checks">
           {checks.map((c) => (
-            <li key={c.label} className="grid grid-cols-[20px_minmax(0,1fr)] items-start gap-x-3 border-b border-border py-2.5">
-              <Icon name={c.ok ? 'check' : 'info'} className={`mt-0.5 h-5 w-5 ${c.ok ? 'text-primary' : 'text-mute'}`} />
-              <span className="t-small !text-grey"><b className="font-bold !text-fg">{c.label}</b> · {c.value}</span>
+            <li key={c.label}>
+              <span className={`tick${c.ok ? '' : ' w'}`}><Ico n={c.ok ? 'check' : 'alert'} /></span>
+              <span><b style={{ color: 'var(--ink)', fontWeight: 600 }}>{c.label}</b> · {c.value}</span>
             </li>
           ))}
         </ul>
 
         {selected.state !== 'pending_review' && (
-          <p className="t-small">
+          <p className="small">
             {selected.state === 'approved' ? 'Verified' : 'Sent back'} by {reviewer.data?.display_name ?? 'staff'}{selected.reviewed_at ? `, ${when(selected.reviewed_at)}` : ''}
             {selected.state === 'rejected' && selected.reject_reason ? `. ${REJECT_REASON_TEXT[selected.reject_reason] ?? ''}` : ''}
             {selected.reject_note ? ` Note: ${selected.reject_note}` : ''}
           </p>
         )}
         {selected.state === 'pending_review' && !canVerify && (
-          <Note icon="lock">Verifying needs the two-step check. <Link href={`/admin/mfa?next=${encodeURIComponent('/admin/payments/upi')}`} className="font-semibold text-primary underline underline-offset-4">Verify your code</Link>, or ask someone who can verify payments.</Note>
+          <div className="note-line"><Ico n="lock" /><span>Approving needs your security code. <Link href={`/admin/mfa?next=${encodeURIComponent('/admin/payments/upi')}`} className="link">Enter your code</Link>, or ask someone who can verify payments.</span></div>
         )}
         <ReviewForm
           key={selected.id}
           proofId={selected.id}
           source={selected.source as 'whatsapp' | 'upload'}
-          courseTitle={shortTitle(course)}
+          amount={money(selected.amount_minor, cur)}
           pending={selected.state === 'pending_review'}
           canVerify={canVerify}
           message={message}
           chatHref={chatHref}
         />
         {selected.state === 'pending_review' && canVerify && (
-          <p className="t-small">Verifying enrols {m?.display_name} in {course}, marks the order paid and sends the receipt by email.</p>
+          <p className="small">Approving enrols {m?.display_name} in {course}, marks the order paid and sends the receipt by email.</p>
         )}
+        {next && <Link href={`${href({ status: null, p: next.id })}#review`} className="btn btn-line">Next payment</Link>}
       </aside>
     )
   }
@@ -199,71 +189,56 @@ export default async function UpiQueue(props: PageProps<'/[tenant]/admin/payment
       <PageHeader title="Payments" lead="Look for each payment in your bank or UPI app, then approve it. The course opens only after you approve." />
       <Tabs label="Payments" current="/admin/payments/upi" items={paymentPages(a, counts.waiting)} />
 
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1fr)_400px]">
-        <section aria-labelledby="q-h" className="min-w-0 rounded-[20px] bg-white p-5 ring-1 ring-border sm:p-6">
+      <div className={panel ? 'split' : 'stack'}>
+        <section aria-labelledby="q-h" className="pn" style={{ minWidth: 0 }}>
           <h2 id="q-h" className="sr-only">Payments</h2>
-          <nav aria-label="Filter payments" className="flex flex-wrap gap-x-6 border-b border-border">
-            {TABS.map(([k, label]) => (
-              <Link key={k} href={href({ status: k === 'waiting' ? null : k })} aria-current={tab === k ? 'page' : undefined}
-                className={`inline-flex min-h-11 items-center gap-2 border-b-[3px] -mb-px t-label ${tab === k ? 'border-fg !text-fg font-bold' : 'border-transparent hover:!text-fg'}`}>
-                {label} <span className="tnum font-normal text-mute">{counts[k]}</span>
-              </Link>
-            ))}
-          </nav>
-          <form action="/admin/payments/upi" className="flex flex-wrap items-center gap-3 py-4">
+          <div className="filters">
+            <nav aria-label="Filter payments" className="tray">
+              {TABS.map(([k, label]) => (
+                <Link key={k} href={href({ status: k === 'waiting' ? null : k })} aria-current={tab === k ? 'true' : undefined}>
+                  {label} <span className="n">{counts[k]}</span>
+                </Link>
+              ))}
+            </nav>
+          </div>
+          <form action="/admin/payments/upi" role="search" className="filters">
             {tab !== 'waiting' && <input type="hidden" name="status" value={tab} />}
-            <label htmlFor="q" className="sr-only">Order, name, phone or email</label>
-            <input id="q" name="q" type="search" defaultValue={q} placeholder="Order, name, phone or email" className={`${inputSm} max-w-sm`} />
-            <button className={buttonOutline}>Search</button>
-            <span className="t-small ml-auto">{tab === 'waiting' ? 'Oldest first' : 'Newest first'}</span>
+            <label className="find">
+              <Ico n="search" />
+              <span className="sr-only">Order, name, phone or email</span>
+              <input name="q" type="search" defaultValue={q} placeholder="Order, name, phone or email" />
+            </label>
+            <button className="btn btn-line sm">Search</button>
           </form>
 
           {rows.length ? (
-            <div className={tableWrap}>
-              <table className="w-full text-[15px]">
-                <thead className="border-t-2 border-fg">
-                  <tr>
-                    <th className={th}>Learner and order</th>
-                    <th className={`${th} hidden md:table-cell`}>WhatsApp</th>
-                    <th className={`${th} text-right`}>Amount</th>
-                    <th className={`${th} hidden sm:table-cell`}>Proof</th>
-                    <th className={th}>{tab === 'waiting' ? 'Waiting' : 'Status'}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((r) => {
-                    const m = one(r.tenant_members)
-                    const o = one(r.orders)
-                    const on = selected?.id === r.id
-                    const wait = now - new Date(r.submitted_at).getTime()
-                    return (
-                      <tr key={r.id} className={on ? 'bg-muted' : ''}>
-                        <td className={`${td} pl-3!`}>
-                          <Link href={`${href({ p: r.id })}#review`} aria-current={on ? 'true' : undefined} className="flex items-center gap-3">
-                            <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 t-label !text-deep font-bold">{initials(m?.display_name ?? '?')}</span>
-                            <span className="grid min-w-0">
-                              <b className="truncate font-bold text-fg">{m?.display_name}</b>
-                              <span className="t-small tnum">{o?.order_no}</span>
-                            </span>
-                          </Link>
-                        </td>
-                        <td className={`${td} t-label tnum hidden md:table-cell`}>{m?.phone ?? '—'}</td>
-                        <td className={`${td} whitespace-nowrap text-right font-semibold tnum`}>{money(r.amount_minor, o?.currency ?? 'INR')}</td>
-                        <td className={`${td} hidden sm:table-cell`}>{r.source === 'upload' ? <StatusChip tone="ok">Uploaded</StatusChip> : <StatusChip tone="quiet">WhatsApp</StatusChip>}</td>
-                        <td className={td}>
-                          {r.state === 'pending_review' ? (
-                            wait > OVERDUE_MS ? <StatusChip tone="action">{waited(wait)} · Overdue</StatusChip> : <span className="t-label whitespace-nowrap !text-fg tnum">{waited(wait)}</span>
-                          ) : r.state === 'approved' ? <StatusChip tone="ok">Verified</StatusChip> : <StatusChip tone="action">Sent back</StatusChip>}
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
+            <div className="rows" style={{ '--cols': 'minmax(0,1.6fr) 96px 104px 150px' } as React.CSSProperties}>
+              <div className="r h" aria-hidden="true"><span>Student and order</span><span>Amount</span><span>Proof</span><span>{tab === 'waiting' ? 'Waiting' : 'Status'}</span></div>
+              {rows.map((r) => {
+                const m = one(r.tenant_members)
+                const o = one(r.orders)
+                const wait = now - new Date(r.submitted_at).getTime()
+                const name = m?.display_name || m?.email?.toString() || 'Student'
+                return (
+                  <Link key={r.id} href={`${href({ p: r.id })}#review`} aria-current={selected?.id === r.id ? 'true' : undefined} className="r sel-r">
+                    <span className="who">
+                      <span className="av" aria-hidden="true">{initials(name)}</span>
+                      <div><b>{name}</b><span>{o?.order_no}{m?.phone ? ` · ${m.phone}` : ''}</span></div>
+                    </span>
+                    <span className="t">{money(r.amount_minor, o?.currency ?? 'INR')}</span>
+                    <span className="t">{r.source === 'upload' ? <Chip tone="ok">Uploaded</Chip> : <Chip tone="quiet">WhatsApp</Chip>}</span>
+                    <span className="t">
+                      {r.state === 'pending_review' ? (
+                        wait > OVERDUE_MS ? <Chip tone="hot">{waited(wait)} · Overdue</Chip> : waited(wait)
+                      ) : r.state === 'approved' ? <Chip tone="ok">Verified</Chip> : <Chip tone="warn">Sent back</Chip>}
+                    </span>
+                  </Link>
+                )
+              })}
             </div>
           ) : (
-            <p className="border-t-2 border-fg pt-6 text-[17px] text-grey">
-              {q ? 'No payment matches that search.' : tab === 'waiting' ? 'Nothing is waiting. New payments appear here when a learner presses “I have paid”.' : 'Nothing here yet.'}
+            <p className="empty-row">
+              {q ? 'No payment matches that search.' : tab === 'waiting' ? 'Nothing is waiting. New payments appear here when a student presses “I have paid”.' : 'Nothing here yet.'}
             </p>
           )}
         </section>

@@ -17,7 +17,7 @@ export default async function Mfa({ searchParams }: PageProps<'/[tenant]/admin/m
   return (
     <>
       <PageHeader title="Confirm it is you" lead="This page changes money or access. Open the authenticator app on your phone and enter its 6-digit code." />
-      <Card><VerifyForm next={next} /></Card>
+      <Card className="narrow"><VerifyForm next={next} /></Card>
     </>
   )
 }

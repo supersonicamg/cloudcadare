@@ -3,15 +3,17 @@ import { z } from 'zod'
 import { humanSize, resolvePlayback, videoServerFromEnv, videoUploadDirFromEnv } from '@educore/core/media'
 import { isEnabled } from '@educore/features'
 import { can, requireAccess } from '@/lib/dal'
-import { buttonSm, chipClass } from '@/lib/ui'
-import { Card, Empty, PageHeader } from '../../../../_components/ui'
+import { dateLong } from '@/lib/format'
+import { batchOfLessons, loadEnrolments, loadProgress, sees, studentRights } from '@/lib/admin-students'
+import { Card, Chip, Empty } from '../../../../_components/ui'
 import { FileDrop } from '../../../../_components/file-drop'
 import { VideoUploader } from '../../../../_components/video-uploader'
+import { Ico } from '../../../../_components/icons'
 import { LessonForm } from './lesson-form'
 import { StudyMaterial, type MaterialRow } from './study-material'
-import { SubmitButton } from '@educore/ui/submit-button'
 import { VideoPlayer } from '../../../../../learn/_components/video-player'
-import { setTopicShown } from '../../../recordings-actions'
+import { ShowSwitch } from './show-switch'
+import { TopicStats } from './stats'
 
 export const metadata = { title: 'Topic' }
 
@@ -56,18 +58,33 @@ export default async function EditLesson({ params }: PageProps<'/[tenant]/admin/
   const loose = (others.data ?? []).filter((o) => MOVABLE.includes(o.type)).map((o) => ({ id: o.id, label: `${TYPE[o.type] ?? o.type}: ${o.title}` }))
   const mayFiles = isEnabled(f, 'core.media') && can(a, 'content.upload') && (isEnabled(f, 'content.documents') || isEnabled(f, 'content.downloads'))
 
+  // Where this topic sits, and how students do with it.
+  const [course, months, siblings] = await Promise.all([
+    a.db.from('courses').select('title').eq('id', id).maybeSingle(),
+    a.db.from('course_sections').select('id, label, title, is_published').eq('course_id', id).is('parent_id', null).is('deleted_at', null).order('position'),
+    a.db.from('lessons').select('id').eq('section_id', l.section_id).eq('is_published', true).is('deleted_at', null).order('position'),
+  ])
+  const month = (months.data ?? []).find((m) => m.id === l.section_id)
+  const monthNo = (months.data ?? []).filter((m) => m.is_published).findIndex((m) => m.id === l.section_id) + 1
+  const topicNo = (siblings.data ?? []).findIndex((x) => x.id === lessonId) + 1
+  const number = l.is_published && monthNo && topicNo ? `Topic ${monthNo}.${topicNo}` : null
+
+  let stats: { finished: number; of: number; watched: number | null; stops: number[] } | null = null
+  if (studentRights(a).progress && l.is_published) {
+    const [enrolments, watches, batched] = await Promise.all([loadEnrolments(a), loadProgress(a, { lessonId }), batchOfLessons(a, [id])])
+    const audience = new Set(enrolments.filter((e) => sees(e, { courseId: id, batchId: batched.get(lessonId) ?? null })).map((e) => e.memberId))
+    const seen = watches.filter((w) => audience.has(w.memberId))
+    stats = {
+      of: audience.size,
+      finished: seen.filter((w) => w.done).length,
+      watched: seen.length ? Math.round(seen.reduce((n, w) => n + (w.done ? 100 : w.pct), 0) / seen.length) : null,
+      stops: seen.filter((w) => !w.done).map((w) => w.position),
+    }
+  }
+
+  const ready = !media || media.status === 'ready'
   return (
     <>
-      <PageHeader title={l.title} back={{ href: base, label: 'Back to the curriculum' }}
-        lead={<span className="flex flex-wrap items-center gap-3"><span className={chipClass(hasContent ? 'ok' : 'warn')}>{hasContent ? 'Ready' : 'Needs content'}</span><span>{TYPE[l.type] ?? l.type}</span>{!l.is_published && <span className={chipClass('quiet')}>Hidden from students</span>}</span>} />
-
-      {!l.is_published && hasContent && (!media || media.status === 'ready') && (
-        <form action={setTopicShown.bind(null, id, lessonId, true)} className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-tint-2 px-4 py-3">
-          <p className="t-label !text-fg">Students cannot see this topic yet. Check the video, then show it.</p>
-          <SubmitButton className={buttonSm} busyLabel="Showing…">Show to students</SubmitButton>
-        </form>
-      )}
-
       <LessonForm courseId={id} lessonId={lessonId} v={{
         title: l.title, summary: l.summary, type: l.type, completion: ((l.completion_rule ?? {}) as { type?: string }).type ?? 'auto', minutes: l.duration_seconds ? Math.round(l.duration_seconds / 60) : null,
         isPreview: l.is_preview, text, externalUrl: l.external_url ?? '',
@@ -75,33 +92,58 @@ export default async function EditLesson({ params }: PageProps<'/[tenant]/admin/
         dripAvailable: isEnabled(f, 'learning.drip'),
         dripDays: ((l.unlock_rule ?? {}) as { type?: string; days?: number }).type === 'days_after_enrolment' ? ((l.unlock_rule as { days?: number }).days ?? 0) : null,
         uploadsItself: isVideo || isFile,
-      }}>
+      }}
+        head={{
+          title: l.title,
+          crumbs: [{ label: course.data?.title ?? 'Course', href: base }, ...(month ? [{ label: month.title, href: `${base}#month-${month.id}` }] : []), { label: number ?? 'Topic' }],
+          lead: (
+            <span className="page-sub">
+              <Chip tone={hasContent ? 'ok' : 'warn'} dot>{hasContent ? 'Ready' : 'Needs content'}</Chip>
+              <span>{TYPE[l.type] ?? l.type}</span>
+              {!l.is_published && <Chip tone="quiet">Hidden from students</Chip>}
+            </span>
+          ),
+        }}
+        shown={<ShowSwitch courseId={id} lessonId={lessonId} shown={l.is_published} blocked={ready ? null : 'The video is still being prepared.'} />}
+        material={<StudyMaterial courseId={id} topicId={lessonId} rows={material} canUpload={mayFiles} loose={loose} />}
+        aside={(
+          <>
+            {stats && <TopicStats {...stats} seconds={l.duration_seconds} />}
+            <div className="pn">
+              <dl className="kv">
+                {month && <div><dt>Month</dt><dd>{month.title}</dd></div>}
+                {l.duration_seconds ? <div><dt>Length</dt><dd>{Math.round(l.duration_seconds / 60)} min</dd></div> : null}
+                <div><dt>Added</dt><dd>{dateLong(l.created_at)}</dd></div>
+              </dl>
+            </div>
+          </>
+        )}>
         {isVideo && (
           <Card title="Video">
-            <div className="grid gap-5">
+            <div className="stack" style={{ gap: 14 }}>
               {playback?.kind === 'file' ? (
-                <video key={playback.src} src={playback.src} controls preload="metadata" className="aspect-video w-full rounded-2xl bg-black" />
+                <video key={playback.src} src={playback.src} controls preload="metadata" className="vplayer" />
               ) : playback?.kind === 'hls' ? (
                 // Staff preview. Nothing is recorded as watched.
                 <VideoPlayer key={l.media_asset_id} playback={playback} lessonId={lessonId} startAt={0} completed={false} title={l.title} tracked={false} />
               ) : playback && playback.kind !== 'unavailable' ? (
-                <Empty icon="check" title="A video is added">It comes from {playback.kind === 'youtube' ? 'YouTube' : 'a streaming service'}. Open the lesson on your website to watch it.</Empty>
+                <Empty icon="check" title="A video is added">It comes from {playback.kind === 'youtube' ? 'YouTube' : 'a streaming service'}. Open the topic on your website to watch it.</Empty>
               ) : playback ? (
                 <Empty icon="info" title="The video cannot be played yet">{media?.status === 'processing' || media?.status === 'uploading' ? 'Mux is still preparing it. Press Check now on the course page in a few minutes.' : 'Check the video settings for this academy.'}</Empty>
               ) : l.external_url ? (
                 <Empty icon="link" title="This recording opens in Microsoft Teams">Students watch it there. Upload the video to play it on your website instead.</Empty>
               ) : null}
-              {media && <p className="break-all t-small">Current video: <span className="font-semibold" data-testid="current-file">{media.title ?? 'Video'}{media.size_bytes ? ` (${humanSize(media.size_bytes)})` : ''}</span></p>}
-              {!mayUpload ? <p className="t-body">Your role or plan cannot upload videos.</p>
+              {media && <p className="small break-all">Current video: <b data-testid="current-file" style={{ color: 'var(--ink)' }}>{media.title ?? 'Video'}{media.size_bytes ? ` (${humanSize(media.size_bytes)})` : ''}</b></p>}
+              {!mayUpload ? <p className="small">Your role or plan cannot upload videos.</p>
                 : toServer ? (
                   hasVideo ? (
-                    <details>
-                      <summary className="inline-flex h-11 cursor-pointer list-none items-center rounded-[10px] border-2 border-fg px-[18px] text-[15px] font-semibold hover:bg-muted">Replace the video</summary>
-                      <div className="mt-4"><VideoUploader courseId={id} to={{ lessonId }} hasVideo /></div>
+                    <details className="disc">
+                      <summary><Ico n="up" />Replace the video</summary>
+                      <div style={{ marginTop: 12 }}><VideoUploader courseId={id} to={{ lessonId }} hasVideo /></div>
                     </details>
                   ) : <VideoUploader courseId={id} to={{ lessonId }} />
                 ) : l.type === 'live' ? <FileDrop courseId={id} lessonId={lessonId} type="recording" current={media ? { name: media.title ?? 'Video', size: media.size_bytes } : null} />
-                : <p className="rounded-xl bg-tint-2 p-4 t-label !text-fg">Uploading videos is not set up for this academy. Use the link option below.</p>}
+                : <p className="msg info">Uploading videos is not set up for this academy. Use the link option below.</p>}
             </div>
           </Card>
         )}
@@ -110,15 +152,10 @@ export default async function EditLesson({ params }: PageProps<'/[tenant]/admin/
           <Card title={l.type === 'pdf' ? 'The PDF' : 'The file'} lead={l.type === 'pdf' ? 'Students read it on the lesson page.' : 'Students download it from the lesson page.'}>
             {mayUpload
               ? <FileDrop courseId={id} lessonId={lessonId} type={l.type as 'pdf' | 'download'} current={media ? { name: media.title ?? 'File', size: media.size_bytes } : null} />
-              : <p className="t-body">Your role or plan cannot upload files.</p>}
+              : <p className="small">Your role or plan cannot upload files.</p>}
           </Card>
         )}
       </LessonForm>
-
-      {/* Outside the settings form (forms cannot nest). Same width as the left column of the form above. */}
-      <div className="mt-6 lg:mr-[19.5rem]">
-        <StudyMaterial courseId={id} topicId={lessonId} rows={material} canUpload={mayFiles} loose={loose} />
-      </div>
     </>
   )
 }

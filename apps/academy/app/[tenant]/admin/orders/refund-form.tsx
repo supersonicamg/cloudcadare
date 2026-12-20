@@ -1,20 +1,21 @@
 'use client'
 
 import { useActionState } from 'react'
-import { button, hint, input, label } from '@/lib/ui'
+import { Field, Msg } from '../_components/ui'
 import { refund, type RefundState } from './actions'
 
 export function RefundForm({ orderId, left }: { orderId: string; left: string }) {
   const [s, action, pending] = useActionState<RefundState, FormData>(refund.bind(null, orderId), {})
   return (
-    <form action={action} className="grid max-w-lg gap-4">
-      <div><label htmlFor="amount" className={label}>Amount (₹)</label><input id="amount" name="amount" inputMode="decimal" placeholder={left} className={input} />
-        <p className={hint}>Leave blank to refund all that is left ({left}).</p></div>
-      <div><label htmlFor="reason" className={label}>Reason</label><input id="reason" name="reason" maxLength={300} className={input} /></div>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="revoke" defaultChecked /> Take away the learner&rsquo;s access to the course</label>
-      {s.error && <p role="alert" className="text-sm text-danger">{s.error}</p>}
-      {s.saved && <p className="text-sm text-success">Refund sent.</p>}
-      <div><button className={button} disabled={pending} aria-busy={pending}>{pending ? 'Refunding…' : 'Refund'}</button></div>
+    <form action={action} className="form">
+      <div className="f2">
+        <Field id="amount" label="Amount (₹)" hint={`Leave blank to refund all that is left (${left}).`}><input id="amount" name="amount" inputMode="decimal" placeholder={left} className="in-t" /></Field>
+        <Field id="reason" label="Reason"><input id="reason" name="reason" maxLength={300} className="in-t" /></Field>
+      </div>
+      <label className="chk"><input type="checkbox" name="revoke" defaultChecked /> <span>Take away their access to the course</span></label>
+      {s.error && <Msg tone="bad">{s.error}</Msg>}
+      {s.saved && <Msg tone="ok">Refund sent.</Msg>}
+      <div><button className="btn btn-line" disabled={pending} aria-busy={pending}>{pending ? 'Refunding…' : 'Refund'}</button></div>
     </form>
   )
 }

@@ -1,8 +1,9 @@
 import Link from 'next/link'
 import { requireAccess } from '@/lib/dal'
 import { dateLong } from '@/lib/format'
-import { Card, Empty, PageHeader, Tabs } from '../_components/ui'
-import { studentPages } from '../_components/sections'
+import { Card, Empty } from '../_components/ui'
+import { Ico } from '../_components/icons'
+import { StudentsHeader } from '../_components/students-header'
 import { NewBatchForm } from './new-form'
 
 export const metadata = { title: 'Batches' }
@@ -35,41 +36,40 @@ export default async function Batches() {
 
   return (
     <>
-      <PageHeader title="Students" lead="Batches of one course share its lessons. Each batch sees only its own class recordings." />
-      <Tabs label="Students" current="/admin/batches" items={studentPages(a)} />
+      <StudentsHeader a={a} current="/admin/batches" />
+      <p className="lead" style={{ marginBottom: 18 }}>Batches of one course share its lessons. Each batch sees only its own class recordings.</p>
 
-      <div className="grid gap-5">
+      <div className="stack">
         <Card title="Your batches">
           {batches.length ? (
-            <ul className="divide-y divide-border border-y border-border">
+            <div className="todo">
               {batches.map((b) => {
                 const body = (
                   <>
-                    <span className="block t-card !text-[17px] break-words">{b.name}</span>
-                    <span className="block t-small">
-                      {b.courses.length
-                        ? `${b.courses.join(', ')}${b.start ? ` · from ${dateLong(b.start)}` : ''} · ${b.students} with access${b.waiting ? ` · ${b.waiting} not joined yet` : ''} · ${b.recordings} ${b.recordings === 1 ? 'recording' : 'recordings'}`
-                        : 'Not used for a course yet. Choose it in the form below.'}
+                    <span className="ti"><Ico n="users" /></span>
+                    <span>
+                      <b>{b.name}</b>
+                      <span className="s">
+                        {b.courses.length
+                          ? `${b.courses.join(', ')}${b.start ? ` · from ${dateLong(b.start)}` : ''} · ${b.students} with access${b.waiting ? ` · ${b.waiting} not joined yet` : ''} · ${b.recordings} ${b.recordings === 1 ? 'recording' : 'recordings'}`
+                          : 'Not used for a course yet. Choose it in the form below.'}
+                      </span>
                     </span>
                   </>
                 )
-                return (
-                  <li key={b.id}>
-                    {b.courses.length
-                      ? <Link href={`/admin/batches/${b.id}`} className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 py-3 hover:bg-muted"><span className="min-w-0 flex-1">{body}</span><span className="t-label !text-primary">Students and recordings</span></Link>
-                      : <div className="py-3">{body}</div>}
-                  </li>
-                )
+                return b.courses.length
+                  ? <Link key={b.id} href={`/admin/batches/${b.id}`} aria-label={`${b.name}: students and recordings`}>{body}<Ico n="right" className="go" /></Link>
+                  : <div key={b.id} className="li">{body}</div>
               })}
-            </ul>
-          ) : <Empty icon="user" title="No batches yet">Create the first one below.</Empty>}
+            </div>
+          ) : <Empty icon="users" title="No batches yet">Create the first one below.</Empty>}
         </Card>
 
         <Card title="New batch">
           {courseRows.data.length
             ? <NewBatchForm courses={courseRows.data.map((c) => ({ id: c.id, title: c.title, hasBatch: taken.has(c.id) }))}
                 unused={batches.filter((b) => !b.courses.length).map((b) => ({ id: b.id, name: b.name }))} />
-            : <p className="t-body">Create a course first.</p>}
+            : <p className="tl-empty">Create a course first.</p>}
         </Card>
       </div>
     </>

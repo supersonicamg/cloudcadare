@@ -1,11 +1,10 @@
-import { PageHeader } from '../../../../_components/ui'
+import { Card, PageHeader } from '../../../../_components/ui'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { z } from 'zod'
 import { requireAccess } from '@/lib/dal'
 import { removeQuestion } from '../actions'
 import { QuestionForm, QuizSettingsForm, type QuestionValues } from './forms'
-import { sectionTitle } from '@/lib/ui'
 import { SubmitButton } from '@educore/ui/submit-button'
 
 export const metadata = { title: 'Quiz' }
@@ -58,57 +57,60 @@ export default async function QuizEditor({ params, searchParams }: PageProps<'/[
       <PageHeader title={test.data.title} back={{ href: `/admin/courses/${id}`, label: 'Back to the course' }}
         lead={`Quiz · ${questions.length} ${questions.length === 1 ? 'question' : 'questions'} · ${Number(test.data.total_marks)} marks${test.data.pass_marks ? ` · pass at ${Number(test.data.pass_marks)}` : ''}`} />
 
-      <section className="mt-10">
-        <h2 className={sectionTitle + " mb-4"}>Settings</h2>
-        <QuizSettingsForm courseId={id} lessonId={lessonId} testId={testId} v={{
-          title: test.data.title, instructions: ((test.data.instructions ?? {}) as { text?: string } | null)?.text ?? '',
-          passPct: settings.pass_pct ?? null, minutes: test.data.duration_seconds ? Math.round(test.data.duration_seconds / 60) : null,
-          maxAttempts: test.data.max_attempts, shuffleQuestions: test.data.shuffle_questions, shuffleOptions: test.data.shuffle_options,
-        }} />
-      </section>
+      <div className="cols c2">
+        <div className="stack">
+          <Card title="Questions" lead={`Learners see these in this order${test.data.shuffle_questions ? ' (shuffled)' : ''}. Learners who already took the quiz keep their result if you change a question.`}>
+            {questions.length > 0 ? (
+              <ol className="mat">
+                {questions.map((q, i) => (
+                  <li key={q.id}>
+                    <span className="ti"><b>{i + 1}</b></span>
+                    <span>
+                      <b>{((q.stem ?? {}) as { text?: string }).text}</b>
+                      <span>{TYPE[q.type] ?? q.type} · {Number(q.default_marks)} {Number(q.default_marks) === 1 ? 'mark' : 'marks'}</span>
+                    </span>
+                    <span className="acts-row">
+                      <Link href={`/admin/courses/${id}/quiz/${lessonId}?q=${q.id}#question-form`} className="link">Edit</Link>
+                      <form action={removeQuestion.bind(null, id, lessonId, testId, q.id)}><SubmitButton className="danger" busyLabel="Removing…">Remove</SubmitButton></form>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            ) : <p className="tl-empty">No question yet. Add the first one below.</p>}
+          </Card>
 
-      <section className="mt-14">
-        <h2 className="mb-1 text-xl font-semibold">Questions</h2>
-        <p className="mb-4 text-grey">Learners see these in this order{test.data.shuffle_questions ? ' (shuffled)' : ''}. Learners who already took the quiz keep their result if you change a question.</p>
-        {questions.length > 0 && (
-          <ol className="border-t border-border">
-            {questions.map((q, i) => (
-              <li key={q.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-border py-3">
-                <div>
-                  <p className="font-medium"><span className="mr-2 text-mute">{i + 1}.</span>{((q.stem ?? {}) as { text?: string }).text}</p>
-                  <p className="text-sm text-mute">{TYPE[q.type] ?? q.type} · {Number(q.default_marks)} {Number(q.default_marks) === 1 ? 'mark' : 'marks'}</p>
-                </div>
-                <span className="flex items-baseline gap-4 text-sm">
-                  <Link href={`/admin/courses/${id}/quiz/${lessonId}?q=${q.id}#question-form`} className="text-primary hover:underline">Edit</Link>
-                  <form action={removeQuestion.bind(null, id, lessonId, testId, q.id)}><SubmitButton className="text-mute hover:text-danger hover:underline" busyLabel="Removing…">Remove</SubmitButton></form>
-                </span>
-              </li>
-            ))}
-          </ol>
-        )}
-        <div id="question-form" className="mt-8">
-          <h3 className="mb-3 font-medium">{edit ? 'Edit question' : 'Add a question'}</h3>
-          <QuestionForm key={edit?.id ?? 'new'} courseId={id} lessonId={lessonId} testId={testId} v={edit} />
-          {edit && <p className="mt-3 text-sm"><Link href={`/admin/courses/${id}/quiz/${lessonId}`} className="text-mute underline hover:text-fg">Cancel and add a new question instead</Link></p>}
+          <Card id="question-form" title={edit ? 'Edit question' : 'Add a question'}>
+            <QuestionForm key={edit?.id ?? 'new'} courseId={id} lessonId={lessonId} testId={testId} v={edit} />
+            {edit && <p style={{ marginTop: 12 }}><Link href={`/admin/courses/${id}/quiz/${lessonId}`} className="link">Cancel and add a new question instead</Link></p>}
+          </Card>
         </div>
-      </section>
 
-      <section className="mt-14">
-        <h2 className={sectionTitle + " mb-4"}>Results</h2>
-        {attempts.data?.length ? (
-          <ul className="border-t border-border">
-            {attempts.data.map((t) => {
-              const m = one(t.tenant_members)
-              return (
-                <li key={t.id} className="flex flex-wrap items-baseline justify-between gap-x-6 border-b border-border py-2.5 text-[15px]">
-                  <span>{m?.display_name} <span className="text-mute">{m?.email} · attempt {t.attempt_no}</span></span>
-                  <span data-testid="attempt-row">{t.score === null ? 'Not graded' : `${Number(t.score)} of ${Number(t.max_score)} · ${Math.round(Number(t.percentage))}%`}{t.is_passed === null ? '' : t.is_passed ? ' · passed' : ' · not passed'}</span>
-                </li>
-              )
-            })}
-          </ul>
-        ) : <p className="text-grey">Nobody has taken this quiz yet.</p>}
-      </section>
+        <div className="stack">
+          <Card title="Settings">
+            <QuizSettingsForm courseId={id} lessonId={lessonId} testId={testId} v={{
+              title: test.data.title, instructions: ((test.data.instructions ?? {}) as { text?: string } | null)?.text ?? '',
+              passPct: settings.pass_pct ?? null, minutes: test.data.duration_seconds ? Math.round(test.data.duration_seconds / 60) : null,
+              maxAttempts: test.data.max_attempts, shuffleQuestions: test.data.shuffle_questions, shuffleOptions: test.data.shuffle_options,
+            }} />
+          </Card>
+
+          <Card title="Results">
+            {attempts.data?.length ? (
+              <ul className="att">
+                {attempts.data.map((t) => {
+                  const m = one(t.tenant_members)
+                  return (
+                    <li key={t.id}>
+                      <span><b>{m?.display_name || m?.email}</b><small>{m?.email} · attempt {t.attempt_no}</small></span>
+                      <span data-testid="attempt-row">{t.score === null ? 'Not graded' : `${Number(t.score)} of ${Number(t.max_score)} · ${Math.round(Number(t.percentage))}%`}{t.is_passed === null ? '' : t.is_passed ? ' · passed' : ' · not passed'}</span>
+                    </li>
+                  )
+                })}
+              </ul>
+            ) : <p className="tl-empty">Nobody has taken this quiz yet.</p>}
+          </Card>
+        </div>
+      </div>
     </>
   )
 }

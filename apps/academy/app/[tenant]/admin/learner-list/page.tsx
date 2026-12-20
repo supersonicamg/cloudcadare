@@ -1,28 +1,21 @@
 import Link from 'next/link'
 import { requireAccess } from '@/lib/dal'
 import { dateLong, dateShort } from '@/lib/format'
-import { buttonOutline, inputSm } from '@/lib/ui'
-import { Card, PageHeader, Tabs } from '../_components/ui'
+import { Card, Chip, Who, type ChipTone } from '../_components/ui'
+import { Ico } from '../_components/icons'
 import { ConfirmButton } from '../_components/confirm'
-import { studentPages } from '../_components/sections'
-import { StatusChip, type StatusTone } from '../../_components/parts'
+import { StudentsHeader } from '../_components/students-header'
 import { AddForm } from './add-form'
 import { extendEntry, removeFromList } from './actions'
 import { SubmitButton } from '@educore/ui/submit-button'
 
 export const metadata = { title: 'Students' }
 
-/*
- * D2 · Learner list (whitelist).
- * 1. One job: record who already has access, so they can join without paying once they confirm their email.
- * 2. One main action: "Add to list" (the only filled button).
- * 3. Reading order: title + one line -> text tabs with counts (not pills) -> the list, name first and status last
- *    (dominant, widest column) -> the add panel beside it (stone, narrower).
- */
+/* The email list (whitelist): who already has access, so they can join without paying once they confirm their email. */
 
 const PAGE = 25
 const TABS = [['waiting', 'Not joined yet'], ['claimed', 'Joined'], ['expired', 'Expired'], ['all', 'All']] as const
-const STATUS: Record<string, [StatusTone, string]> = { waiting: ['wait', 'Not joined yet'], claimed: ['ok', 'Joined'], expired: ['quiet', 'Expired'], removed: ['quiet', 'Removed'] }
+const STATUS: Record<string, [ChipTone, string]> = { waiting: ['warn', 'Not joined yet'], claimed: ['ok', 'Joined'], expired: ['quiet', 'Expired'], removed: ['quiet', 'Removed'] }
 const one = <T,>(v: T | T[] | null) => (Array.isArray(v) ? v[0] : v) ?? null
 
 export default async function LearnerList(props: PageProps<'/[tenant]/admin/learner-list'>) {
@@ -60,80 +53,78 @@ export default async function LearnerList(props: PageProps<'/[tenant]/admin/lear
 
   return (
     <>
-      <PageHeader title="Students" lead="Add the emails of people who already paid you. We email them a link to sign up, and their course opens without paying again." />
-      <Tabs label="Students" current="/admin/learner-list" items={studentPages(a)} />
+      <StudentsHeader a={a} current="/admin/learner-list" />
+      <p className="lead" style={{ marginBottom: 18 }}>Add the emails of people who already paid you. We email them a link to sign up, and their course opens without paying again.</p>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <section aria-labelledby="ll-h" className="min-w-0 rounded-[20px] bg-white p-5 ring-1 ring-border sm:p-6">
+      <div className="cols c2">
+        <section aria-labelledby="ll-h" className="pn">
           <h2 id="ll-h" className="sr-only">People on the list</h2>
-          <nav aria-label="Filter the list" className="flex flex-wrap gap-x-6 border-b border-border">
-            {TABS.map(([k, label]) => (
-              <Link key={k} href={href({ status: k === 'waiting' ? null : k })} aria-current={tab === k ? 'page' : undefined}
-                className={`inline-flex min-h-11 items-center gap-2 border-b-[3px] -mb-px t-label ${tab === k ? 'border-fg !text-fg font-bold' : 'border-transparent hover:!text-fg'}`}>
-                {label} <span className="tnum font-normal text-mute">{counts[k]}</span>
-              </Link>
-            ))}
-          </nav>
+          <div className="filters">
+            <nav aria-label="Filter the list" className="tray">
+              {TABS.map(([k, label]) => (
+                <Link key={k} href={href({ status: k === 'waiting' ? null : k })} aria-current={tab === k ? 'true' : undefined}>
+                  {label} <span className="n">{counts[k]}</span>
+                </Link>
+              ))}
+            </nav>
+          </div>
 
-          <form action="/admin/learner-list" className="flex flex-wrap items-center gap-3 py-4">
+          <form action="/admin/learner-list" role="search" className="filters">
             {tab !== 'waiting' && <input type="hidden" name="status" value={tab} />}
-            <label htmlFor="ll-q" className="sr-only">Search by email or name</label>
-            <input id="ll-q" name="q" defaultValue={q} placeholder="Search by email or name" className={`${inputSm} max-w-sm`} />
-            <button className={buttonOutline}>Search</button>
+            <label className="find">
+              <Ico n="search" />
+              <span className="sr-only">Search by email or name</span>
+              <input name="q" defaultValue={q} placeholder="Search by email or name" />
+            </label>
+            <button className="btn btn-line sm">Search</button>
           </form>
 
           {rows.data?.length ? (
-            <ul className="border-t-2 border-fg">
+            <div className="rows" style={{ '--cols': 'minmax(0,1.4fr) minmax(0,1fr) auto' } as React.CSSProperties}>
               {rows.data.map((r) => {
-                const [tone, word] = STATUS[r.status] ?? (['quiet', r.status] as [StatusTone, string])
+                const [tone, word] = STATUS[r.status] ?? (['quiet', r.status] as [ChipTone, string])
                 const batch = one(r.batches)
                 return (
-                  <li key={r.id} className="flex flex-wrap items-start justify-between gap-x-5 gap-y-2 border-b border-border py-3.5">
-                    <div className="min-w-0 flex-1 basis-56">
-                      <p className="t-card !text-[17px] break-words">{r.full_name || r.email_norm}</p>
-                      {r.full_name && <p className="t-small break-all">{r.email_norm}</p>}
-                      <p className="t-small tnum">{r.expires_at ? `Access until ${dateLong(r.expires_at)}` : 'No end date'}{batch?.name ? ` · ${batch.name}` : ''}</p>
-                    </div>
-                    <div className="flex flex-col items-end gap-1">
-                      <StatusChip tone={tone}>{word}{r.status === 'claimed' && r.claimed_at ? ` ${dateShort(r.claimed_at)}` : ''}</StatusChip>
+                  <div key={r.id} className="r">
+                    <Who name={r.full_name || r.email_norm} sub={r.full_name ? r.email_norm : undefined} />
+                    <span className="t">{r.expires_at ? `Access until ${dateLong(r.expires_at)}` : 'No end date'}{batch?.name ? ` · ${batch.name}` : ''}</span>
+                    <span className="end">
+                      <Chip tone={tone}>{word}{r.status === 'claimed' && r.claimed_at ? ` ${dateShort(r.claimed_at)}` : ''}</Chip>
                       {r.status === 'waiting' && (
                         <ConfirmButton action={removeFromList.bind(null, r.id)} label="Remove" name={`Remove ${r.email_norm}`} yes="Yes, remove" question={`Take ${r.email_norm} off the list?`} />
                       )}
                       {r.status === 'expired' && (
-                        <form action={extendEntry.bind(null, r.id)} className="flex flex-wrap items-center justify-end gap-2">
+                        <form action={extendEntry.bind(null, r.id)} className="add-row">
                           <label className="sr-only" htmlFor={`x-${r.id}`}>New end date for {r.email_norm}</label>
-                          <input id={`x-${r.id}`} name="until" type="date" required className={`${inputSm} !w-40`} />
-                          <SubmitButton className="inline-flex min-h-11 items-center t-label !text-primary underline underline-offset-4">Extend</SubmitButton>
+                          <input id={`x-${r.id}`} name="until" type="date" required className="in-t sm" style={{ width: 170 }} />
+                          <SubmitButton className="link">Extend</SubmitButton>
                         </form>
                       )}
-                    </div>
-                  </li>
+                    </span>
+                  </div>
                 )
               })}
-            </ul>
+            </div>
           ) : (
-            <p className="t-body border-t-2 border-fg py-6">{q ? `No one matches “${q}”.` : tab === 'waiting' ? 'No one is waiting. Add emails with the form.' : 'Nothing here yet.'}</p>
+            <p className="empty-row">{q ? `No one matches “${q}”.` : tab === 'waiting' ? 'No one is waiting. Add emails with the form.' : 'Nothing here yet.'}</p>
           )}
 
           {total > PAGE && (
-            <nav aria-label="Pages" className="flex items-center justify-between gap-4 pt-4">
-              <p className="t-small tnum">Showing {(page - 1) * PAGE + 1} to {Math.min(page * PAGE, total)} of {total}</p>
-              <div className="flex gap-3">
-                {page > 1 && <Link href={href({ page: page - 1 })} className={buttonOutline}>Previous</Link>}
-                {page * PAGE < total && <Link href={href({ page: page + 1 })} className={buttonOutline}>Next</Link>}
-              </div>
+            <nav aria-label="Pages" className="acts-row" style={{ justifyContent: 'space-between', paddingTop: 16 }}>
+              <p className="small">Showing {(page - 1) * PAGE + 1} to {Math.min(page * PAGE, total)} of {total}</p>
+              <span className="acts-row">
+                {page > 1 && <Link href={href({ page: page - 1 })} className="btn btn-line sm">Previous</Link>}
+                {page * PAGE < total && <Link href={href({ page: page + 1 })} className="btn btn-line sm">Next</Link>}
+              </span>
             </nav>
           )}
         </section>
 
-        <section aria-labelledby="add-h" className="xl:sticky xl:top-8">
-          <Card>
-            <h2 id="add-h" className="t-section mb-4">Add emails</h2>
-            {courses.data?.length
-              ? <AddForm courses={courses.data.map((c) => ({ id: c.id, label: c.title }))} batches={(batches.data ?? []).map((b) => ({ id: b.id, label: [b.name, one(one(b.batch_courses)?.courses ?? null)?.title].filter(Boolean).join(' · ') }))} />
-              : <p className="t-body">Create a course first, then add emails to it.</p>}
-          </Card>
-        </section>
+        <Card title="Add emails">
+          {courses.data?.length
+            ? <AddForm courses={courses.data.map((c) => ({ id: c.id, label: c.title }))} batches={(batches.data ?? []).map((b) => ({ id: b.id, label: [b.name, one(one(b.batch_courses)?.courses ?? null)?.title].filter(Boolean).join(' · ') }))} />
+            : <p className="tl-empty">Create a course first, then add emails to it.</p>}
+        </Card>
       </div>
     </>
   )

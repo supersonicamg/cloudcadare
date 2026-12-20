@@ -2,7 +2,8 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { z } from 'zod'
 import { can, requireAccess } from '@/lib/dal'
-import { Card, PageHeader } from '../../_components/ui'
+import { Card, PageHeader, Tabs } from '../../_components/ui'
+import { Ico } from '../../_components/icons'
 import { setContent, setStudents } from '../actions'
 import { PickForm, type Pick } from '../pick-form'
 
@@ -73,39 +74,35 @@ export default async function Batch({ params, searchParams }: PageProps<'/[tenan
   return (
     <>
       <PageHeader title={batch.data.name} back={{ href: '/admin/batches', label: 'All batches' }} lead={course.title} />
-      {courses.length > 1 && (
-        <nav aria-label="Course" className="mb-5 flex flex-wrap gap-x-5">
-          {courses.map((c) => <Link key={c.id} href={`/admin/batches/${id}?course=${c.id}`} aria-current={c.id === course.id ? 'page' : undefined} className={`inline-flex min-h-11 items-center t-label ${c.id === course.id ? '!text-fg !font-bold' : '!text-primary underline underline-offset-4'}`}>{c.title}</Link>)}
-        </nav>
-      )}
+      <Tabs label="Course" current={`/admin/batches/${id}?course=${course.id}`} items={courses.map((c) => ({ href: `/admin/batches/${id}?course=${c.id}`, label: c.title }))} />
 
-      <div className="grid gap-5">
+      <div className="stack">
         <Card title={`Students in this batch (${st.inside.length})`} lead="A student is in one batch of a course at a time.">
-          <div className="grid gap-6">
+          <div className="stack">
             {st.inside.length
               ? <PickForm key="in" action={setStudents.bind(null, course.id, null)} items={st.inside} button="Take out of this batch" quiet legend="Students in this batch" />
-              : <p className="t-body">No students yet.</p>}
+              : <p className="tl-empty">No students yet.</p>}
             {st.outside.length > 0 && (
-              <div className="grid gap-3">
-                <h3 className="t-card">Add students</h3>
+              <div className="stack" style={{ gap: 12 }}>
+                <h3 className="h3">Add students</h3>
                 <PickForm key="out" action={setStudents.bind(null, course.id, id)} items={st.outside} button="Add to this batch" legend="Students not in this batch" />
               </div>
             )}
-            <p className="t-small">Someone missing? <Link href="/admin/learner-list" className="!text-primary underline underline-offset-4">Add their email</Link> and choose this batch.</p>
+            <p className="small">Someone missing? <Link href="/admin/learner-list" className="link">Add their email</Link> and choose this batch.</p>
           </div>
         </Card>
 
         {manageContent ? (
           <>
             <Card title={`Class recordings of this batch (${rec.inside.length})`} lead="Only this batch sees these.">
-              <div className="grid gap-6">
-                {loose > 0 && <p role="status" className="rounded-xl bg-tint-2 px-4 py-3 t-label !text-fg">{loose === 1 ? '1 recording has' : `${loose} recordings have`} no batch yet. No student can see {loose === 1 ? 'it' : 'them'}.</p>}
+              <div className="stack">
+                {loose > 0 && <div role="status" className="note-line warn-line"><Ico n="alert" /><span>{loose === 1 ? '1 recording has' : `${loose} recordings have`} no batch yet. No student can see {loose === 1 ? 'it' : 'them'}.</span></div>}
                 {rec.inside.length
                   ? <PickForm key="in" action={setContent.bind(null, course.id, id, false)} items={rec.inside} button="Take out of this batch" quiet legend="Recordings of this batch" />
-                  : <p className="t-body">No recordings yet.</p>}
+                  : <p className="tl-empty">No recordings yet.</p>}
                 {rec.outside.length > 0 && (
-                  <div className="grid gap-3">
-                    <h3 className="t-card">Add recordings</h3>
+                  <div className="stack" style={{ gap: 12 }}>
+                    <h3 className="h3">Add recordings</h3>
                     <PickForm key="out" action={setContent.bind(null, course.id, id, true)} items={rec.outside} button="Add to this batch" legend="Recordings not in this batch" />
                   </div>
                 )}
@@ -113,18 +110,18 @@ export default async function Batch({ params, searchParams }: PageProps<'/[tenan
             </Card>
 
             <Card title="Other lessons and files" lead="Every batch sees these, unless you give one to a batch.">
-              <details>
-                <summary className="min-h-11 cursor-pointer content-center t-label !text-primary">Show lessons and files ({oth.inside.length} only for this batch)</summary>
-                <div className="mt-4 grid gap-6">
+              <details className="disc">
+                <summary><Ico n="down" />Show lessons and files ({oth.inside.length} only for this batch)</summary>
+                <div className="stack" style={{ marginTop: 16 }}>
                   {oth.inside.length > 0 && (
-                    <div className="grid gap-3">
-                      <h3 className="t-card">Only for this batch</h3>
+                    <div className="stack" style={{ gap: 12 }}>
+                      <h3 className="h3">Only for this batch</h3>
                       <PickForm key="in" action={setContent.bind(null, course.id, id, false)} items={oth.inside} button="Share with every batch" quiet legend="Lessons and files of this batch" />
                     </div>
                   )}
                   {oth.outside.length > 0 && (
-                    <div className="grid gap-3">
-                      <h3 className="t-card">Shared or in another batch</h3>
+                    <div className="stack" style={{ gap: 12 }}>
+                      <h3 className="h3">Shared or in another batch</h3>
                       <PickForm key="out" action={setContent.bind(null, course.id, id, true)} items={oth.outside} button="Keep for this batch only" quiet legend="Other lessons and files" />
                     </div>
                   )}
@@ -132,7 +129,7 @@ export default async function Batch({ params, searchParams }: PageProps<'/[tenan
               </details>
             </Card>
           </>
-        ) : <p className="t-body">Recordings are added by people who can edit courses.</p>}
+        ) : <p className="small">Recordings are added by people who can edit courses.</p>}
       </div>
     </>
   )

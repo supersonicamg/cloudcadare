@@ -2,7 +2,7 @@
 
 import { useRef } from 'react'
 import { useKeepForm, type KeepState } from '@/lib/use-keep-form'
-import { buttonOutline, buttonSm } from '@/lib/ui'
+import { Msg } from '../_components/ui'
 
 export interface Pick { value: string; label: string; note?: string }
 
@@ -23,28 +23,28 @@ export function PickForm({ action, items, button, quiet, legend }: {
     for (const b of boxes) b.checked = on
   }
   return (
-    <form ref={form} onSubmit={onSubmit} className="grid gap-3">
-      <fieldset className="min-w-0">
+    <form ref={form} onSubmit={onSubmit} className="stack" style={{ gap: 12 }}>
+      <fieldset style={{ minWidth: 0 }}>
         <legend className="sr-only">{legend}</legend>
-        <ul className="max-h-96 divide-y divide-border overflow-y-auto border-y border-border">
+        <ul className="pick">
           {items.map((i) => (
             <li key={i.value}>
-              <label className="flex min-h-12 cursor-pointer items-start gap-3 py-2.5">
-                <input type="checkbox" name="pick" value={i.value} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-primary)]" />
-                <span className="min-w-0 break-words">
-                  <span className="block t-label !text-fg">{i.label}</span>
-                  {i.note && <span className="block t-small">{i.note}</span>}
+              <label>
+                <input type="checkbox" name="pick" value={i.value} />
+                <span className="break-words" style={{ minWidth: 0 }}>
+                  <b style={{ display: 'block', fontWeight: 600, color: 'var(--ink)' }}>{i.label}</b>
+                  {i.note && <span className="small" style={{ display: 'block' }}>{i.note}</span>}
                 </span>
               </label>
             </li>
           ))}
         </ul>
       </fieldset>
-      {s.error && <p role="alert" className="rounded-xl bg-danger-bg px-4 py-3 t-label !text-danger-ink">{s.error}</p>}
-      {s.saved && <p role="status" className="rounded-xl bg-ok-bg px-4 py-3 t-label !text-ok-ink">{s.message}</p>}
-      <div className="flex flex-wrap items-center gap-4">
-        <button className={quiet ? buttonOutline : buttonSm} disabled={pending} aria-busy={pending}>{pending ? 'Saving…' : button}</button>
-        <button type="button" onClick={tickAll} className="min-h-11 t-label !text-primary underline underline-offset-4">Tick all</button>
+      {s.error && <Msg tone="bad">{s.error}</Msg>}
+      {s.saved && <Msg tone="ok">{s.message}</Msg>}
+      <div className="acts-row">
+        <button className={quiet ? 'btn btn-line sm' : 'btn sm'} disabled={pending} aria-busy={pending}>{pending ? 'Saving…' : button}</button>
+        <button type="button" onClick={tickAll} className="link">Tick all</button>
       </div>
     </form>
   )

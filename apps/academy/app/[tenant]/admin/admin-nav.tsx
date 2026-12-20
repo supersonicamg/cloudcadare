@@ -2,75 +2,62 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState } from 'react'
-import { Icon, type IconName } from '@educore/ui/marks'
+import { useEffect, useRef, useState } from 'react'
+import { Ico } from './_components/icons'
 
-/** `match` lists every page of the place; `badge` is a count that needs attention. */
-export type NavItem = { href: string; label: string; icon: IconName; match?: string[]; badge?: number }
+/** `match` lists every address of the place; `badge` is a count that needs attention. */
+export type NavItem = { href: string; label: string; match: string[]; badge?: number }
 
 const under = (path: string, href: string) => (href === '/admin' ? path === '/admin' : path === href || path.startsWith(`${href}/`))
 
-/** A list beside the page on wide screens, a menu button on narrow ones. Shows where you are. */
-export function AdminNav({ items, brand, who }: { items: NavItem[]; brand: string; who: string }) {
+/** The five links: in the header on wide screens, a row under it on narrow ones. No menu button. */
+export function AdminNav({ items, row = false }: { items: NavItem[]; row?: boolean }) {
   const path = usePathname()
-  const [open, setOpen] = useState(false)
-  const current = items.find((i) => (i.match ?? [i.href]).some((href) => under(path, href)))
+  return (
+    <nav className={row ? 'linkrow' : 'nav'} aria-label="Admin">
+      {items.map((i) => (
+        <Link key={i.label} href={i.href} aria-current={i.match.some((m) => under(path, m)) ? 'page' : undefined}>
+          {i.label}
+          {i.badge ? <span className="cnt">{i.badge > 99 ? '99+' : i.badge}<span className="sr-only"> waiting</span></span> : null}
+        </Link>
+      ))}
+    </nav>
+  )
+}
 
-  const links = (
-    <ul className="grid gap-1">
-      {items.map((i) => {
-        const on = i === current
-        return (
-          <li key={i.label}>
-            <Link href={i.href} onClick={() => setOpen(false)} aria-current={on ? 'page' : undefined}
-              className={`flex min-h-12 items-center gap-3 rounded-xl px-3.5 text-[16px] font-semibold ${on ? 'bg-primary text-primary-fg' : 'text-fg hover:bg-muted'}`}>
-              <Icon name={i.icon} className={`h-[22px] w-[22px] shrink-0 ${on ? '' : 'text-primary'}`} />
-              <span className="min-w-0 flex-1">{i.label}</span>
-              {i.badge ? (
-                <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-accent px-2 py-0.5 text-[13px] font-bold tabular-nums text-fg">
-                  {i.badge > 99 ? '99+' : i.badge}<span className="sr-only"> waiting</span>
-                </span>
-              ) : null}
-            </Link>
-          </li>
-        )
-      })}
-    </ul>
-  )
-  const site = (
-    <Link href="/" className="flex min-h-12 items-center gap-3 rounded-xl px-3.5 text-[15px] font-semibold text-primary hover:bg-muted">
-      <Icon name="link" className="h-5 w-5" /> Open my website
-    </Link>
-  )
+export function AvatarMenu({ name, email, initials }: { name: string; email?: string; initials: string }) {
+  // Open for the page it was opened on, so any navigation closes it.
+  const path = usePathname()
+  const [openAt, setOpenAt] = useState<string | null>(null)
+  const open = openAt === path
+  const root = useRef<HTMLDivElement>(null)
+  const button = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const down = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) setOpenAt(null) }
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpenAt(null); button.current?.focus() } }
+    document.addEventListener('pointerdown', down)
+    document.addEventListener('keydown', key)
+    return () => { document.removeEventListener('pointerdown', down); document.removeEventListener('keydown', key) }
+  }, [open])
 
   return (
-    <>
-      <div className="sticky top-0 z-20 border-b border-border bg-white lg:hidden">
-        <div className="flex h-16 items-center justify-between gap-3 px-4">
-          <span className="min-w-0 truncate text-lg font-bold tracking-tight">{brand}</span>
-          <button type="button" aria-expanded={open} aria-controls="admin-menu" onClick={() => setOpen((v) => !v)}
-            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-[10px] border-2 border-fg px-4 text-[15px] font-semibold">
-            {open ? 'Close' : 'Menu'}
-          </button>
+    <div ref={root}>
+      <button ref={button} type="button" className="me" aria-expanded={open} aria-haspopup="true" onClick={() => setOpenAt(open ? null : path)}>
+        <span className="av" aria-hidden="true">{initials}</span>
+        <b>{name.split(/\s+/)[0]}</b>
+        <Ico n="down" />
+        <span className="sr-only">Account menu</span>
+      </button>
+      {open && (
+        <div className="menu">
+          <div className="who"><span className="av" aria-hidden="true">{initials}</span><div><b>{name}</b>{email && <span>{email}</span>}</div></div>
+          <Link href="/admin/security"><Ico n="shield" />My security</Link>
+          <Link href="/"><Ico n="ext" />Open my website</Link>
+          <hr />
+          <form action="/logout" method="post"><button type="submit" className="item"><Ico n="out" />Log out</button></form>
         </div>
-        {open && (
-          <nav id="admin-menu" aria-label="Admin" className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-border px-3 py-3">
-            {links}
-            <div className="mt-3 border-t border-border pt-3">{site}</div>
-          </nav>
-        )}
-      </div>
-
-      <aside className="sticky top-0 hidden h-screen w-72 shrink-0 flex-col overflow-y-auto border-r border-border bg-white px-4 py-6 lg:flex">
-        <Link href="/admin" className="mb-6 block px-3.5 text-[22px] font-extrabold leading-tight tracking-tight">
-          {brand}<span className="block text-sm font-medium text-mute">Admin</span>
-        </Link>
-        <nav aria-label="Admin">{links}</nav>
-        <div className="mt-auto border-t border-border pt-4">
-          <p className="px-3.5 pb-1 text-sm text-mute">Signed in as <span className="font-semibold text-fg">{who}</span></p>
-          {site}
-        </div>
-      </aside>
-    </>
+      )}
+    </div>
   )
 }

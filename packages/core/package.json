@@ -16,7 +16,8 @@
     "./media/upload": "./src/media/upload.ts",
     "./commerce": "./src/commerce/index.ts",
     "./commerce/upi": "./src/commerce/upi.ts",
-    "./notifications": "./src/notifications/index.ts"
+    "./notifications": "./src/notifications/index.ts",
+    "./reports": "./src/reports/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

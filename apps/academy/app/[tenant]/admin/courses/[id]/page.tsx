@@ -5,11 +5,14 @@ import { recordingsConfig, recordingsTarget, videoServerFromEnv, videoUploadDirF
 import { isEnabled } from '@educore/features'
 import { can, holds, requireAccess, type Access } from '@/lib/dal'
 import { money } from '@/lib/money'
-import { buttonSm, chipClass, statusTone } from '@/lib/ui'
-import { Card, PageHeader, Tabs } from '../../_components/ui'
+import { batchOfLessons, loadEnrolments, loadProgress, studentRights, topicCounts } from '@/lib/admin-students'
+import { Card, Chip, PageHeader, Tabs } from '../../_components/ui'
+import { Ico } from '../../_components/icons'
+import { VideoUploader } from '../../_components/video-uploader'
+import { AddVideos } from '../add-videos'
 import { ConfirmButton } from '../../_components/confirm'
 import { stopSelling } from '../actions'
-import { EditCourseForm, PriceForm } from '../forms'
+import { EditCourseForm, PriceForm, type Head } from '../forms'
 import { RecordingsPanel } from '../recordings-panel'
 import { contentsLine, type ItemKind } from '@/lib/topic-items'
 import { Glance, type Sale } from './glance'
@@ -17,7 +20,7 @@ import { Outline, lacksContent, type LessonRow, type SectionRow } from './outlin
 
 export const metadata = { title: 'Course' }
 
-const STATUS: Record<string, string> = { draft: 'Draft', review: 'In review', published: 'Published', archived: 'Archived' }
+const STATUS: Record<string, string> = { draft: 'Only your team can see it', review: 'In review', published: 'On the website', archived: 'Archived' }
 
 async function loadSale(a: Access, courseId: string): Promise<Sale | null> {
   const { data: items } = await a.db.from('product_items').select('product_id').eq('course_id', courseId)
@@ -47,13 +50,13 @@ export default async function EditCourse({ params, searchParams }: PageProps<'/[
   // Months only: the "parts" a course used to have inside a month are kept in the database but hidden (plan/18).
   const [secs, lessonData, sale] = await Promise.all([
     a.db.from('course_sections').select('id, label, title, position, is_published').eq('course_id', id).is('parent_id', null).is('deleted_at', null).order('position'),
-    a.db.from('lessons').select('id, section_id, title, type, duration_seconds, is_preview, media_asset_id, external_url, written:body->>format, is_published, needs_look, batch_id')
+    a.db.from('lessons').select('id, section_id, title, type, duration_seconds, is_preview, media_asset_id, external_url, written:body->>format, is_published, needs_look')
       .eq('course_id', id).is('deleted_at', null).order('position'),
     commerceOn ? loadSale(a, id) : Promise.resolve(null),
   ])
   const sections: SectionRow[] = secs.data ?? []
   const lessonIds = (lessonData.data ?? []).map((l) => l.id)
-  const resData = lessonIds.length ? await a.db.from('lesson_resources').select('lesson_id, kind, batch_id').in('lesson_id', lessonIds).is('deleted_at', null) : { data: [] as { lesson_id: string; kind: string; batch_id: string | null }[] }
+  const resData = lessonIds.length ? await a.db.from('lesson_resources').select('id, lesson_id, kind').in('lesson_id', lessonIds).is('deleted_at', null) : { data: [] as { id: string; lesson_id: string; kind: string }[] }
   const kinds = new Map<string, Partial<Record<ItemKind, number>>>()
   for (const r of resData.data ?? []) { const m = kinds.get(r.lesson_id) ?? {}; m[r.kind as ItemKind] = (m[r.kind as ItemKind] ?? 0) + 1; kinds.set(r.lesson_id, m) }
   const sectionIds = new Set(sections.map((s) => s.id))
@@ -64,93 +67,129 @@ export default async function EditCourse({ params, searchParams }: PageProps<'/[
   // Once a course has batches, a class recording with no batch is shown to no student: say so.
   const links = isEnabled(a.bundle.features, 'cohort.batches') ? await a.db.from('batch_courses').select('batches(id, name)').eq('course_id', id) : { data: [] }
   const batches = (links.data ?? []).flatMap((l) => (Array.isArray(l.batches) ? l.batches : l.batches ? [l.batches] : []))
-  const inBatch = new Set((lessonData.data ?? []).filter((l) => l.batch_id).map((l) => l.id))
+  // Batch columns arrive with migration 40, so they are only read when the academy uses batches.
+  const inBatch = batches.length ? await batchOfLessons(a, [id]) : new Map<string, string>()
+  const recordingBatch = batches.length && lessonIds.length
+    ? await a.db.from('lesson_resources').select('id, batch_id').in('lesson_id', lessonIds).eq('kind', 'recording').is('deleted_at', null)
+    : { data: [] as { id: string; batch_id: string | null }[] }
   const noBatch = !batches.length ? 0
-    : (lessonData.data ?? []).filter((l) => l.type === 'live' && !l.batch_id).length
-      + (resData.data ?? []).filter((r) => r.kind === 'recording' && !r.batch_id && !inBatch.has(r.lesson_id)).length
+    : (lessonData.data ?? []).filter((l) => l.type === 'live' && !inBatch.has(l.id)).length
+      + (recordingBatch.data ?? []).filter((r) => !r.batch_id && !inBatch.has((resData.data ?? []).find((x) => x.id === r.id)?.lesson_id ?? '')).length
   const recordings = recordingsConfig()
   const showRecordings = recordings?.academy === a.bundle.tenant.slug && manage && can(a, 'content.upload') && isEnabled(a.bundle.features, 'content.video')
   const lessons: LessonRow[] = (lessonData.data ?? []).filter((l) => sectionIds.has(l.section_id)).map((l) => ({ ...l, contents: contentsLine(kinds.get(l.id)), preparing: preparing.has(l.media_asset_id ?? '') }))
   const mode = tab === 'lessons' ? (query.show === 'empty' ? 'empty' : query.show === 'look' ? 'look' : null) : null
   const onlyEmpty = mode === 'empty'
 
+  const enrolments = studentRights(a).progress ? (await loadEnrolments(a)).filter((e) => e.courseId === id) : null
+  const students = enrolments ? new Set(enrolments.map((e) => e.memberId)).size : null
+  const shownSections = new Set(sections.filter((s) => s.is_published).map((s) => s.id))
+  const stats = enrolments?.length && tab === 'lessons'
+    ? topicCounts(
+      lessons.filter((l) => l.is_published && shownSections.has(l.section_id)).map((l) => ({
+        id: l.id, title: l.title, courseId: id, sectionId: l.section_id, batchId: inBatch.get(l.id) ?? null, seconds: l.duration_seconds, type: l.type,
+      })),
+      enrolments, await loadProgress(a, { courseIds: [id] }))
+    : null
+
+  const lead = (
+    <span className="page-sub">
+      <Chip tone={published ? 'ok' : 'quiet'} dot>{STATUS[course.status] ?? course.status}</Chip>
+      <span>{sections.length === 1 ? '1 month' : `${sections.length} months`} · {lessons.length === 1 ? '1 topic' : `${lessons.length} topics`}</span>
+    </span>
+  )
+  const tabs = (
+    <Tabs label="Course" current={tab === 'lessons' ? base : `${base}?tab=${tab}`} items={[
+      { href: base, label: 'Topics' },
+      ...(manage ? [{ href: `${base}?tab=details`, label: 'Details' }] : []),
+      ...(commerceOn ? [{ href: `${base}?tab=price`, label: 'Price' }] : []),
+    ]} />
+  )
+  const crumbs = [{ label: 'Courses', href: '/admin/courses' }, { label: course.title }]
+  const head = { title: course.title, crumbs, lead, tabs }
+  const uploads = canUpload && sections.length > 0
+
+  if (tab === 'details') {
+    return (
+      <EditCourseForm id={id} head={head} v={{
+        title: course.title, subtitle: course.subtitle, summary: course.summary, level: course.level, deliveryMode: course.delivery_mode,
+        estimatedMinutes: course.estimated_minutes, outcomes: course.outcomes, requirements: course.requirements,
+        openEnrolment: ((course.settings ?? {}) as { enrolment?: string }).enrolment === 'open',
+        sequential: ((course.settings ?? {}) as { sequential?: boolean }).sequential === true,
+        certificate: isEnabled(a.bundle.features, 'learning.certificates') ? ((course.settings ?? {}) as { certificate?: boolean }).certificate !== false : null,
+      }} />
+    )
+  }
+  if (tab === 'price') return <Price id={id} a={a} sale={sale} head={head} />
+
   return (
     <>
-      <PageHeader title={course.title} back={{ href: '/admin/courses', label: 'All courses' }}
-        lead={<span className={chipClass(statusTone[course.status as keyof typeof statusTone] ?? 'quiet')}>{STATUS[course.status] ?? course.status}</span>} />
+      <PageHeader title={course.title} crumbs={crumbs} lead={lead}>
+        {uploads && !mode && <a className={published || !can(a, 'course.publish') ? 'btn' : 'btn btn-line'} href="#add-videos"><Ico n="up" />Upload videos</a>}
+      </PageHeader>
+      {tabs}
 
-      <Tabs label="Course" current={tab === 'lessons' ? base : `${base}?tab=${tab}`} items={[
-        { href: base, label: 'Topics' },
-        ...(manage ? [{ href: `${base}?tab=details`, label: 'Course details' }] : []),
-        ...(commerceOn ? [{ href: `${base}?tab=price`, label: 'Price' }] : []),
-      ]} />
-
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        {/* First in the page so that on a phone the status and Publish come before the long list; on a wide screen it sits to the right. */}
-        <div className="lg:col-start-2 lg:row-start-1 lg:self-stretch">
-          <Glance id={id} slug={course.slug} published={published} canPublish={can(a, 'course.publish')} manage={manage} commerceOn={commerceOn} sale={sale}
-            base={base} filtered={onlyEmpty}
-            stats={{ lessons: lessons.length, ready: lessons.filter((l) => !lacksContent(l)).length, seconds: lessons.reduce((n, l) => n + (l.duration_seconds ?? 0), 0) }}
-            months={sections.map((s) => {
-              const own = lessons.filter((l) => l.section_id === s.id)
-              return { id: s.id, title: s.title, lessons: own.length, need: own.filter(lacksContent).length }
-            })} />
-        </div>
-
-        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
-          {tab === 'details' && (
-            <Card title="About this course" lead="Shown to people before they join.">
-              <EditCourseForm id={id} v={{
-                title: course.title, subtitle: course.subtitle, summary: course.summary, level: course.level, deliveryMode: course.delivery_mode,
-                estimatedMinutes: course.estimated_minutes, outcomes: course.outcomes, requirements: course.requirements,
-                openEnrolment: ((course.settings ?? {}) as { enrolment?: string }).enrolment === 'open',
-                sequential: ((course.settings ?? {}) as { sequential?: boolean }).sequential === true,
-                certificate: isEnabled(a.bundle.features, 'learning.certificates') ? ((course.settings ?? {}) as { certificate?: boolean }).certificate !== false : null,
-              }} />
-            </Card>
-          )}
-          {tab === 'price' && <Price id={id} a={a} sale={sale} />}
-          {tab === 'lessons' && (
-            <div className="grid gap-5">
-              {noBatch > 0 && (
-                <p role="status" className="rounded-2xl bg-tint-2 px-4 py-3 t-label !text-fg">
-                  {noBatch === 1 ? '1 class recording has no batch' : `${noBatch} class recordings have no batch`}, so no student can see {noBatch === 1 ? 'it' : 'them'}.{' '}
-                  <Link href="/admin/batches" className="!text-primary underline underline-offset-4">Choose a batch</Link>
-                </p>
-              )}
-              {showRecordings && !mode && (
-                <RecordingsPanel courseId={id} missing={recordings!.missing} target={recordingsTarget(course.settings)} batches={batches}
-                  months={sections.map((s) => ({ id: s.id, name: s.label ? `${s.label}: ${s.title}` : s.title }))} />
-              )}
-              <Outline courseId={id} a={a} sections={sections} lessons={lessons} manage={manage} canUpload={canUpload} mode={mode} base={base} />
+      <div className="cols c2">
+        <div className="stack">
+          {noBatch > 0 && (
+            <div role="status" className="note-line warn-line">
+              <Ico n="alert" />
+              <span>
+                {noBatch === 1 ? '1 class recording has no batch' : `${noBatch} class recordings have no batch`}, so no student can see {noBatch === 1 ? 'it' : 'them'}.{' '}
+                <Link href="/admin/batches" className="link">Choose a batch</Link>
+              </span>
             </div>
           )}
+          {showRecordings && !mode && (
+            <RecordingsPanel courseId={id} missing={recordings!.missing} target={recordingsTarget(course.settings)} batches={batches}
+              months={sections.map((s) => ({ id: s.id, name: s.label ? `${s.label}: ${s.title}` : s.title }))} />
+          )}
+          <Outline courseId={id} a={a} sections={sections} lessons={lessons} manage={manage} mode={mode} base={base} stats={stats} />
         </div>
+
+        <Glance id={id} slug={course.slug} published={published} canPublish={can(a, 'course.publish')} manage={manage} commerceOn={commerceOn} sale={sale}
+          base={base} filtered={onlyEmpty} students={students}
+          certificate={isEnabled(a.bundle.features, 'learning.certificates') ? ((course.settings ?? {}) as { certificate?: boolean }).certificate !== false : null}
+          stats={{ lessons: lessons.length, ready: lessons.filter((l) => !lacksContent(l)).length, seconds: lessons.reduce((n, l) => n + (l.duration_seconds ?? 0), 0) }}
+          months={sections.map((s) => {
+            const own = lessons.filter((l) => l.section_id === s.id)
+            return { id: s.id, title: s.title, lessons: own.length, need: own.filter(lacksContent).length }
+          })}>
+          {uploads && (
+            <Card id="add-videos" title="Add videos">
+              <AddVideos months={sections.map((s) => ({
+                id: s.id, name: s.label && s.label !== s.title ? `${s.label}: ${s.title}` : s.title,
+                box: <VideoUploader courseId={id} to={{ sectionId: s.id }} />,
+              }))} />
+            </Card>
+          )}
+          {manage && !canUpload && sections.length > 0 && (
+            <p className="small">Uploading many videos at once is not set up for this academy. Add a topic, then open it to add its video.</p>
+          )}
+        </Glance>
       </div>
     </>
   )
 }
 
-function Price({ id, a, sale }: { id: string; a: Access; sale: Sale | null }) {
+function Price({ id, a, sale, head }: { id: string; a: Access; sale: Sale | null; head: Head }) {
   const selling = sale?.status === 'published'
+  const title = selling ? 'This course is on sale' : 'This course is not on sale'
+  const lead = selling ? 'Students pay this price to join.' : 'Set a price to start selling. Until then, students join only if you give them access, or if free joining is on in Details.'
+  if (!can(a, 'price.manage')) {
+    return (
+      <>
+        <PageHeader title={head.title} crumbs={head.crumbs} lead={head.lead} />
+        {head.tabs}
+        <Card title={title} lead={lead} className="narrow">
+          <Link href={`/admin/mfa?next=${encodeURIComponent(`/admin/courses/${id}?tab=price`)}`} className="btn">Enter your security code to change the price</Link>
+        </Card>
+      </>
+    )
+  }
   return (
-    <Card title={selling ? 'This course is on sale' : 'This course is not on sale'}
-      lead={selling ? 'Students pay this price to join.' : 'Set a price to start selling. Until then, students join only if you give them access, or if free joining is on in Course details.'}>
-      {can(a, 'price.manage') ? (
-        <>
-          {selling && sale?.price !== null && sale && (
-            <p className="mb-5 flex items-baseline gap-3">
-              <span className="t-num">{money(sale.price!)}</span>
-              {sale.compareAt ? <s className="t-body">{money(sale.compareAt)}</s> : null}
-              <span className="t-small">{sale.gst ? 'includes 18% GST' : 'GST not included'}</span>
-            </p>
-          )}
-          <PriceForm courseId={id} price={sale?.price ?? null} compareAt={sale?.compareAt ?? null} gst={sale?.gst ?? true} selling={Boolean(selling)} />
-          {selling && <div className="mt-5 border-t border-border pt-4"><ConfirmButton action={stopSelling.bind(null, id)} label="Stop selling" yes="Yes, stop selling" question="Stop selling this course? Students who already joined keep their access." /></div>}
-        </>
-      ) : (
-        <Link href={`/admin/mfa?next=${encodeURIComponent(`/admin/courses/${id}?tab=price`)}`} className={buttonSm}>Enter your security code to change the price</Link>
-      )}
-    </Card>
+    <PriceForm courseId={id} head={head} title={title} lead={lead} price={sale?.price ?? null} compareAt={sale?.compareAt ?? null} gst={sale?.gst ?? true} selling={Boolean(selling)}
+      now={selling && sale && sale.price !== null ? `${money(sale.price)}${sale.compareAt ? `, crossed out ${money(sale.compareAt)}` : ''}, ${sale.gst ? '18% GST included' : 'GST not included'}` : null}
+      stop={selling ? <ConfirmButton action={stopSelling.bind(null, id)} label="Stop selling" yes="Yes, stop selling" question="Stop selling this course? Students who already joined keep their access." /> : null} />
   )
 }

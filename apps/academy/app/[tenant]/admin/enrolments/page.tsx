@@ -1,10 +1,10 @@
 import Link from 'next/link'
 import { requireAccess } from '@/lib/dal'
 import { dateShort } from '@/lib/format'
-import { buttonOutline, inputSm } from '@/lib/ui'
-import { Card, Empty, PageHeader, Tabs } from '../_components/ui'
+import { Card, Empty, Who } from '../_components/ui'
+import { Ico } from '../_components/icons'
 import { ConfirmButton } from '../_components/confirm'
-import { studentPages } from '../_components/sections'
+import { StudentsHeader } from '../_components/students-header'
 import { revokeAccess } from './actions'
 import { GrantForm } from './grant-form'
 
@@ -29,41 +29,43 @@ export default async function Enrolments({ searchParams }: PageProps<'/[tenant]/
 
   return (
     <>
-      <PageHeader title="Students" lead="Open a course for a student, or take access away." />
-      <Tabs label="Students" current="/admin/enrolments" items={studentPages(a)} />
+      <StudentsHeader a={a} current="/admin/enrolments" />
 
-      <div className="grid gap-5">
+      <div className="stack">
         <Card title="Give a student access" lead="For someone who has already signed up on your website.">
-          {courses.data?.length ? <GrantForm courses={courses.data} /> : <p className="t-body">Create a course first.</p>}
-          <p className="mt-3 t-label">Not signed up yet? <Link href="/admin/learner-list" className="!text-primary underline underline-offset-4">Approve their email in advance</Link>.</p>
+          {courses.data?.length ? <GrantForm courses={courses.data} /> : <p className="tl-empty">Create a course first.</p>}
+          <p className="small" style={{ marginTop: 12 }}>Not signed up yet? <Link href="/admin/learner-list" className="link">Approve their email in advance</Link></p>
         </Card>
 
         <Card title="Students with access">
-          <form action="/admin/enrolments" role="search" className="mb-4 flex flex-wrap gap-3">
-            <label htmlFor="q" className="sr-only">Search by name or email</label>
-            <input id="q" name="q" defaultValue={q} placeholder="Search by name or email" className={`${inputSm} max-w-sm`} />
-            <button className={buttonOutline}>Search</button>
-            {q && <Link href="/admin/enrolments" className="inline-flex min-h-11 items-center t-label !text-primary underline underline-offset-4">Show everyone</Link>}
+          <form action="/admin/enrolments" role="search" className="filters">
+            <label className="find">
+              <Ico n="search" />
+              <span className="sr-only">Search by name or email</span>
+              <input name="q" defaultValue={q} placeholder="Search by name or email" />
+            </label>
+            <button className="btn btn-line sm">Search</button>
+            {q && <Link href="/admin/enrolments" className="link">Show everyone</Link>}
           </form>
           {rows.data?.length ? (
-            <ul className="divide-y divide-border border-y border-border">
+            <div className="rows" style={{ '--cols': 'minmax(0,1.3fr) minmax(0,1.4fr) auto' } as React.CSSProperties}>
               {rows.data.map((e) => {
                 const m = one(e.tenant_members), c = one(e.courses)
+                const name = m?.display_name || m?.email?.toString() || 'this student'
                 return (
-                  <li key={e.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3.5">
-                    <div className="min-w-0 flex-1 basis-60">
-                      <p className="t-card !text-[17px] break-words">{m?.display_name}</p>
-                      <p className="break-all t-small">{m?.email}</p>
-                      <p className="t-small">{c?.title} · {e.status === 'completed' ? 'Finished' : `${Math.round(Number(e.progress_pct))}% done`} · {SOURCE[e.source] ?? e.source}{e.started_at ? ` · since ${dateShort(e.started_at)}` : ''}</p>
-                    </div>
-                    <ConfirmButton action={revokeAccess.bind(null, e.id)} label="Remove access" name={`Remove access for ${m?.display_name ?? 'this student'}`}
-                      yes="Yes, remove access" question={`Stop ${m?.display_name ?? 'this student'} from opening ${c?.title ?? 'this course'}?`} />
-                  </li>
+                  <div key={e.id} className="r">
+                    <Who name={name} sub={m?.email?.toString()} />
+                    <span className="t">{c?.title} · {e.status === 'completed' ? 'Finished' : `${Math.round(Number(e.progress_pct))}% done`} · {SOURCE[e.source] ?? e.source}{e.started_at ? ` · since ${dateShort(e.started_at)}` : ''}</span>
+                    <span className="end">
+                      <ConfirmButton action={revokeAccess.bind(null, e.id)} label="Remove access" name={`Remove access for ${name}`}
+                        yes="Yes, remove access" question={`Stop ${name} from opening ${c?.title ?? 'this course'}?`} />
+                    </span>
+                  </div>
                 )
               })}
-            </ul>
+            </div>
           ) : <Empty icon="user" title={q ? `No one matches “${q}”` : 'No students yet'}>{!q && 'Students appear here when they pay, join free or you give them access.'}</Empty>}
-          {(rows.data?.length ?? 0) === 100 && <p className="mt-3 t-small">Showing the newest 100. Search to find someone older.</p>}
+          {(rows.data?.length ?? 0) === 100 && <p className="small" style={{ marginTop: 12 }}>Showing the newest 100. Search to find someone older.</p>}
         </Card>
       </div>
     </>

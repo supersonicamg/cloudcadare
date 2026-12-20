@@ -2,15 +2,14 @@
 
 import { useActionState, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Icon } from '@educore/ui/marks'
 import { checkFile, extOf, humanSize, uploadRule, type UploadType } from '@educore/core/media/files'
-import { buttonOutline, buttonSm, input, inputSm } from '@/lib/ui'
-import { Field } from '../_components/ui'
+import { Field, Msg } from '../_components/ui'
+import { Ico } from '../_components/icons'
 import { addResource, attachTopic, finishResourceUpload, prepareResourceUpload, pullIntoTopic, saveResource, type FormState } from './resource-actions'
 
 function Status({ s, done = 'Saved.' }: { s: FormState; done?: string }) {
-  if (s.error) return <p role="alert" className="rounded-xl bg-danger-bg px-4 py-3 t-label !text-danger-ink">{s.error}</p>
-  if (s.saved) return <p role="status" className="rounded-xl bg-ok-bg px-4 py-3 t-label !text-ok-ink">{done}</p>
+  if (s.error) return <Msg tone="bad">{s.error}</Msg>
+  if (s.saved) return <Msg tone="ok">{done}</Msg>
   return null
 }
 
@@ -32,27 +31,27 @@ export function AddMaterialForm({ courseId, topicId }: { courseId: string; topic
   const wantsText = kind === 'article' || kind === 'lab'
   const wantsUrl = kind !== 'article'
   return (
-    <form ref={formRef} action={action} className="grid gap-4">
-      <div className="grid gap-3 sm:grid-cols-[16rem_1fr]">
+    <form ref={formRef} action={action} className="form">
+      <div className="f2">
         <Field id="m-kind" label="What is it?">
-          <select id="m-kind" name="kind" className={inputSm} value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}>
+          <select id="m-kind" name="kind" className="in-t sm" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}>
             {KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         </Field>
-        <Field id="m-title" label="Name"><input id="m-title" name="title" required minLength={2} maxLength={160} className={inputSm} autoComplete="off" /></Field>
+        <Field id="m-title" label="Name"><input id="m-title" name="title" required minLength={2} maxLength={160} className="in-t sm" autoComplete="off" /></Field>
       </div>
       {wantsText && (
         <Field id="m-text" label={kind === 'lab' ? 'Instructions' : 'The reading'} hint="Start a heading with ##. Wrap words in ** to make them bold." optional={kind === 'lab'}>
-          <textarea id="m-text" name="text" rows={kind === 'article' ? 8 : 5} className={input} />
+          <textarea id="m-text" name="text" rows={kind === 'article' ? 8 : 5} className="in-t area" />
         </Field>
       )}
       {wantsUrl && (
         <Field id="m-url" label={kind === 'recording' ? 'Microsoft Teams link' : 'Web address'} hint="Starts with https://" optional={kind === 'lab'}>
-          <input id="m-url" name="external_url" type="url" placeholder="https://" className={inputSm} />
+          <input id="m-url" name="external_url" type="url" placeholder="https://" className="in-t sm" />
         </Field>
       )}
       <Status s={s} done="Added to the topic." />
-      <div><button className={buttonSm} disabled={pending} aria-busy={pending}>{pending ? 'Adding…' : 'Add to the topic'}</button></div>
+      <div><button className="btn btn-line sm" disabled={pending} aria-busy={pending}>{pending ? 'Adding…' : 'Add to the topic'}</button></div>
     </form>
   )
 }
@@ -66,17 +65,17 @@ export function EditMaterialForm({ courseId, topicId, r }: {
   const hasText = r.kind === 'article' || r.kind === 'lab'
   const hasUrl = r.kind === 'link' || r.kind === 'lab' || (r.kind === 'recording' && r.externalUrl !== '')
   return (
-    <form action={action} className="grid gap-4 p-4">
-      <Field id={`t-${r.id}`} label="Name"><input id={`t-${r.id}`} name="title" defaultValue={r.title} required minLength={2} maxLength={160} className={inputSm} /></Field>
-      {hasText && <Field id={`x-${r.id}`} label="Text"><textarea id={`x-${r.id}`} name="text" rows={8} defaultValue={r.text} className={input} /></Field>}
-      {hasUrl && <Field id={`u-${r.id}`} label="Web address" optional={r.kind === 'lab'}><input id={`u-${r.id}`} name="external_url" type="url" defaultValue={r.externalUrl} className={inputSm} /></Field>}
+    <form action={action} className="form pn-nest">
+      <Field id={`t-${r.id}`} label="Name"><input id={`t-${r.id}`} name="title" defaultValue={r.title} required minLength={2} maxLength={160} className="in-t sm" /></Field>
+      {hasText && <Field id={`x-${r.id}`} label="Text"><textarea id={`x-${r.id}`} name="text" rows={8} defaultValue={r.text} className="in-t area" /></Field>}
+      {hasUrl && <Field id={`u-${r.id}`} label="Web address" optional={r.kind === 'lab'}><input id={`u-${r.id}`} name="external_url" type="url" defaultValue={r.externalUrl} className="in-t sm" /></Field>}
       {r.kind === 'download' && (
-        <label className="flex min-h-11 items-center gap-3 t-label !text-fg">
-          <input type="checkbox" name="allow_download" defaultChecked={r.allowDownload} className="h-5 w-5" /> Students may download this file
+        <label className="chk">
+          <input type="checkbox" name="allow_download" defaultChecked={r.allowDownload} /> <span>Students may download this file</span>
         </label>
       )}
       <Status s={s} />
-      <div><button className={buttonSm} disabled={pending} aria-busy={pending}>{pending ? 'Saving…' : 'Save'}</button></div>
+      <div><button className="btn sm" disabled={pending} aria-busy={pending}>{pending ? 'Saving…' : 'Save'}</button></div>
     </form>
   )
 }
@@ -165,25 +164,25 @@ export function ResourceUploader({ courseId, topicId }: { courseId: string; topi
 
   const pdf = uploadRule('pdf')
   return (
-    <div className="grid gap-3" onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
+    <div className="stack" style={{ gap: 12 }} onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); setOver(false); choose(e.dataTransfer.files) }}>
-      <div className={`grid justify-items-center gap-3 rounded-2xl border-2 border-dashed px-5 py-8 text-center ${over ? 'border-primary bg-primary/10' : 'border-field bg-white'}`}>
-        <span className="grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary"><Icon name="doc" className="h-6 w-6" /></span>
-        <p className="t-card">Drop PDFs, pictures or files here</p>
-        <button type="button" className={buttonSm} onClick={() => input.current?.click()}>Choose files</button>
-        <p className="t-small">PDFs up to {Math.round(pdf.maxBytes / 1024 / 1024)} MB. Pictures (PNG, JPG), Word, Excel, PowerPoint, ZIP and text files are fine too. Up to {MAX_FILES} at a time.</p>
+      <div className={`drop${over ? ' over' : ''}`}>
+        <Ico n="up" />
+        <span><b>Drop PDFs, pictures or files here</b> or</span>
+        <button type="button" className="btn btn-line sm" onClick={() => input.current?.click()}>Choose files</button>
       </div>
+      <p className="small">PDFs up to {Math.round(pdf.maxBytes / 1024 / 1024)} MB. Pictures (PNG, JPG), Word, Excel, PowerPoint, ZIP and text files are fine too. Up to {MAX_FILES} at a time.</p>
       <input ref={input} type="file" multiple className="sr-only" tabIndex={-1} aria-label="Files to upload" onChange={(e) => choose(e.target.files)} />
-      {problem && <p role="alert" className="rounded-xl bg-danger-bg px-4 py-3 t-label !text-danger-ink">{problem}</p>}
+      {problem && <Msg tone="bad">{problem}</Msg>}
       {items.length > 0 && (
-        <ul className="grid gap-2" aria-label="Uploads">
+        <ul className="stack" style={{ gap: 10 }} aria-label="Uploads">
           {items.map((i) => (
-            <li key={i.key} className="grid gap-1.5 rounded-xl bg-muted px-4 py-3">
-              <p className="break-all t-label !text-fg">{i.file.name} <span className="t-small">({humanSize(i.file.size)})</span></p>
-              <div role="progressbar" aria-label={`Uploading ${i.file.name}`} aria-valuenow={i.percent} aria-valuemin={0} aria-valuemax={100} className="h-2 overflow-hidden rounded-full bg-white">
-                <div className={`h-full rounded-full ${i.state === 'failed' ? 'bg-danger' : 'bg-primary'}`} style={{ width: `${i.state === 'failed' ? 100 : i.percent}%` }} />
+            <li key={i.key} className="upload">
+              <div className="upload-h"><b className="break-all">{i.file.name}</b><span className="small">{humanSize(i.file.size)}</span></div>
+              <div role="progressbar" aria-label={`Uploading ${i.file.name}`} aria-valuenow={i.percent} aria-valuemin={0} aria-valuemax={100} className="bar">
+                <i style={{ width: `${i.state === 'failed' ? 100 : i.percent}%`, ...(i.state === 'failed' ? { background: 'var(--warn)' } : null) }} />
               </div>
-              <p className={`t-small ${i.state === 'failed' ? '!text-danger-ink' : ''}`} role={i.state === 'failed' ? 'alert' : undefined}>
+              <p className="small" style={i.state === 'failed' ? { color: 'var(--warn)' } : undefined} role={i.state === 'failed' ? 'alert' : undefined}>
                 {i.state === 'waiting' ? 'Waiting' : i.state === 'sending' ? `${i.percent}%` : i.state === 'done' ? 'Added to the topic' : i.error}
               </p>
             </li>
@@ -208,14 +207,14 @@ export function AttachForm({ courseId, lessonId, topics }: { courseId: string; l
   }, {})
   if (!topics.length) return null
   return (
-    <form action={action} className="flex flex-wrap items-center gap-2">
+    <form action={action} className="add-row">
       <label className="sr-only" htmlFor={`att-${lessonId}`}>Move this into a topic</label>
-      <select id={`att-${lessonId}`} name="topic" required defaultValue="" className={`${inputSm} max-w-64`}>
+      <select id={`att-${lessonId}`} name="topic" required defaultValue="" className="in-t sm" style={{ width: 'auto', maxWidth: 260 }}>
         <option value="" disabled>Move into a topic…</option>
         {topics.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
       </select>
-      <button className={buttonOutline} disabled={pending} aria-busy={pending}>{pending ? 'Moving…' : 'Move in'}</button>
-      {s.error && <p role="alert" className="w-full t-small !text-danger-ink">{s.error}</p>}
+      <button className="btn btn-line sm" disabled={pending} aria-busy={pending}>{pending ? 'Moving…' : 'Move in'}</button>
+      {s.error && <p role="alert" className="small" style={{ width: '100%', color: 'var(--warn)' }}>{s.error}</p>}
     </form>
   )
 }
@@ -228,17 +227,17 @@ export function PullInForm({ courseId, topicId, loose }: { courseId: string; top
     if (r.saved) router.refresh()
     return r
   }, {})
-  if (!loose.length) return <p className="t-small">There are no other topics that look like study material.</p>
+  if (!loose.length) return <p className="small">There are no other topics that look like study material.</p>
   return (
-    <form action={action} className="grid gap-3">
+    <form action={action} className="form" style={{ gap: 12 }}>
       <Field id="pull" label="Move another topic in here" hint="Its file, notes and class link come with it. The other topic disappears from the list.">
-        <select id="pull" name="lesson" required defaultValue="" className={inputSm}>
+        <select id="pull" name="lesson" required defaultValue="" className="in-t sm">
           <option value="" disabled>Choose a topic…</option>
           {loose.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
         </select>
       </Field>
       <Status s={s} done="Moved in." />
-      <div><button className={buttonOutline} disabled={pending} aria-busy={pending}>{pending ? 'Moving…' : 'Move it in'}</button></div>
+      <div><button className="btn btn-line sm" disabled={pending} aria-busy={pending}>{pending ? 'Moving…' : 'Move it in'}</button></div>
     </form>
   )
 }

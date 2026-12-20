@@ -75,17 +75,29 @@ export function VideoPlayer({ playback, lessonId, startAt, completed, title, tra
     const v = videoRef.current
     if (!v || playback.kind === 'youtube') return
     let hls: { destroy(): void } | undefined
+    let cancelled = false
     pauseRef.current = () => v.pause()
     const seek = () => { if (startAt > 5) v.currentTime = startAt }
     v.addEventListener('loadedmetadata', seek, { once: true })
-    if (playback.kind === 'hls' && !v.canPlayType('application/vnd.apple.mpegurl')) {
-      void import('hls.js').then(({ default: Hls }) => {
-        if (!Hls.isSupported()) return
-        const h = new Hls()
-        h.loadSource(playback.src)
-        h.attachMedia(v)
-        hls = h
-      })
+    if (playback.kind === 'hls') {
+      // Only Apple's browsers get the built-in HLS player. Chromium on Android (Chrome, Brave, Samsung) says it can play
+      // HLS too, but its built-in player fails on signed Mux streams (the "can't play" icon), so everything else uses hls.js.
+      const ua = navigator.userAgent
+      const apple = /iPhone|iPad|iPod/.test(ua) || (/Safari/.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|Android|Edg|OPR/.test(ua))
+      const native = Boolean(v.canPlayType('application/vnd.apple.mpegurl'))
+      const playNative = () => { v.src = playback.src }
+      if (native && apple) {
+        playNative()
+      } else {
+        void import('hls.js').then(({ default: Hls }) => {
+          if (cancelled) return
+          if (!Hls.isSupported()) { playNative(); return }
+          const h = new Hls()
+          h.loadSource(playback.src)
+          h.attachMedia(v)
+          hls = h
+        })
+      }
     } else {
       v.src = playback.src
     }
@@ -97,6 +109,7 @@ export function VideoPlayer({ playback, lessonId, startAt, completed, title, tra
     return () => {
       // Next keeps the page you left alive but hidden (cacheComponents), so the element is not removed and would keep
       // playing. Cleanup runs on hide as well as on unmount: report the position, stop, and let go of the stream.
+      cancelled = true
       if (!v.paused) off()
       v.removeEventListener('play', on); v.removeEventListener('pause', off); v.removeEventListener('ended', off); v.removeEventListener('timeupdate', time)
       v.pause()

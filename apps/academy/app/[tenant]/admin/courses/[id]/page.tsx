@@ -77,7 +77,9 @@ export default async function EditCourse({ params, searchParams }: PageProps<'/[
       + (recordingBatch.data ?? []).filter((r) => !r.batch_id && !inBatch.has((resData.data ?? []).find((x) => x.id === r.id)?.lesson_id ?? '')).length
   const recordings = recordingsConfig()
   const showRecordings = recordings?.academy === a.bundle.tenant.slug && manage && can(a, 'content.upload') && isEnabled(a.bundle.features, 'content.video')
-  const lessons: LessonRow[] = (lessonData.data ?? []).filter((l) => sectionIds.has(l.section_id)).map((l) => ({ ...l, contents: contentsLine(kinds.get(l.id)), preparing: preparing.has(l.media_asset_id ?? '') }))
+  const lessons: LessonRow[] = (lessonData.data ?? []).filter((l) => sectionIds.has(l.section_id)).map((l) => ({ ...l, contents: contentsLine(kinds.get(l.id)), preparing: preparing.has(l.media_asset_id ?? ''),
+    batch: batches.length && l.type === 'live' ? (batches.find((b) => b.id === inBatch.get(l.id))?.name ?? 'No batch yet') : null,
+  }))
   const mode = tab === 'lessons' ? (query.show === 'empty' ? 'empty' : query.show === 'look' ? 'look' : null) : null
   const onlyEmpty = mode === 'empty'
 
@@ -157,7 +159,9 @@ export default async function EditCourse({ params, searchParams }: PageProps<'/[
               <Ico n="alert" />
               <span>
                 {noBatch === 1 ? '1 class recording has no batch' : `${noBatch} class recordings have no batch`}, so no student can see {noBatch === 1 ? 'it' : 'them'}.{' '}
-                <Link href="/admin/batches" className="link">Choose a batch</Link>
+                {batches.length === 1
+                  ? <Link href={`/admin/batches/${batches[0]!.id}?course=${id}`} className="link">Add {noBatch === 1 ? 'it' : 'them'} to {batches[0]!.name}</Link>
+                  : <Link href="/admin/batches" className="link">Choose a batch</Link>}
               </span>
             </div>
           )}

@@ -1,10 +1,11 @@
 'use client'
 
-import { useRef } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { useKeepForm, type KeepState } from '@/lib/use-keep-form'
 import { Msg } from '../_components/ui'
 
-export interface Pick { value: string; label: string; note?: string }
+/** `after` is a control of the row itself, outside the tick box. */
+export interface Pick { value: string; label: string; note?: string; after?: ReactNode }
 
 /** A list to tick, then one button. */
 export function PickForm({ action, items, button, quiet, legend }: {
@@ -36,6 +37,7 @@ export function PickForm({ action, items, button, quiet, legend }: {
                   {i.note && <span className="small" style={{ display: 'block' }}>{i.note}</span>}
                 </span>
               </label>
+              {i.after}
             </li>
           ))}
         </ul>

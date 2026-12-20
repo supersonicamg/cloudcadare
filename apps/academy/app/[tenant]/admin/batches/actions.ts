@@ -79,6 +79,48 @@ export async function setStudents(courseId: string, batchId: string | null, _s: 
 
 const chunks = <T,>(list: T[], size = 100) => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size))
 
+/**
+ * A recording given to a batch is shown to it at once: staff should not have to switch it on somewhere else.
+ * One with no video yet, or a video still being prepared, stays hidden and is counted in `waiting`.
+ */
+async function showRecordings(a: Access, courseId: string, ids: string[]): Promise<{ waiting: number } | { error: string }> {
+  const { data, error } = await a.db.from('lessons').select('id, media_asset_id, external_url, published_at')
+    .eq('course_id', courseId).eq('type', 'live').eq('is_published', false).is('deleted_at', null).in('id', ids)
+  if (error) return { error: 'Could not save. Try again.' }
+  const media = data.flatMap((l) => (l.media_asset_id ? [l.media_asset_id] : []))
+  const busy = media.length ? await a.db.from('media_assets').select('id').in('id', media).neq('status', 'ready') : { data: [], error: null }
+  if (busy.error) return { error: 'Could not save. Try again.' }
+  const preparing = new Set(busy.data.map((m) => m.id))
+  const ready = data.filter((l) => (l.media_asset_id ? !preparing.has(l.media_asset_id) : Boolean(l.external_url)))
+  for (const l of ready) {
+    const saved = await a.db.from('lessons').update({ is_published: true, ...(l.published_at ? {} : { published_at: new Date().toISOString() }) }).eq('id', l.id)
+    if (saved.error) return { error: 'Could not save. Try again.' }
+  }
+  return { waiting: data.length - ready.length }
+}
+
+/** The batch of one class recording, chosen on the recording itself. Null: no batch. */
+export async function setRecordingBatch(courseId: string, lessonId: string, batchId: string | null): Promise<{ error?: string }> {
+  if (![courseId, lessonId, ...(batchId === null ? [] : [batchId])].every((v) => z.uuid().safeParse(v).success)) return { error: 'Choose a batch.' }
+  try {
+    const a = await requireActionAccess(CONTENT)
+    if (batchId) {
+      const { data: link } = await a.db.from('batch_courses').select('batch_id').eq('course_id', courseId).eq('batch_id', batchId).maybeSingle()
+      if (!link) return { error: 'That batch is not part of this course.' }
+    }
+    const { data, error } = await a.db.from('lessons').update({ batch_id: batchId }).eq('id', lessonId).eq('course_id', courseId).eq('type', 'live').select('id')
+    if (error || !data.length) return { error: 'Could not save. Try again.' }
+    if (batchId) {
+      const shown = await showRecordings(a, courseId, [lessonId])
+      if ('error' in shown) return shown
+    }
+    changed(a)
+    return {}
+  } catch (e) {
+    return { error: message(e) }
+  }
+}
+
 /** Adds recordings, lessons or files to a batch, or (`add` false) takes them out of it. */
 export async function setContent(courseId: string, batchId: string, add: boolean, _s: KeepState, form: FormData): Promise<KeepState> {
   const lessons = picked(form, 'l'), items = picked(form, 'r')
@@ -88,11 +130,16 @@ export async function setContent(courseId: string, batchId: string, add: boolean
     const { data: link } = await a.db.from('batch_courses').select('batch_id').eq('course_id', courseId).eq('batch_id', batchId).maybeSingle()
     if (!link) return { error: 'That batch is not part of this course.' }
     const batch_id = add ? batchId : null
-    let done = 0
+    let done = 0, waiting = 0
     for (const ids of chunks(lessons)) {
       const { data, error } = await a.db.from('lessons').update({ batch_id }).eq('course_id', courseId).in('id', ids).select('id')
       if (error) return { error: 'Could not save. Try again.' }
       done += data.length
+      if (add) {
+        const shown = await showRecordings(a, courseId, ids)
+        if ('error' in shown) return shown
+        waiting += shown.waiting
+      }
     }
     for (const ids of chunks(items)) {
       // Only study material of this course.
@@ -103,7 +150,8 @@ export async function setContent(courseId: string, batchId: string, add: boolean
       done += data.length
     }
     changed(a)
-    return { saved: true, message: `${count(done, 'item', 'items')} ${add ? 'added' : 'taken out'}.` }
+    const later = waiting ? ` ${count(waiting, 'recording has', 'recordings have')} no video ready yet: press Show on ${waiting === 1 ? 'it' : 'them'} later.` : ''
+    return { saved: true, message: `${count(done, 'item', 'items')} ${add ? 'added' : 'taken out'}.${later}` }
   } catch (e) {
     return { error: message(e) }
   }

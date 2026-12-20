@@ -8,6 +8,7 @@ import { ConfirmButton } from '../../_components/confirm'
 import { deleteBatch, setContent, setStudents } from '../actions'
 import { EditBatchForm } from '../edit-form'
 import { PickForm, type Pick } from '../pick-form'
+import { ShowButton } from '../recording-controls'
 
 export const metadata = { title: 'Batch' }
 
@@ -37,13 +38,17 @@ export default async function Batch({ params, searchParams }: PageProps<'/[tenan
     a.db.from('enrollments').select('id, batch_id, tenant_members(display_name, email)').eq('course_id', course.id).in('status', ['active', 'paused', 'completed']).order('started_at', { ascending: false }).limit(1000),
     a.db.from('access_whitelist').select('id, batch_id, email_norm, full_name').eq('course_id', course.id).eq('status', 'waiting').order('created_at', { ascending: false }).limit(1000),
     a.db.from('course_sections').select('id, label, title, position').eq('course_id', course.id).is('parent_id', null).is('deleted_at', null).order('position'),
-    a.db.from('lessons').select('id, section_id, title, type, batch_id, is_published, position').eq('course_id', course.id).is('deleted_at', null).order('position'),
+    a.db.from('lessons').select('id, section_id, title, type, batch_id, is_published, position, media_asset_id').eq('course_id', course.id).is('deleted_at', null).order('position'),
   ])
   if (enrolled.error || listed.error || sections.error || lessons.error) throw new Error('The batch could not be read')
   const resources = lessons.data.length
     ? await a.db.from('lesson_resources').select('id, lesson_id, title, kind, batch_id').in('lesson_id', lessons.data.map((l) => l.id)).is('deleted_at', null).order('position')
     : { data: [], error: null }
   if (resources.error) throw new Error('The batch could not be read')
+  // A video still being prepared cannot be shown yet.
+  const media = lessons.data.flatMap((l) => (l.type === 'live' && !l.is_published && l.media_asset_id ? [l.media_asset_id] : []))
+  const busy = media.length ? await a.db.from('media_assets').select('id').in('id', media).neq('status', 'ready') : { data: [] as { id: string }[] }
+  const preparing = new Set((busy.data ?? []).map((m) => m.id))
 
   const students: Row[] = [
     ...enrolled.data.map((e) => {
@@ -59,7 +64,14 @@ export default async function Batch({ params, searchParams }: PageProps<'/[tenan
     const month = s.label ?? s.title
     for (const l of lessons.data.filter((x) => x.section_id === s.id)) {
       if (!['quiz', 'test', 'assignment'].includes(l.type)) {
-        ;(l.type === 'live' ? recordings : others).push({ value: `l:${l.id}`, batchId: l.batch_id, label: l.title, note: [month, !l.is_published && 'Hidden from students', elsewhere(l.batch_id)].filter(Boolean).join(' · ') })
+        const recording = l.type === 'live'
+        ;(recording ? recordings : others).push({
+          value: `l:${l.id}`, batchId: l.batch_id, label: l.title,
+          note: [month, !l.is_published && (recording ? l.batch_id === id && 'Hidden from students' : 'Hidden from students'), elsewhere(l.batch_id)].filter(Boolean).join(' · '),
+          after: recording && manageContent && l.batch_id === id
+            ? <ShowButton courseId={course.id} lessonId={l.id} title={l.title} shown={l.is_published} preparing={preparing.has(l.media_asset_id ?? '')} />
+            : undefined,
+        })
       }
       // Material of a lesson that belongs to a batch follows the lesson.
       if (l.batch_id) continue
@@ -109,7 +121,7 @@ export default async function Batch({ params, searchParams }: PageProps<'/[tenan
 
         {manageContent ? (
           <>
-            <Card title={`Class recordings of this batch (${rec.inside.length})`} lead="Only this batch sees these.">
+            <Card title={`Class recordings of this batch (${rec.inside.length})`} lead="Only this batch sees these. A recording you add here is shown to them straight away.">
               <div className="stack">
                 {loose > 0 && <div role="status" className="note-line warn-line"><Ico n="alert" /><span>{loose === 1 ? '1 recording has' : `${loose} recordings have`} no batch yet. No student can see {loose === 1 ? 'it' : 'them'}.</span></div>}
                 {rec.inside.length

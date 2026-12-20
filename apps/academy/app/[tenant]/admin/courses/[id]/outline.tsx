@@ -22,6 +22,8 @@ export interface LessonRow {
   is_published: boolean; needs_look: boolean
   /** Mux is still preparing this topic's video. */
   preparing?: boolean
+  /** The batch that sees this class recording; null when the course has no batches. */
+  batch?: string | null
   /** "2 PDFs · 1 reading": the study material under the topic. */
   contents: string
 }
@@ -205,6 +207,7 @@ function Row({ courseId, l, no, stat, manage, first, last, showMenu, parents, ke
           <span><Ico n={t.icon} />{l.type === 'quiz' || !l.duration_seconds ? t.name : minutesText(l.duration_seconds)}</span>
           {l.contents && <span><Ico n="pdf" />{l.contents}</span>}
           {l.is_preview && <span>Free preview</span>}
+          {l.batch && <span>{l.batch}</span>}
           {!l.is_published && <span>Hidden from students</span>}
         </span>
       </span>

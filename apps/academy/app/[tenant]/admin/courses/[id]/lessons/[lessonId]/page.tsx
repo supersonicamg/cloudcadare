@@ -13,6 +13,7 @@ import { LessonForm } from './lesson-form'
 import { StudyMaterial, type MaterialRow } from './study-material'
 import { VideoPlayer } from '../../../../../learn/_components/video-player'
 import { ShowSwitch } from './show-switch'
+import { BatchChoice } from '../../../../batches/recording-controls'
 import { TopicStats } from './stats'
 
 export const metadata = { title: 'Topic' }
@@ -83,6 +84,9 @@ export default async function EditLesson({ params }: PageProps<'/[tenant]/admin/
   }
 
   const ready = !media || media.status === 'ready'
+  // A class recording of a course with batches is seen by one batch only, so it is chosen here too.
+  const links = l.type === 'live' && isEnabled(f, 'cohort.batches') ? await a.db.from('batch_courses').select('batches(id, name)').eq('course_id', id) : { data: [] }
+  const batches = (links.data ?? []).flatMap((x) => (Array.isArray(x.batches) ? x.batches : x.batches ? [x.batches] : []))
   return (
     <>
       <LessonForm courseId={id} lessonId={lessonId} v={{
@@ -104,7 +108,12 @@ export default async function EditLesson({ params }: PageProps<'/[tenant]/admin/
             </span>
           ),
         }}
-        shown={<ShowSwitch courseId={id} lessonId={lessonId} shown={l.is_published} blocked={ready ? null : 'The video is still being prepared.'} />}
+        shown={(
+          <>
+            <ShowSwitch courseId={id} lessonId={lessonId} shown={l.is_published} blocked={ready ? null : 'The video is still being prepared.'} unseen={batches.length > 0 && !l.batch_id} />
+            {batches.length > 0 && <BatchChoice courseId={id} lessonId={lessonId} batchId={l.batch_id} batches={batches} />}
+          </>
+        )}
         material={<StudyMaterial courseId={id} topicId={lessonId} rows={material} canUpload={mayFiles} loose={loose} />}
         aside={(
           <>

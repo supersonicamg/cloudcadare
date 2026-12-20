@@ -533,6 +533,8 @@ select.in-t{appearance:none;padding-right:42px;background:#fff url("data:image/s
 .trow .full{grid-column:2/-1;position:relative;z-index:1}
 .pick{max-height:24rem;overflow-y:auto;border-block:1px solid var(--rule)}
 .pick li+li{border-top:1px solid var(--rule)}
+.pick li{display:flex;align-items:center;gap:12px}
+.pick li>label{flex:1;min-width:0}
 .pick label{display:flex;gap:12px;align-items:flex-start;min-height:48px;padding:10px 0;cursor:pointer}
 .pick input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--acc)}
 .disc>summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-weight:600;color:var(--ink);font-size:16px}

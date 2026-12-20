@@ -3,13 +3,15 @@ import { average, dayIn, percent, recentWeeks, studied, weekStart } from '@educo
 import { requireAccess } from '@/lib/dal'
 import { dateShort, nowMs } from '@/lib/format'
 import {
-  came, expectedAt, loadActivity, loadAttendance, loadEnrolments, loadOutline, loadProgress, loadQuizResults, loadSessions, studentRights, topicCounts, weakTopic,
+  byStudent, came, expectedAt, loadActivity, loadAttendance, loadEnrolments, loadOutline, loadProgress, loadQuizResults, loadSessions, studentRights, thisWeekFrom, topicCounts, weakTopic,
 } from '@/lib/admin-students'
-import { StudentsHeader } from '../../_components/students-header'
-import { Card, Empty } from '../../_components/ui'
+import { Card, Empty, Nums, PageHeader } from '../../_components/ui'
 import { Ico } from '../../_components/icons'
+import { hoursText } from '../hours'
 
-export const metadata = { title: 'Insights' }
+export const metadata = { title: 'Progress' }
+
+const header = <PageHeader title="Progress" lead="How your students are getting on, and which topics they stop at." />
 
 export default async function Insights() {
   const a = await requireAccess({ permission: 'progress.view', feature: 'learning.progress' }, '/admin/students/insights')
@@ -23,7 +25,7 @@ export default async function Insights() {
   if (!ids.size) {
     return (
       <>
-        <StudentsHeader a={a} current="/admin/students/insights" />
+        {header}
         <div className="pn"><Empty icon="chart" title="Nothing to count yet">These charts fill in once students join and start watching.</Empty></div>
       </>
     )
@@ -38,6 +40,16 @@ export default async function Insights() {
     rights.attendance ? loadSessions(a, now) : null,
     rights.results ? loadQuizResults(a) : null,
   ])
+
+  // The four numbers for the last seven days.
+  const students = byStudent(enrolments, now, tz)
+  const since = thisWeekFrom(now, tz)
+  const recentDays = activity.filter((d) => d.day >= since && ids.has(d.memberId) && studied(d))
+  const studiedCount = new Set(recentDays.map((d) => d.memberId)).size
+  const seconds = recentDays.reduce((n, d) => n + d.seconds, 0)
+  const avg = average(students.filter((x) => x.total > 0).map((x) => percent(x.done, x.total)))
+  const inactive = students.filter((x) => x.status === 'inactive').length
+  const quiet = inactive + students.filter((x) => x.status === 'slipping').length
 
   const perWeek = weeks.map((w) => new Set(activity.filter((d) => ids.has(d.memberId) && studied(d) && weekStart(d.day) === w).map((d) => d.memberId)).size)
   const most = Math.max(1, ...perWeek)
@@ -72,8 +84,14 @@ export default async function Insights() {
 
   return (
     <>
-      <StudentsHeader a={a} current="/admin/students/insights" />
+      {header}
       <div className="stack">
+        <Nums items={[
+          { label: 'Studied this week', value: studiedCount, unit: `of ${students.length}`, sub: 'Watched or finished something' },
+          { label: 'Average progress', value: avg === null ? '–' : `${avg}%`, sub: 'Of each student’s topics' },
+          { label: 'Gone quiet', value: quiet, sub: <Link className="link" style={{ fontSize: 'inherit' }} href="/admin/students?show=attention">{inactive} for two weeks or more</Link> },
+          { label: 'Video watched this week', value: hoursText(seconds), sub: studiedCount ? `${hoursText(seconds / studiedCount)} each, on average` : 'Nothing yet' },
+        ]} />
         <Card title="Students who studied each week" lead={weekLead}>
           <div className="vbars" style={{ '--n': weeks.length } as React.CSSProperties} role="img" aria-label={perWeek.map((n, i) => `week of ${dateShort(weeks[i]!)}: ${n}`).join(', ')}>
             {perWeek.map((n, i) => (

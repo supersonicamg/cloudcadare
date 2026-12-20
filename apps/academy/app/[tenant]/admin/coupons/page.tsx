@@ -1,9 +1,10 @@
 import { requireAccess } from '@/lib/dal'
 import { money } from '@/lib/money'
 import { dateLong } from '@/lib/format'
-import { Card, Chip, Empty, PageHeader, Tabs } from '../_components/ui'
-import { paymentPages, waitingPayments } from '../_components/sections'
-import { setCouponActive } from './actions'
+import { Card, Chip, Empty, PageHeader } from '../_components/ui'
+import { ConfirmButton } from '../_components/confirm'
+import { CopyButton } from '../_components/copy'
+import { deleteCoupon, setCouponActive } from './actions'
 import { CouponCreateForm } from './form'
 import { SubmitButton } from '@educore/ui/submit-button'
 
@@ -19,8 +20,7 @@ export default async function Coupons() {
 
   return (
     <>
-      <PageHeader title="Payments" lead="A discount code lowers the price of one order when a student types it at checkout." />
-      <Tabs label="Payments" current="/admin/coupons" items={paymentPages(a, await waitingPayments(a))} />
+      <PageHeader title="Discount codes" lead="A discount code lowers the price of one order when a student types it at checkout." />
 
       <div className="cols c2">
         <Card title="Your codes">
@@ -39,17 +39,23 @@ export default async function Coupons() {
                         {c.ends_at ? ` · ${expired ? 'ended' : 'until'} ${dateLong(c.ends_at)}` : ''}
                       </small>
                     </span>
-                    <form action={setCouponActive.bind(null, c.id, !c.is_active)} className="acts-row">
+                    <span className="acts-row">
                       <Chip tone={c.is_active && !expired ? 'ok' : 'quiet'}>{c.is_active ? (expired ? 'Expired' : 'Working') : 'Off'}</Chip>
-                      <SubmitButton className="btn btn-line sm">{c.is_active ? 'Turn off' : 'Turn on'}</SubmitButton>
-                    </form>
+                      <CopyButton text={c.code} label="Copy" name={`Copy the code ${c.code}`} />
+                      <form action={setCouponActive.bind(null, c.id, !c.is_active)}>
+                        <SubmitButton className="btn btn-line sm">{c.is_active ? 'Turn off' : 'Turn on'}</SubmitButton>
+                      </form>
+                      {c.redeemed_count === 0 && (
+                        <ConfirmButton action={deleteCoupon.bind(null, c.id)} label="Delete" name={`Delete the code ${c.code}`} yes="Yes, delete" question={`Delete ${c.code}? Nobody has used it.`} />
+                      )}
+                    </span>
                   </li>
                 )
               })}
             </ul>
           ) : <Empty icon="tag" title="No discount codes yet">Make one with the form. Students type it at checkout.</Empty>}
         </Card>
-        <Card title="Make a discount code"><CouponCreateForm /></Card>
+        <Card title="Make a discount code" id="new"><CouponCreateForm /></Card>
       </div>
     </>
   )

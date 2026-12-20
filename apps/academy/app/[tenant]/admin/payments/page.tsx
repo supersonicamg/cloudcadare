@@ -2,12 +2,11 @@ import { headers } from 'next/headers'
 import { fakeGatewayEnabled } from '@educore/core/commerce'
 import { readUpiSettings } from '@educore/core/commerce/upi'
 import { requireAccess } from '@/lib/dal'
-import { Card, PageHeader, Tabs } from '../_components/ui'
-import { paymentPages, waitingPayments } from '../_components/sections'
+import { Card, PageHeader } from '../_components/ui'
 import { GatewayForm } from './form'
 import { UpiForm } from './upi-form'
 
-export const metadata = { title: 'How students pay' }
+export const metadata = { title: 'Payment setup' }
 
 /* How students pay: the UPI panel first (it works today), then the Razorpay keys, saved separately. */
 export default async function Payments() {
@@ -23,8 +22,7 @@ export default async function Payments() {
 
   return (
     <>
-      <PageHeader title="Payments" lead="Choose how students pay you. UPI works now; cards and net banking need a Razorpay account." />
-      <Tabs label="Payments" current="/admin/payments" items={paymentPages(a, await waitingPayments(a))} />
+      <PageHeader title="Payment setup" lead="Choose how students pay you. UPI works now; cards and net banking need a Razorpay account." />
 
       <div className="cols c2e">
         <Card title="UPI QR" lead="Students scan a code, pay, and you approve it."><UpiForm s={upi} /></Card>

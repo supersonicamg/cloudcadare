@@ -27,7 +27,7 @@ export async function saveGateway(hasSecret: boolean, _s: KeepState, form: FormD
     await saveGatewayAccount({ tenantId: a.bundle.tenant.id, mode, keyId, secret, webhookSecret })
     return { saved: true, message: 'Saved. The secrets are stored encrypted and will not be shown again.' }
   } catch (e) {
-    if (e instanceof MfaRequired) return { error: 'This needs the two-step check first. Open Security, verify your code, then try again.' }
+    if (e instanceof MfaRequired) return { error: 'This needs the two-step check first. Open My account, enter your code, then try again.' }
     if (e instanceof ActionDenied) return { error: 'You do not have permission to do that.' }
     return { error: 'Could not save. Try again.' }
   }

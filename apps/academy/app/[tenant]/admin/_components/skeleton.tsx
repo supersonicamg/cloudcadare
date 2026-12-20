@@ -29,16 +29,20 @@ export function AdminPageSkeleton() {
   )
 }
 
-/** The header bar and the page under it. */
+/** The sidebar, the top bar and the page under them. */
 export function AdminShellSkeleton() {
   return (
-    <div className="min-h-screen" style={{ background: '#F4F6FA' }}>
-      <div className="flex h-[68px] items-center gap-8 border-b bg-white px-6" style={{ borderColor: '#DFE3EC' }}>
-        <Bone w={170} h={28} />
-        <div className="hidden gap-6 md:flex">{times(5).map((i) => <Bone key={i} w={76} />)}</div>
+    <div className="flex min-h-screen" style={{ background: '#F4F6FA' }}>
+      <div className="hidden w-[264px] shrink-0 flex-col gap-5 border-r bg-white p-6 lg:flex" style={{ borderColor: '#DFE3EC' }}>
+        <Bone w={170} h={32} />
+        {times(9).map((i) => <Bone key={i} w={i % 3 ? 160 : 90} />)}
       </div>
-      <div className="mx-auto max-w-[1360px] px-4 py-8 sm:px-10">
-        <div aria-hidden="true" className="grid gap-5"><Bone w={260} h={36} /><div className="h-48 rounded-[20px] border bg-white" style={{ borderColor: '#DFE3EC' }} /></div>
+      <div className="min-w-0 flex-1">
+        <div className="flex h-[68px] items-center gap-4 border-b bg-white px-6" style={{ borderColor: '#DFE3EC' }}><Bone w={320} h={36} /></div>
+        <div aria-hidden="true" className="mx-auto grid max-w-[1360px] gap-5 px-4 py-8 sm:px-10">
+          <Bone w={260} h={36} />
+          <div className="h-48 rounded-[20px] border bg-white" style={{ borderColor: '#DFE3EC' }} />
+        </div>
       </div>
     </div>
   )

@@ -29,7 +29,7 @@ export async function saveUpi(_s: KeepState, form: FormData): Promise<KeepState>
     revalidatePath('/admin/payments')
     return { saved: true, message: 'Saved. Learners see the new details at their next checkout.' }
   } catch (e) {
-    if (e instanceof MfaRequired) return { error: 'This needs the two-step check first. Open Security, verify your code, then try again.' }
+    if (e instanceof MfaRequired) return { error: 'This needs the two-step check first. Open My account, enter your code, then try again.' }
     if (e instanceof ActionDenied) return { error: 'You do not have permission to do that.' }
     return { error: 'Could not save. Try again.' }
   }

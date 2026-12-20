@@ -55,7 +55,7 @@ export async function createCoupon(_s: CouponFormState, form: FormData): Promise
     revalidatePath('/admin/coupons')
     return { saved: true }
   } catch (e) {
-    if (e instanceof MfaRequired) return { error: 'This needs the two-step check first. Open Security, verify your code, then try again.' }
+    if (e instanceof MfaRequired) return { error: 'This needs the two-step check first. Open My account, enter your code, then try again.' }
     if (e instanceof ActionDenied) return { error: 'You do not have permission to do that.' }
     throw e
   }
@@ -66,5 +66,13 @@ export async function setCouponActive(id: string, active: boolean, _form: FormDa
   const a = await requireActionAccess(need)
   const { error } = await a.db.from('coupons').update({ is_active: active }).eq('id', id)
   if (error) throw new Error('could not update the coupon')
+  revalidatePath('/admin/coupons')
+}
+
+/** Only a code nobody has used: deleting a used one would also lose the record of who used it. */
+export async function deleteCoupon(id: string, _form: FormData): Promise<void> {
+  const a = await requireActionAccess(need)
+  const { error } = await a.db.from('coupons').delete().eq('id', z.uuid().parse(id)).eq('redeemed_count', 0)
+  if (error) throw new Error('could not delete the coupon')
   revalidatePath('/admin/coupons')
 }

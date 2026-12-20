@@ -8,7 +8,7 @@ import { ActionDenied, MfaRequired, can, requireActionAccess, type Access } from
 
 export type RecordingsState = { error?: string; message?: string }
 
-const why = (e: unknown) => e instanceof MfaRequired ? 'This needs the two-step check first. Open My security, enter your code, then try again.'
+const why = (e: unknown) => e instanceof MfaRequired ? 'This needs the two-step check first. Open My account, enter your code, then try again.'
   : e instanceof ActionDenied ? 'You do not have permission to do that.' : 'Something went wrong. Try again.'
 
 const done = (a: Access) => updateTag(`tenant:${a.bundle.tenant.id}:catalog`)

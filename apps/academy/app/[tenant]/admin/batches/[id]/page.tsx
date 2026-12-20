@@ -88,7 +88,7 @@ export default async function Batch({ params, searchParams }: PageProps<'/[tenan
                 <PickForm key="out" action={setStudents.bind(null, course.id, id)} items={st.outside} button="Add to this batch" legend="Students not in this batch" />
               </div>
             )}
-            <p className="small">Someone missing? <Link href="/admin/learner-list" className="link">Add their email</Link> and choose this batch.</p>
+            <p className="small">Someone missing? <Link href="/admin/students/add" className="link">Add them</Link> and choose this batch.</p>
           </div>
         </Card>
 

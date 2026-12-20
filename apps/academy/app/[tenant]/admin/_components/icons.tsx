@@ -37,6 +37,16 @@ const PATHS = {
   phone: <><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></>,
   menu: <><path d="M4 7h16M4 12h16M4 17h16" /></>,
   trash: <><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13" /></>,
+  home: <><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></>,
+  userplus: <><circle cx="9" cy="8" r="3.6"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M18 8v6M15 11h6"/></>,
+  layers: <><path d="m12 4 9 5-9 5-9-5zM3 14l9 5 9-5"/></>,
+  inbox: <><path d="M4 13h4l1.5 3h5L16 13h4M4 13l3-8h10l3 8v6H4z"/></>,
+  receipt: <><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></>,
+  team: <><circle cx="12" cy="7" r="3"/><circle cx="5" cy="10" r="2.2"/><circle cx="19" cy="10" r="2.2"/><path d="M7 20a5 5 0 0 1 10 0M2 19a3.5 3.5 0 0 1 4.5-3.3M22 19a3.5 3.5 0 0 0-4.5-3.3"/></>,
+  sliders: <><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></>,
+  close: <><path d="M6 6l12 12M18 6 6 18"/></>,
+  copy: <><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></>,
+  edit: <><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></>,
 } as const
 
 export type AdminIcon = keyof typeof PATHS

@@ -26,7 +26,7 @@ export function BrandingForm(props: { displayName: string; tagline: string; prim
 
   return (
     <form action={action}>
-      <PageHeader title="Website" lead="Your academy’s name, one-line description and colours. Changing the logo is not possible here yet.">
+      <PageHeader title="Name and logo" lead="Your academy’s name, logo, one-line description and colours.">
         <button className="btn" disabled={pending} aria-busy={pending}>{pending ? 'Saving…' : 'Save changes'}</button>
       </PageHeader>
       <div className="stack">
@@ -41,6 +41,7 @@ export function BrandingForm(props: { displayName: string; tagline: string; prim
                 <Field id="primary" label="Main colour">{picker('primary', primary, setPrimary, 'Pick the main colour')}</Field>
                 <Field id="accent" label="Highlight colour">{picker('accent', accent, setAccent, 'Pick the highlight colour')}</Field>
               </div>
+              <p className="hint">Colours are used on the sign-in, sign-up and checkout pages. The home and course pages keep the standard design.</p>
               <p className="hint">{ratio >= 4.5 ? 'Text is easy to read on the main colour.' : 'Low contrast: the text colour is adjusted automatically, but this colour may look weak.'}</p>
             </div>
           </Card>

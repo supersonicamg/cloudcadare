@@ -7,9 +7,8 @@ import { can, holds, requireAccess, type Access } from '@/lib/dal'
 import { dateShort, nowMs, timeShort } from '@/lib/format'
 import { money } from '@/lib/money'
 import { tenantOrigin } from '@/lib/outbox'
-import { Chip, PageHeader, Tabs, initials } from '../../_components/ui'
+import { Chip, PageHeader, initials } from '../../_components/ui'
 import { Ico } from '../../_components/icons'
-import { paymentPages } from '../../_components/sections'
 import { ReviewForm } from './review-form'
 
 export const metadata = { title: 'Payments to check' }
@@ -186,8 +185,7 @@ export default async function UpiQueue(props: PageProps<'/[tenant]/admin/payment
 
   return (
     <>
-      <PageHeader title="Payments" lead="Look for each payment in your bank or UPI app, then approve it. The course opens only after you approve." />
-      <Tabs label="Payments" current="/admin/payments/upi" items={paymentPages(a, counts.waiting)} />
+      <PageHeader title="Payments to check" lead="Look for each payment in your bank or UPI app, then approve it. The course opens only after you approve." />
 
       <div className={panel ? 'split' : 'stack'}>
         <section aria-labelledby="q-h" className="pn" style={{ minWidth: 0 }}>

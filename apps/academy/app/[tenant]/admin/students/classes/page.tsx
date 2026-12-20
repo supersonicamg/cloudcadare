@@ -7,9 +7,8 @@ import { requireAccess } from '@/lib/dal'
 import { dateShort, nowMs, timeShort } from '@/lib/format'
 import { weekday } from '@/lib/live'
 import { came, expectedAt, loadAttendance, loadEnrolments, loadSessions, studentRights } from '@/lib/admin-students'
-import { StudentsHeader } from '../../_components/students-header'
 import { ConfirmButton } from '../../_components/confirm'
-import { Card, Empty, Nums, initials } from '../../_components/ui'
+import { Card, Empty, Nums, PageHeader, initials } from '../../_components/ui'
 import { Ico } from '../../_components/icons'
 import { nudge } from '../nudge'
 import { ClassForm } from './class-form'
@@ -50,9 +49,9 @@ export default async function Classes({ searchParams }: PageProps<'/[tenant]/adm
 
   return (
     <>
-      <StudentsHeader a={a} current="/admin/students/classes">
+      <PageHeader title="Live classes" lead="Schedule classes and see who joined.">
         {rights.schedule && !adding && <Link className="btn" href="/admin/students/classes?add=1"><Ico n="plus" />Add a class</Link>}
-      </StudentsHeader>
+      </PageHeader>
 
       <div className="stack">
         {rights.schedule && adding && (

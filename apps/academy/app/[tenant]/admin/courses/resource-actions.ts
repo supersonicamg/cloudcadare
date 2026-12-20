@@ -14,7 +14,7 @@ export type FormState = { error?: string; saved?: boolean }
 export type UploadPrep = { error: string } | { target: UploadTarget }
 
 function message(e: unknown): string {
-  if (e instanceof MfaRequired) return 'This needs the two-step check first. Open My security, enter your code, then try again.'
+  if (e instanceof MfaRequired) return 'This needs the two-step check first. Open My account, enter your code, then try again.'
   if (e instanceof ActionDenied) return 'You do not have permission to do that.'
   const m = e instanceof Error ? e.message : String(e)
   if (m.includes('topic_not_found') || m.includes('lesson_not_found')) return 'That topic was not found.'

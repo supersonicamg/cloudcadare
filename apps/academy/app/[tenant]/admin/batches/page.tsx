@@ -1,9 +1,8 @@
 import Link from 'next/link'
 import { requireAccess } from '@/lib/dal'
 import { dateLong } from '@/lib/format'
-import { Card, Empty } from '../_components/ui'
+import { Card, Empty, PageHeader } from '../_components/ui'
 import { Ico } from '../_components/icons'
-import { StudentsHeader } from '../_components/students-header'
 import { NewBatchForm } from './new-form'
 
 export const metadata = { title: 'Batches' }
@@ -36,8 +35,7 @@ export default async function Batches() {
 
   return (
     <>
-      <StudentsHeader a={a} current="/admin/batches" />
-      <p className="lead" style={{ marginBottom: 18 }}>Batches of one course share its lessons. Each batch sees only its own class recordings.</p>
+      <PageHeader title="Batches" lead="Batches of one course share its lessons. Each batch sees only its own class recordings." />
 
       <div className="stack">
         <Card title="Your batches">

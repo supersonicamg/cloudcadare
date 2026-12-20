@@ -21,7 +21,7 @@ const SAY: Record<UploadError, string> = {
 }
 
 function message(e: unknown): string {
-  if (e instanceof MfaRequired) return 'This needs the two-step check first. Open My security, enter your code, then try again.'
+  if (e instanceof MfaRequired) return 'This needs the two-step check first. Open My account, enter your code, then try again.'
   if (e instanceof ActionDenied) return 'You do not have permission to upload videos.'
   if (e instanceof UploadFailed) return SAY[e.code]
   console.error('video upload failed', e)

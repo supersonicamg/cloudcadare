@@ -25,7 +25,7 @@ export function CouponCreateForm() {
         </div>
       </details>
       {s.error && <Msg tone="bad">{s.error}</Msg>}
-      {s.saved && <Msg tone="ok">Coupon created.</Msg>}
+      {s.saved && <Msg tone="ok">Code made. Copy it from the list and send it to your students.</Msg>}
       <div><button className="btn" disabled={pending} aria-busy={pending}>{pending ? 'Making…' : 'Make code'}</button></div>
     </form>
   )

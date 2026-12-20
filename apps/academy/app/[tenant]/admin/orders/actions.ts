@@ -43,7 +43,7 @@ export async function refund(orderId: string, _s: RefundState, form: FormData): 
     revalidatePath('/admin/orders')
     return { saved: true }
   } catch (e) {
-    if (e instanceof MfaRequired) return { error: 'This needs the two-step check first. Open Security, verify your code, then try again.' }
+    if (e instanceof MfaRequired) return { error: 'This needs the two-step check first. Open My account, enter your code, then try again.' }
     if (e instanceof ActionDenied) return { error: 'You do not have permission to do that.' }
     throw e
   }

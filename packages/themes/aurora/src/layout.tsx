@@ -43,13 +43,14 @@ export function SiteLayout({ brand, nav, account, site, children }: SiteLayoutPr
                 </ul>
               </div>
             ))}
-            {(wa || phone || brand.contact?.email) && (
+            {(wa || phone || brand.contact?.email || brand.contact?.address) && (
               <div>
                 <h2>Contact</h2>
                 <ul>
                   {wa && <li><a href={wa} target="_blank" rel="noopener noreferrer"><WhatsAppIcon />{phone ?? 'Chat on WhatsApp'}</a></li>}
                   {!wa && phone && <li><a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a></li>}
                   {brand.contact?.email && <li><a href={`mailto:${brand.contact.email}`}>{brand.contact.email}</a></li>}
+                  {brand.contact?.address && <li>{brand.contact.address}</li>}
                 </ul>
               </div>
             )}

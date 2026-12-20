@@ -17,7 +17,7 @@ export interface ReviewState {
 const REASONS = ['amount_mismatch', 'not_received', 'screenshot_unclear', 'wrong_account', 'duplicate'] as const
 
 function problem(e: unknown): string {
-  if (e instanceof MfaRequired) return 'This needs the two-step check first. Open Security, verify your code, then try again.'
+  if (e instanceof MfaRequired) return 'This needs the two-step check first. Open My account, enter your code, then try again.'
   if (e instanceof ActionDenied) return 'You do not have permission to do that.'
   return 'Something went wrong. Try again.'
 }

@@ -15,7 +15,7 @@ test('a listed email gets the course after confirming; an unlisted one does not'
 
   // Staff add: one good address typed messily, one that looks wrong, one repeated.
   await page.goto('/admin/learner-list')
-  await expect(page.getByRole('heading', { level: 1, name: 'Learner list' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Students' })).toBeVisible()
   await page.getByRole('combobox', { name: 'Course' }).selectOption({ label: title })
   await page.getByRole('textbox', { name: 'Emails' }).fill(`  ${listed.toUpperCase()} , Listed Learner\nrohit@gmailcom\n${listed}`)
   await expect(page.getByRole('status').filter({ hasText: 'Check before adding' })).toContainText('1 will be added')

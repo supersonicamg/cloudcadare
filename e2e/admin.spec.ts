@@ -39,7 +39,7 @@ test.describe.serial('academy owner publishes a course', () => {
 
     await page.goto(editUrl)
     await page.getByRole('button', { name: 'Publish' }).click()
-    await expect(page.getByText('Published', { exact: true })).toBeVisible()
+    await expect(page.getByText('On the website', { exact: true })).toBeVisible()
 
     await visitor.goto('/courses')
     await expect(visitor.getByRole('heading', { name: title })).toBeVisible()
@@ -55,7 +55,7 @@ test.describe.serial('academy owner publishes a course', () => {
     await signIn(page, OWNER, '/admin/branding')
     await page.getByLabel('Tagline').fill('Cloud careers, taught by people who run clouds.')
     await page.getByLabel('Main colour').fill('#1F4E8C')
-    await page.getByRole('button', { name: 'Save branding' }).click()
+    await page.getByRole('button', { name: 'Save changes' }).click()
     await expect(page.getByText(/^Saved\./)).toBeVisible()
 
     const anon = await browser.newContext({ baseURL: page.url().split('/admin')[0] })

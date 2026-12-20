@@ -541,8 +541,9 @@ select.in-t{appearance:none;padding-right:42px;background:#fff url("data:image/s
   .hb,.hb.tight{grid-template-columns:minmax(0,1fr) 56px;gap:6px 12px}
 }
 @container page (max-width: 560px){
-  .trow{grid-template-columns:40px minmax(0,1fr)}
-  .trow .end{grid-column:2;justify-content:flex-start;flex-wrap:wrap}
+  .trow{grid-template-columns:40px minmax(0,1fr) auto}
+  /* A button or a label takes its own line; the menu alone stays beside the title. */
+  .trow .end:has(>.btn,>.chip,>form){grid-column:2/-1;justify-content:flex-start;flex-wrap:wrap}
   .nav-hide{display:none}
 }
 }
@@ -614,7 +615,12 @@ select.in-t{appearance:none;padding-right:42px;background:#fff url("data:image/s
   .menu hr{margin:6px 0}
   .menu .danger{width:100%;text-align:left}
   .pn.narrow{max-width:720px}
-  @container page (max-width: 560px){.month-meta .small{display:none}.mhead{align-items:flex-start}}
+  @container page (max-width: 560px){
+  /* The summary drops under the month name: "Hidden from students" must still show on a phone. */
+  .mhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:start}
+  .month-meta{display:contents}
+  .month-meta .small{grid-column:1/-1;grid-row:2}
+}
 }
 }
 

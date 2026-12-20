@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useState } from 'react'
+import { useActionState, useEffect, useState } from 'react'
 import { Field, Msg } from '../../_components/ui'
 import { approveProof, rejectProof, type ReviewState } from './actions'
 
@@ -28,6 +28,15 @@ export function ReviewForm(p: {
   const [seen, setSeen] = useState(false)
   const [copied, setCopied] = useState(false)
   const ready = money && (p.source === 'upload' || seen)
+
+  // Name the open payment in the address. The list reloads after a decision, and without this the panel moves on to the
+  // next payment before the result and the message for the student can be seen.
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    if (!p.pending || url.searchParams.get('p') === p.proofId) return
+    url.searchParams.set('p', p.proofId)
+    window.history.replaceState(null, '', url)
+  }, [p.pending, p.proofId])
   const result = approve.message ? approve : reject.message ? reject : null
   const error = approve.error ?? reject.error
 

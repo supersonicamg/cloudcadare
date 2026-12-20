@@ -26,7 +26,7 @@ test.describe.serial('staff two-step check and access grants', () => {
     await page.getByLabel('Title').fill(courseTitle)
     await page.getByRole('button', { name: 'Create draft' }).click()
     await page.getByRole('button', { name: 'Publish' }).click()
-    await expect(page.getByText('Published', { exact: true })).toBeVisible()
+    await expect(page.getByText('On the website', { exact: true })).toBeVisible()
 
     await page.goto('/admin/enrolments')
     await page.waitForURL(/\/admin\/security\?next=%2Fadmin%2Fenrolments/)

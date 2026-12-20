@@ -7,7 +7,7 @@
 > |---|---|
 > | **Guide version** | **13**, 2026-12-05: the "In motion" study-platform look, built around one program. New font (Figtree), rounded shapes, light surfaces, and motion that shows what the learner does |
 > | **Reference build** | [`plan/mockups/home-v15.html`](mockups/home-v15.html) with **Hero 1 · Four months** (`#h=1`). Its toolbar also has Hero 2 and Hero 3: those were **not** picked, ignore them. Check widths with the toolbar (**Desktop / Tablet 820 / Phone 390**) |
-> | **Scope** | The **public marketing pages**: home first, then `/pricing`, the program page, `/courses`, "page not found", plus the shared header and footer. The **learner area, checkout, sign-in and admin keep version 12** ([archive](archive/15-design-and-ux-guide-v12.md)) until they get their own approved mockup (§17) |
+> | **Scope** | The **public marketing pages**: home first, then `/pricing`, the program page, `/courses`, "page not found", plus the shared header and footer. The **learner area, checkout and sign-in keep version 12** ([archive](archive/15-design-and-ux-guide-v12.md)) until they get their own approved mockup (§17). The **admin** follows [`mockups/admin-v19.html`](mockups/admin-v19.html) (version 13 tokens, built 2026-12-20; styles in `apps/academy/app/[tenant]/admin/admin.css`) |
 > | **Replaces** | Version 12 (dark header and hero, Hanken Grotesk 400/600, 3px radius, almost no motion), archived at [`plan/archive/15-design-and-ux-guide-v12.md`](archive/15-design-and-ux-guide-v12.md) |
 > | **History** | §19 lists every version and the mockup behind it; §20 the decisions |
 >
@@ -386,7 +386,8 @@ Built in code (inline SVG or HTML/CSS), never generated images.
 | `/pricing` | Say what it costs and when it starts | H1 → batch ticket (date, week, fee) → questions about paying + WhatsApp. Version 12 structure, version 13 tokens |
 | `/courses` | Send people to CEAP while it's the only program | Redirect to the program page |
 | `/courses/[slug]` | Help someone decide | Version 12 structure (hero with facts and price, months, FAQ), version 13 tokens, header and footer |
-| Learner area, lesson, checkout, sign-in, admin | — | **Version 12** ([archive](archive/15-design-and-ux-guide-v12.md)) until redesigned |
+| Learner area, lesson, checkout, sign-in | — | **Version 12** ([archive](archive/15-design-and-ux-guide-v12.md)) until redesigned |
+| Admin | [`mockups/admin-v19.html`](mockups/admin-v19.html) | Version 13 tokens; one title per page, white panels, one filled button in view |
 
 ---
 

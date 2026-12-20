@@ -72,7 +72,7 @@ test.describe.serial('quizzes', () => {
 
     await page.goto(courseUrl)
     await page.getByRole('button', { name: 'Publish' }).click()
-    await expect(page.getByText('Published', { exact: true })).toBeVisible()
+    await expect(page.getByText('On the website', { exact: true })).toBeVisible()
     slug = (await page.getByRole('link', { name: 'View public page' }).getAttribute('href'))!.replace('/courses/', '')
   })
 

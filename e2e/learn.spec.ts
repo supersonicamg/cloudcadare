@@ -34,7 +34,7 @@ test.describe.serial('free enrolment and learning', () => {
     await createCourse(page, closedTitle)
     const closedEdit = page.url()
     await page.getByRole('button', { name: 'Publish' }).click()
-    await expect(page.getByText('Published', { exact: true })).toBeVisible()
+    await expect(page.getByText('On the website', { exact: true })).toBeVisible()
     expect(closedEdit).toContain('/admin/courses/')
 
     // Open: two readings and a video.
@@ -81,7 +81,7 @@ test.describe.serial('free enrolment and learning', () => {
 
     await page.goto(editUrl)
     await page.getByRole('button', { name: 'Publish' }).click()
-    await expect(page.getByText('Published', { exact: true })).toBeVisible()
+    await expect(page.getByText('On the website', { exact: true })).toBeVisible()
     openSlug = (await page.getByRole('link', { name: 'View public page' }).getAttribute('href'))!.replace('/courses/', '')
   })
 

@@ -44,7 +44,7 @@ test.describe.serial('selling a course', () => {
     await page.getByRole('button', { name: 'Add topic' }).click()
     await expect(page.getByRole('link', { name: 'First reading' })).toBeVisible()
     await page.getByRole('button', { name: 'Publish' }).click()
-    await expect(page.getByText('Published', { exact: true })).toBeVisible()
+    await expect(page.getByText('On the website', { exact: true })).toBeVisible()
 
     await page.getByLabel('Price (₹)', { exact: true }).fill('0.50')
     await page.getByRole('button', { name: 'Start selling' }).click()

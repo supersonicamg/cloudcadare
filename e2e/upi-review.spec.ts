@@ -13,7 +13,7 @@ async function enableUpi(page: Page) {
   await page.waitForLoadState('networkidle')
   await page.getByLabel('Accept UPI QR payments').check()
   await page.getByLabel('UPI ID').fill(`review${stamp}@okaxis`)
-  await page.getByLabel('Name shown to learners').fill('CloudCadre')
+  await page.getByLabel('Name shown to students').fill('CloudCadre')
   await page.getByLabel('WhatsApp number for screenshots').fill('98765 43210')
   await page.getByRole('button', { name: 'Save settings' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Saved.' })).toBeVisible()
@@ -44,7 +44,7 @@ test.describe.serial('UPI review and notes', () => {
     await page.goto('/admin/payments/upi')
     await expect(page.getByRole('heading', { level: 1, name: 'UPI payments' })).toBeVisible()
     await page.getByRole('link', { name: /Review Learner/ }).first().click()
-    const verify = page.getByRole('button', { name: /^Verify and unlock/ })
+    const verify = page.getByRole('button', { name: 'Approve payment' })
     await expect(verify).toBeDisabled()
     await page.getByLabel(/I can see this payment/).check()
     await expect(verify).toBeDisabled() // a WhatsApp proof also needs the WhatsApp tick
@@ -92,10 +92,10 @@ test.describe.serial('UPI review and notes', () => {
 
     await page.goto('/admin/payments/upi')
     await page.getByRole('link', { name: /Reject Learner/ }).first().click()
-    await page.getByText('Reject with a reason').click()
+    await page.getByText('Send back', { exact: true }).click()
     await page.getByLabel('Reason').selectOption('amount_mismatch')
-    await page.getByLabel(/Note to the learner/).fill('We saw 500 rupees.')
-    await page.getByRole('button', { name: 'Send rejection' }).click()
+    await page.getByLabel(/Note to the student/).fill('We saw 500 rupees.')
+    await page.getByRole('button', { name: 'Send it back' }).click()
     await expect(page.getByRole('status').filter({ hasText: 'Sent back.' })).toBeVisible()
 
     await l.reload()

@@ -183,7 +183,7 @@ export async function createPublishedCourse(page: Page, title: string) {
   await page.getByRole('button', { name: 'Add topic' }).click()
   await expect(page.getByRole('link', { name: 'First reading' })).toBeVisible()
   await page.getByRole('button', { name: 'Publish' }).click()
-  await expect(page.getByText('Published', { exact: true })).toBeVisible()
+  await expect(page.getByText('On the website', { exact: true })).toBeVisible()
 }
 
 /** Creates a published course with one reading lesson and a price (₹, GST included). Owner must be at aal2. */
@@ -200,7 +200,7 @@ export async function createPaidCourse(page: Page, title: string, priceRupees: s
   await page.getByRole('button', { name: 'Add topic' }).click()
   await expect(page.getByRole('link', { name: 'First reading' })).toBeVisible()
   await page.getByRole('button', { name: 'Publish' }).click()
-  await expect(page.getByText('Published', { exact: true })).toBeVisible()
+  await expect(page.getByText('On the website', { exact: true })).toBeVisible()
   await page.waitForLoadState('networkidle') // before hydration a click would submit the form as a plain GET
   await page.getByLabel('Price (₹)', { exact: true }).fill(priceRupees)
   await page.getByRole('button', { name: 'Start selling' }).click()

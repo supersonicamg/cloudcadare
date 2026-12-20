@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { z } from 'zod'
 import { average, dayIn, percent, whatsappLink } from '@educore/core/reports'
 import { SubmitButton } from '@educore/ui/submit-button'
 import { isEnabled } from '@educore/features'
@@ -17,7 +18,9 @@ import { cancelClass, markPresent } from './actions'
 export const metadata = { title: 'Classes' }
 
 export default async function Classes({ searchParams }: PageProps<'/[tenant]/admin/students/classes'>) {
-  const adding = (await searchParams).add === '1'
+  const query = await searchParams
+  const adding = query.add === '1'
+  const editId = z.uuid().safeParse(query.edit).success ? String(query.edit) : null
   const a = await requireAccess({ permission: 'member.view' }, '/admin/students/classes')
   const rights = studentRights(a)
   if (!rights.attendance && !rights.schedule) notFound()
@@ -28,6 +31,18 @@ export default async function Classes({ searchParams }: PageProps<'/[tenant]/adm
     rights.schedule ? a.db.from('courses').select('id, title').is('deleted_at', null).neq('status', 'archived').order('title') : null,
     rights.schedule && isEnabled(a.bundle.features, 'cohort.batches') ? a.db.from('batch_courses').select('course_id, batches(id, name)') : null,
   ])
+  // What a class needs beyond the lists: the link and the series, for changing or cancelling it.
+  const coming = rights.schedule
+    ? await a.db.from('live_sessions').select('id, title, course_id, batch_id, starts_at, ends_at, join_url, series_id').neq('status', 'cancelled').gte('ends_at', new Date(now).toISOString()).order('starts_at').limit(100)
+    : null
+  const series = new Set((coming?.data ?? []).filter((c) => c.series_id).map((c) => c.id))
+  const editing = coming?.data?.find((c) => c.id === editId)
+  const tz = a.bundle.tenant.timezone
+  const edit = editing ? {
+    id: editing.id, title: editing.title, course: editing.course_id ?? '', batch: editing.batch_id ?? '', link: editing.join_url ?? '',
+    date: dayIn(editing.starts_at, tz), time: new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(editing.starts_at)),
+    minutes: Math.round((new Date(editing.ends_at).getTime() - new Date(editing.starts_at).getTime()) / 60_000),
+  } : null
   const held = sessions.filter((s) => s.held)
   const upcoming = sessions.filter((s) => !s.held).reverse()
   const marks = rights.attendance ? await loadAttendance(a, held.map((s) => s.id)) : []
@@ -50,11 +65,16 @@ export default async function Classes({ searchParams }: PageProps<'/[tenant]/adm
   return (
     <>
       <PageHeader title="Live classes" lead="Schedule classes and see who joined.">
-        {rights.schedule && !adding && <Link className="btn" href="/admin/students/classes?add=1"><Ico n="plus" />Add a class</Link>}
+        {rights.schedule && !adding && !edit && <Link className="btn" href="/admin/students/classes?add=1"><Ico n="plus" />Add a class</Link>}
       </PageHeader>
 
       <div className="stack">
-        {rights.schedule && adding && (
+        {edit && (
+          <Card title={`Change “${edit.title}”`} lead={series.has(edit.id) ? 'Only this week is changed.' : undefined}>
+            <ClassForm key={edit.id} edit={edit} courses={courses?.data ?? []} batches={batches} today={dayIn(now, tz)} />
+          </Card>
+        )}
+        {rights.schedule && adding && !edit && (
           <Card title="Add a class" lead="It shows on the students’ Live classes page.">
             {courses?.data?.length
               ? <ClassForm courses={courses.data} batches={batches} today={dayIn(now, a.bundle.tenant.timezone)} />
@@ -69,7 +89,14 @@ export default async function Classes({ searchParams }: PageProps<'/[tenant]/adm
                 <li key={s.id}>
                   {when(s.startsAt)}
                   <span>{s.title}</span>
-                  {rights.schedule && <ConfirmButton action={cancelClass.bind(null, s.id)} label="Cancel class" name={`Cancel ${s.title}`} yes="Yes, cancel it" question={`Cancel “${s.title}”? Students will no longer see it.`} />}
+                  {rights.schedule && (
+                    <span className="acts-row">
+                      <Link className="link" href={`/admin/students/classes?edit=${s.id}`} aria-label={`Change ${s.title}, ${dateShort(s.startsAt)}`}>Change</Link>
+                      <ConfirmButton action={cancelClass.bind(null, s.id)} label="Cancel class" name={`Cancel ${s.title}, ${dateShort(s.startsAt)}`} yes="Yes, cancel it" question={`Cancel “${s.title}” on ${dateShort(s.startsAt)}? Students will no longer see it.`}>
+                        {series.has(s.id) && <label className="tick-line"><input type="checkbox" name="later" />And all the later weeks</label>}
+                      </ConfirmButton>
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>

@@ -2,6 +2,7 @@
 
 import { z } from 'zod'
 import { revalidatePath, updateTag } from 'next/cache'
+import { redirect } from 'next/navigation'
 import { ActionDenied, MfaRequired, requireActionAccess, type Access } from '@/lib/dal'
 import type { KeepState } from '@/lib/use-keep-form'
 
@@ -106,4 +107,39 @@ export async function setContent(courseId: string, batchId: string, add: boolean
   } catch (e) {
     return { error: message(e) }
   }
+}
+
+const MANAGE = { permission: 'batch.manage', feature: 'cohort.batches' } as const
+
+export async function updateBatch(batchId: string, _s: KeepState, form: FormData): Promise<KeepState> {
+  const parsed = z.object({
+    id: z.uuid(), name: z.string().trim().min(1).max(80), status: z.enum(['upcoming', 'enrolling', 'ongoing', 'completed']),
+    start: z.iso.date().nullable(), end: z.iso.date().nullable(),
+  }).safeParse({ id: batchId, name: form.get('name'), status: form.get('status'), start: form.get('start') || null, end: form.get('end') || null })
+  if (!parsed.success) return { error: 'Give the batch a name. If you set dates, use real dates.' }
+  const v = parsed.data
+  if (v.start && v.end && v.end < v.start) return { error: 'The last day is before the first day.' }
+  try {
+    const a = await requireActionAccess(MANAGE)
+    const { data, error } = await a.db.from('batches').update({ name: v.name, status: v.status, start_date: v.start, end_date: v.end }).eq('id', v.id).select('id')
+    if (error || !data.length) return { error: 'Could not save. Try again.' }
+    changed(a)
+    return { saved: true, message: 'Saved.' }
+  } catch (e) {
+    return { error: message(e) }
+  }
+}
+
+/** Only an empty batch: deleting one removes its classes and links with it. */
+export async function deleteBatch(batchId: string, _form: FormData): Promise<void> {
+  const id = z.uuid().parse(batchId)
+  const a = await requireActionAccess(MANAGE)
+  const uses = await Promise.all(
+    (['enrollments', 'access_whitelist', 'lessons', 'lesson_resources', 'live_sessions'] as const).map((t) => a.db.from(t).select('id', { count: 'exact', head: true }).eq('batch_id', id)),
+  )
+  if (uses.some((u) => u.error || u.count)) throw new Error('This batch still has students, recordings or classes')
+  const { error } = await a.db.from('batches').delete().eq('id', id)
+  if (error) throw new Error('Could not delete the batch')
+  changed(a)
+  redirect('/admin/batches')
 }

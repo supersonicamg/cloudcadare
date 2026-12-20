@@ -1,8 +1,10 @@
 import Link from 'next/link'
-import { requireAccess } from '@/lib/dal'
+import { can, requireAccess } from '@/lib/dal'
 import { dateLong } from '@/lib/format'
 import { Card, Empty, PageHeader } from '../_components/ui'
 import { Ico } from '../_components/icons'
+import { ConfirmButton } from '../_components/confirm'
+import { deleteBatch } from './actions'
 import { NewBatchForm } from './new-form'
 
 export const metadata = { title: 'Batches' }
@@ -57,7 +59,7 @@ export default async function Batches() {
                 )
                 return b.courses.length
                   ? <Link key={b.id} href={`/admin/batches/${b.id}`} aria-label={`${b.name}: students and recordings`}>{body}<Ico n="right" className="go" /></Link>
-                  : <div key={b.id} className="li">{body}</div>
+                  : <div key={b.id} className="li">{body}{can(a, 'batch.manage') && !b.students && !b.waiting && !b.recordings && <ConfirmButton action={deleteBatch.bind(null, b.id)} label="Delete" name={`Delete ${b.name}`} yes="Yes, delete" question={`Delete ${b.name}?`} />}</div>
               })}
             </div>
           ) : <Empty icon="users" title="No batches yet">Create the first one below.</Empty>}

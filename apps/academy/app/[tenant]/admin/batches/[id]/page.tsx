@@ -4,7 +4,9 @@ import { z } from 'zod'
 import { can, requireAccess } from '@/lib/dal'
 import { Card, PageHeader, Tabs } from '../../_components/ui'
 import { Ico } from '../../_components/icons'
-import { setContent, setStudents } from '../actions'
+import { ConfirmButton } from '../../_components/confirm'
+import { deleteBatch, setContent, setStudents } from '../actions'
+import { EditBatchForm } from '../edit-form'
 import { PickForm, type Pick } from '../pick-form'
 
 export const metadata = { title: 'Batch' }
@@ -20,7 +22,7 @@ export default async function Batch({ params, searchParams }: PageProps<'/[tenan
   const a = await requireAccess({ permission: 'enrollment.manage', feature: 'cohort.batches' }, `/admin/batches/${id}`)
 
   const [batch, allBatches] = await Promise.all([
-    a.db.from('batches').select('id, name, batch_courses(course_id, courses(title))').eq('id', id).maybeSingle(),
+    a.db.from('batches').select('id, name, status, start_date, end_date, batch_courses(course_id, courses(title))').eq('id', id).maybeSingle(),
     a.db.from('batches').select('id, name'),
   ])
   if (!batch.data) notFound()
@@ -77,6 +79,19 @@ export default async function Batch({ params, searchParams }: PageProps<'/[tenan
       <Tabs label="Course" current={`/admin/batches/${id}?course=${course.id}`} items={courses.map((c) => ({ href: `/admin/batches/${id}?course=${c.id}`, label: c.title }))} />
 
       <div className="stack">
+        {can(a, 'batch.manage') && (
+          <Card title="Batch details">
+            <details className="disc">
+              <summary><Ico n="down" />Change the name, dates or status</summary>
+              <div className="stack" style={{ marginTop: 16 }}>
+                <EditBatchForm id={id} name={batch.data.name} status={batch.data.status} start={batch.data.start_date ?? ''} end={batch.data.end_date ?? ''} />
+                {!st.inside.length && !rec.inside.length && !oth.inside.length && (
+                  <div><ConfirmButton action={deleteBatch.bind(null, id)} label="Delete this batch" yes="Yes, delete it" question="Delete this empty batch?" /></div>
+                )}
+              </div>
+            </details>
+          </Card>
+        )}
         <Card title={`Students in this batch (${st.inside.length})`} lead="A student is in one batch of a course at a time.">
           <div className="stack">
             {st.inside.length

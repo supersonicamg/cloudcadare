@@ -11,7 +11,7 @@ import { Ico } from '../../_components/icons'
 import { VideoUploader } from '../../_components/video-uploader'
 import { AddVideos } from '../add-videos'
 import { ConfirmButton } from '../../_components/confirm'
-import { stopSelling } from '../actions'
+import { deleteCourse, setCourseAway, stopSelling } from '../actions'
 import { EditCourseForm, PriceForm, type Head } from '../forms'
 import { RecordingsPanel } from '../recordings-panel'
 import { contentsLine, type ItemKind } from '@/lib/topic-items'
@@ -110,7 +110,11 @@ export default async function EditCourse({ params, searchParams }: PageProps<'/[
   const uploads = canUpload && sections.length > 0
 
   if (tab === 'details') {
+    const open = await a.db.from('enrollments').select('id', { count: 'exact', head: true }).eq('course_id', id).in('status', ['active', 'paused', 'completed'])
+    const taken = open.error || !can(a, 'enrollment.view') ? null : (open.count ?? 0)
+    const away = course.status === 'archived'
     return (
+      <div className="stack">
       <EditCourseForm id={id} head={head} v={{
         title: course.title, subtitle: course.subtitle, summary: course.summary, level: course.level, deliveryMode: course.delivery_mode,
         estimatedMinutes: course.estimated_minutes, outcomes: course.outcomes, requirements: course.requirements,
@@ -118,6 +122,23 @@ export default async function EditCourse({ params, searchParams }: PageProps<'/[
         sequential: ((course.settings ?? {}) as { sequential?: boolean }).sequential === true,
         certificate: isEnabled(a.bundle.features, 'learning.certificates') ? ((course.settings ?? {}) as { certificate?: boolean }).certificate !== false : null,
       }} />
+      <Card title={away ? 'This course is put away' : 'Put this course away or delete it'} className="narrow"
+        lead={away ? 'It is not on your website or in your course list.'
+          : taken ? `${taken === 1 ? '1 student has' : `${taken} students have`} this course, so it cannot be put away or deleted. They would lose it.`
+          : 'Putting it away keeps everything and takes it off your lists. Deleting cannot be undone here.'}>
+        <div className="acts-row">
+          {away && (
+            <form action={setCourseAway.bind(null, id, false)}><button className="btn btn-line sm">Bring it back as a draft</button></form>
+          )}
+          {!away && taken === 0 && (
+            <ConfirmButton action={setCourseAway.bind(null, id, true)} label="Put it away" yes="Yes, put it away" question="Take this course off your website and lists?" />
+          )}
+          {!published && taken === 0 && (
+            <ConfirmButton action={deleteCourse.bind(null, id)} label="Delete course" yes="Yes, delete it" question={`Delete “${course.title}” and everything in it?`} />
+          )}
+        </div>
+      </Card>
+      </div>
     )
   }
   if (tab === 'price') return <Price id={id} a={a} sale={sale} head={head} />

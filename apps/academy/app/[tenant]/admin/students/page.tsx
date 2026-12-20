@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { whatsappLink, daysBetween, dayIn } from '@educore/core/reports'
-import { requireAccess } from '@/lib/dal'
+import { can, requireAccess } from '@/lib/dal'
 import { nowMs } from '@/lib/format'
 import { byStudent, loadEnrolments, readAll } from '@/lib/admin-students'
 import { rights } from '../_components/sections'
@@ -75,6 +75,11 @@ export default async function Students({ searchParams }: PageProps<'/[tenant]/ad
       <PageHeader title="All students" lead="Everyone with a course, signed up without one, invited or suspended. Choose a name to change their courses or details.">
         {r.grant && <Link className="btn" href="/admin/students/add"><Ico n="userplus" />Add students</Link>}
       </PageHeader>
+      {r.grant && !can(a, 'enrollment.manage') && (
+        <p className="note-line" style={{ marginBottom: 16 }}>
+          <Ico n="shield" /><span>To also see people you invited, <Link className="link" style={{ fontSize: 'inherit' }} href="/admin/mfa?next=%2Fadmin%2Fstudents">enter your two-step code</Link>.</span>
+        </p>
+      )}
       {all.length === 0 ? (
         <div className="pn"><Empty icon="users" title="No students yet">They appear here when they sign up or pay. You can also add them yourself with Add students.</Empty></div>
       ) : (

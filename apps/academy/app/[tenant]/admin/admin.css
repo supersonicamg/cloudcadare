@@ -726,3 +726,9 @@ select.in-t{appearance:none;padding-right:42px;background:#fff url("data:image/s
   .side-g ul{gap:0}
   .side-g a{min-height:36px;font-size:15px}
 }
+.tick-line{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.tick-line input{width:18px;height:18px}
+.todo .li:has(>.danger,>.confirm){grid-template-columns:44px minmax(0,1fr) auto}
+
+/* The search window already marks its field with the line under it. */
+.adm dialog.palette input:focus-visible{outline:0;box-shadow:none}

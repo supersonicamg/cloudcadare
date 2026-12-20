@@ -564,3 +564,41 @@ export async function finishFileUpload(courseId: string, lessonId: string, path:
     return { error: message(e) }
   }
 }
+
+// ----------------------------------------------------- putting a course away
+
+/** A course that is gone must not stay on sale. */
+async function offSale(a: Access, courseId: string) {
+  const { data: items } = await a.db.from('product_items').select('product_id').eq('course_id', courseId)
+  if (!items?.length) return
+  const { error } = await a.db.from('products').update({ status: 'archived' }).in('id', items.map((i) => i.product_id))
+  if (error) console.error('taking the course off sale:', error.message)
+}
+
+/** Students who have it open. A course with students is never put away or deleted: they would lose it. */
+async function courseStudents(a: Access, courseId: string): Promise<number | null> {
+  // Without this permission the count reads as zero, which would look like nobody has the course.
+  if (!can(a, 'enrollment.view')) return null
+  const { count, error } = await a.db.from('enrollments').select('id', { count: 'exact', head: true }).eq('course_id', courseId).in('status', ['active', 'paused', 'completed'])
+  return error ? null : (count ?? 0)
+}
+
+export async function setCourseAway(courseId: string, away: boolean, _form: FormData): Promise<void> {
+  const a = await requireActionAccess({ permission: 'course.manage', feature: 'catalog.courses' })
+  if (away && (await courseStudents(a, courseId)) !== 0) throw new Error('This course has students')
+  const { error } = await a.db.from('courses').update({ status: away ? 'archived' : 'draft' }).eq('id', courseId)
+  if (error) throw new Error(message(error))
+  if (away) await offSale(a, courseId)
+  done(a)
+}
+
+/** Only a draft nobody has. It is hidden, not erased. */
+export async function deleteCourse(courseId: string, _form: FormData): Promise<void> {
+  const a = await requireActionAccess({ permission: 'course.manage', feature: 'catalog.courses' })
+  if ((await courseStudents(a, courseId)) !== 0) throw new Error('This course has students')
+  const { data, error } = await a.db.from('courses').update({ deleted_at: new Date().toISOString() }).eq('id', courseId).neq('status', 'published').select('id')
+  if (error || !data.length) throw new Error('Only a course that is not on the website can be deleted')
+  await offSale(a, courseId)
+  done(a)
+  redirect('/admin/courses')
+}

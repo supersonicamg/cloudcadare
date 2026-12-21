@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic page redesign · v21</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;650;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#080D1F;--ink2:#2A3142;--mut:#5B6475;--line:#E3E6EC;--bg:#F4F5F7;
+  --blue:#0057FB;--blue-d:#0046C8;--blue-t:#EAF1FF;--ok:#0F8A5F;--ok-t:#E5F4EE;--mark:#FFC21A;--vid:#0B0F1A;--bad:#C2412D;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.5 'Hanken Grotesk',system-ui,sans-serif;color:var(--ink);background:#E9EBEF;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;text-align:inherit}
+input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.i.s{width:15px;height:15px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- the mockup page around the device ---------- */
+.doc{max-width:1340px;margin:0 auto;padding:44px 24px 96px}
+.doc>h1{font-size:32px;line-height:1.15;font-weight:650;letter-spacing:-.015em;margin:0 0 8px}
+.lead{color:var(--ink2);max-width:720px;margin:0;font-size:16px}
+.card{background:#fff;border:1px solid #DADEE5;border-radius:12px}
+h2.sec{font-size:20px;font-weight:650;margin:0 0 16px;letter-spacing:-.005em}
+
+.today{display:grid;grid-template-columns:360px 1fr;gap:40px;padding:28px;margin:28px 0 20px}
+.stack{display:grid;grid-template-columns:1fr 88px;gap:8px}
+.stack ol{list-style:none;margin:0;padding:0;display:grid;gap:6px;align-content:start}
+.stack li{border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:13px;background:#FAFBFC;display:flex;gap:10px;line-height:1.35}
+.stack li .n{color:var(--mut);width:12px;flex:none;font-variant-numeric:tabular-nums}
+.stack li.v{background:var(--vid);color:#fff;border-color:var(--vid);height:76px;align-items:flex-end}
+.stack li.v .n{color:#8A93A6}
+.stack li.bad{border-color:#F0B4A8;background:#FFF4F1}
+.stack .side{border:1px dashed #C9CFD9;border-radius:6px;font-size:12px;color:var(--mut);padding:8px;line-height:1.35}
+.stack .arrow{grid-column:1/-1;font-size:13px;color:var(--bad);display:flex;gap:6px;align-items:flex-start;margin-top:4px}
+.stack .cap{grid-column:1/-1;font-size:13px;color:var(--mut);margin:0 0 4px}
+.probs ol{margin:0;padding:0;list-style:none;display:grid;gap:14px;counter-reset:p}
+.probs li{display:grid;grid-template-columns:28px 1fr;counter-increment:p}
+.probs li::before{content:counter(p);width:22px;height:22px;border-radius:50%;background:#FBE9E5;color:var(--bad);font-size:12px;font-weight:650;display:grid;place-items:center;margin-top:1px}
+.probs b{font-weight:600;display:block}
+.probs span{color:var(--ink2);font-size:14px}
+
+.rules{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:0 0 28px}
+.rule{padding:14px 16px;font-size:14px;color:var(--ink2)}
+.rule b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px;font-size:15px}
+
+.bar{position:sticky;top:0;z-index:100;background:#E9EBEF;padding:12px 0 14px;display:flex;gap:12px 24px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #D6DAE1;margin-bottom:20px}
+.bar .lab{font-size:13px;color:var(--mut);margin-right:8px}
+.seg{display:inline-flex;background:#fff;border:1px solid #D6DAE1;border-radius:9px;padding:3px;gap:2px}
+.seg button{padding:7px 13px;border-radius:6px;font-size:14px;font-weight:500;color:var(--ink2);display:inline-flex;gap:7px;align-items:center;white-space:nowrap}
+.seg button:hover{background:#F1F3F6}
+.seg button.on{background:var(--ink);color:#fff}
+.seg button .k{font-weight:650;opacity:.6}
+.pick{font-size:11px;font-weight:650;color:#fff;background:var(--blue);border-radius:4px;padding:1px 6px;letter-spacing:.01em}
+.seg button.on .pick{background:#fff;color:var(--ink)}
+.bar .reset{font-size:14px;color:var(--blue);font-weight:500;margin-left:auto}
+
+.why{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:28px;padding:24px 28px;margin-top:20px}
+.why h3{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 6px}
+.why .lead2{grid-column:1/-1;font-size:17px;margin:0;color:var(--ink)}
+.why .lead2 b{font-weight:650}
+.why ol{margin:0;padding-left:18px;font-size:14px;color:var(--ink2);display:grid;gap:6px}
+.why p{margin:0;font-size:14px;color:var(--ink2)}
+
+.verdict{display:grid;grid-template-columns:1fr 1fr;gap:40px;padding:28px;margin-top:28px}
+.verdict p{margin:0 0 12px;color:var(--ink2)}
+.verdict ul{margin:0;padding-left:18px;color:var(--ink2);font-size:14px;display:grid;gap:8px}
+.verdict b{color:var(--ink);font-weight:600}
+
+/* ---------- the device ---------- */
+.dev{position:relative;margin:0 auto;background:var(--bg);border:1px solid #CDD2DA;border-radius:12px;overflow:hidden;container:app/inline-size;height:800px;width:100%;max-width:1280px;font-size:15px}
+.dev.phone{width:410px;border:10px solid #12151C;border-radius:40px;height:820px}
+.scr{height:100%;overflow:auto;overscroll-behavior:contain}
+.dev ::-webkit-scrollbar{width:10px;height:10px}
+.dev ::-webkit-scrollbar-thumb{background:#C9CED8;border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+
+.tb{position:sticky;top:0;z-index:20;height:52px;display:flex;align-items:center;gap:14px;padding:0 16px;background:#fff;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:650;font-size:15px;padding-right:14px;border-right:1px solid var(--line);height:28px}
+.brand i{width:22px;height:22px;border-radius:5px;background:var(--ink);display:grid;place-items:center;color:#fff;font-style:normal;font-size:12px}
+.tbb{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:500;white-space:nowrap;background:#fff}
+.tbb:hover{background:#F4F6FA}
+.tbb.on{border-color:#B8CCF5;color:var(--blue);background:var(--blue-t)}
+.ct{font-style:normal;font-size:12px;color:var(--mut);background:#EEF0F4;border-radius:10px;padding:0 7px;font-weight:600;line-height:18px}
+.on>.ct,.tabs .on .ct{background:var(--blue-t);color:var(--blue)}
+.crumb{font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.crumb b{color:var(--ink);font-weight:600}
+.cprog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);white-space:nowrap}
+.pbar{display:inline-block;width:110px;height:6px;border-radius:3px;background:#E3E7EE;overflow:hidden;flex:none}
+.pbar i{display:block;height:100%;background:var(--blue);border-radius:3px}
+.sp{flex:1}
+
+/* player */
+.vid{position:relative;background:var(--vid);border-radius:10px;overflow:hidden;aspect-ratio:16/9;color:#fff;flex:none}
+.vs,.vs svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vplay{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:68px;height:68px;border-radius:50%;background:rgba(8,13,31,.85);display:grid;place-items:center;color:#fff}
+.vplay:hover{background:var(--blue)}
+.vplay .i{width:28px;height:28px}
+.vc{position:absolute;left:0;right:0;bottom:0;padding:28px 10px 6px;background:linear-gradient(rgba(5,8,18,0),rgba(5,8,18,.88) 55%)}
+.vbar{position:relative;height:16px;cursor:pointer;display:flex;align-items:center;margin:0 4px}
+.vbar::before{content:'';position:absolute;left:0;right:0;height:4px;border-radius:2px;background:rgba(255,255,255,.28)}
+.vbar:hover::before{height:6px}
+.vfill{position:absolute;left:0;height:4px;border-radius:2px;background:#4C8DFF}
+.vmark{position:absolute;top:2px;width:3px;height:12px;margin-left:-1px;background:var(--mark);border-radius:1px;pointer-events:none}
+.vrow{display:flex;align-items:center;gap:2px}
+.vb{width:34px;height:34px;display:inline-grid;place-items:center;border-radius:6px;flex:none}
+.vc .vb:hover,.mini .vb:hover{background:rgba(255,255,255,.14)}
+.vb.txt{width:auto;padding:0 9px;font-size:13px;font-weight:600}
+.vb.lt{color:var(--ink2)}
+.vb.lt:hover{background:#EEF1F5}
+.vb[disabled]{opacity:.35;cursor:default}
+.vt{font-size:13px;margin-left:6px;font-variant-numeric:tabular-nums;color:#DDE3EE;white-space:nowrap}
+
+/* title, next */
+.ttl{padding:20px 2px 0}
+.kick{font-size:13px;color:var(--mut);margin:0 0 4px}
+.ttl h1{font-size:25px;line-height:1.22;font-weight:650;margin:0 0 6px;letter-spacing:-.012em}
+.sum{margin:0 0 14px;color:var(--ink2);max-width:640px}
+.wl{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);margin:0}
+.next{margin:24px 2px 8px;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:#fff;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.next .nx{flex:1;min-width:200px}
+.next .nx b{display:block;font-weight:600}
+.next .nx span{font-size:13px;color:var(--mut)}
+.nx-a{display:flex;align-items:center;gap:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:42px;padding:0 18px;border-radius:8px;background:var(--blue);color:#fff;font-weight:600;font-size:15px;white-space:nowrap}
+.btn:hover{background:var(--blue-d)}
+.btn.sm{height:34px;padding:0 13px;font-size:14px;font-weight:500}
+.btn.line{background:#fff;color:var(--ink);border:1px solid #CCD2DC}
+.btn.line:hover{background:#F4F6FA}
+.lnk{color:var(--blue);font-weight:500;font-size:14px;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.lnk:hover{text-decoration:underline}
+
+/* tabs */
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);padding:0 14px;flex:none;background:#fff}
+.tabs button{height:48px;padding:0 8px;font-size:14px;font-weight:500;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;gap:8px;align-items:center;white-space:nowrap}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{color:var(--ink);border-color:var(--ink)}
+
+/* study material list */
+.pad{padding:16px}
+.mintro{font-size:13px;color:var(--mut);margin:0 0 12px}
+.mlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.mrow{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.mrow:hover{border-color:#B9C2D0}
+.mrow.cur{border-color:#9DBBF5;background:var(--blue-t)}
+.mic{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;flex:none}
+.mic.slides{background:#EAF1FF;color:var(--blue)}
+.mic.guide{background:#E6F4EE;color:#0F7A55}
+.mtx{flex:1;min-width:0}
+.mtx b{display:block;font-weight:500;line-height:1.3}
+.mtx span{font-size:13px;color:var(--mut)}
+.ok{color:var(--ok);display:inline-flex}
+.chev{color:#98A1B0}
+
+/* reader */
+.rd{display:flex;flex-direction:column;min-height:0;height:100%;background:#E7EAF0}
+.rh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fff;flex:none}
+.rt{flex:1 1 180px;min-width:0}
+.rt .kind{font-size:12px;color:var(--mut);display:block;line-height:1.3}
+.rt b{font-weight:600;font-size:15px;line-height:1.3;display:block}
+.rpn{display:flex;align-items:center;gap:2px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rbk{flex-basis:100%;display:flex;justify-content:space-between;align-items:center}
+.rd{min-width:0;width:100%}
+.rpages{flex:1;min-height:0;overflow:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-content:start}
+.rd.flow{height:auto;border-radius:10px;overflow:visible}
+.rd.flow .rpages{overflow:visible}
+.pg{width:100%;justify-self:center;background:#fff;border-radius:4px;box-shadow:0 1px 2px rgba(8,13,31,.14),0 0 0 1px rgba(8,13,31,.04);position:relative;container-type:inline-size;color:var(--ink)}
+.pg.slide{aspect-ratio:16/9;padding:5.5% 7%}
+.pg.slide h3{font-size:5cqw;line-height:1.2;margin:0 0 3.2cqw;font-weight:650;padding-left:2.4cqw;border-left:.8cqw solid var(--blue)}
+.pg.slide ul{margin:0;padding-left:3.6cqw}
+.pg.slide li{font-size:3.25cqw;margin:0 0 1.5cqw;line-height:1.35}
+.pg.cover{background:#0B1838;color:#fff;display:flex;flex-direction:column;justify-content:flex-end}
+.pg.cover h3{border:0;padding:0;font-size:8cqw;margin:0;color:#fff}
+.pg.cover p{font-size:3cqw;color:#9DB6E8;margin:0 0 1.5cqw}
+.pg.cover .bar2{position:absolute;left:7cqw;top:6cqw;width:12cqw;height:1.2cqw;background:#4C8DFF}
+.pn{position:absolute;right:2.6cqw;bottom:2cqw;font-size:2.2cqw;color:#9AA3B2}
+.cover .pn{color:#6E83B0}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:1.6cqw 3cqw}
+.sg div{font-size:2.9cqw;line-height:1.3;border-top:.25cqw solid #E3E7EE;padding-top:1.2cqw}
+.sg b{font-weight:600;display:block}
+.sg span{color:var(--mut)}
+.pg.doc{padding:30px 32px 34px;font-size:14px;max-width:720px}
+.pg.slide{max-width:900px}
+.pg.doc h3{font-size:18px;font-weight:650;margin:0 0 10px}
+.pg.doc p{margin:0 0 10px;color:var(--ink2)}
+.pg.doc ol{margin:0;padding-left:20px;display:grid;gap:8px;color:var(--ink2)}
+.pg.doc pre{font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:#0E1424;color:#D6E2FF;padding:14px;border-radius:6px;overflow:auto;margin:0 0 6px}
+.pg.doc .pn{position:static;display:block;font-size:11px;margin-top:18px}
+
+/* notes */
+.nbox{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff}
+.nhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.nhead label{font-size:14px;font-weight:600}
+.seg.sm{border-color:var(--line)}
+.seg.sm button{padding:3px 8px;font-size:12px;gap:4px;font-variant-numeric:tabular-nums}
+.dev .seg button.on{background:var(--blue-t);color:var(--blue)}
+.dev textarea{width:100%;border:1px solid #CCD2DC;border-radius:8px;padding:10px 12px;font-size:14px;resize:vertical;min-height:70px;display:block;background:#fff}
+.dev textarea:focus{outline:2px solid var(--blue);outline-offset:-1px;border-color:transparent}
+.dev textarea.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.nact{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:8px}
+.hint{font-size:12px;color:var(--mut)}
+kbd{font:600 11px/1 'Hanken Grotesk',sans-serif;border:1px solid #CCD2DC;border-bottom-width:2px;border-radius:4px;padding:2px 5px;background:#fff;color:var(--ink2)}
+.nlh{font-size:13px;color:var(--mut);margin:18px 0 4px}
+.nlist{list-style:none;padding:0;margin:0}
+.nlist li{padding:11px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start}
+.stamp{font-size:12px;font-weight:600;color:var(--blue);background:var(--blue-t);border-radius:5px;padding:0 7px;height:22px;display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stamp:hover{background:#DCE7FF}
+.stamp .i{width:12px;height:12px}
+.nlist p{margin:0;font-size:14px;line-height:1.45}
+.nlist p.m{color:var(--mut)}
+.nfoot{margin:10px 0 0}
+
+/* mini player */
+.mini{background:#0F1422;color:#fff;border-radius:10px;overflow:hidden}
+.mthumb{position:relative;aspect-ratio:16/9}
+.mthumb svg{width:100%;height:100%;display:block}
+.mbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.25)}
+.mbar i{display:block;height:100%;background:#4C8DFF}
+.mrow2{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 12px}
+.minfo{flex:1;font-size:12px;color:#B7C0D2;line-height:1.35;min-width:0}
+.minfo b{display:block;font-size:13px;font-weight:600;color:#fff}
+.mini .lnk{color:#9CC0FF;font-size:13px}
+.mini.float{position:absolute;z-index:30;right:16px;bottom:16px;width:300px;box-shadow:0 10px 28px rgba(8,13,31,.32);display:none}
+.dev.show-mini .mini.float{display:block}
+.mini.float.always{display:none}
+
+/* A: side by side */
+.A{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:calc(100% - 52px)}
+.a-main{overflow:auto;padding:22px 26px 32px;min-width:0}
+.a-side{background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;min-width:0}
+.a-body{flex:1;min-height:0;overflow:auto}
+.a-body.host{overflow:hidden;display:flex;flex-direction:column}
+.A.sw{grid-template-columns:minmax(0,1fr) 380px}
+.A.sw .a-main{padding:0;display:flex;flex-direction:column;overflow:hidden}
+.A.sw .a-side .vid{border-radius:0}
+.a-st{padding:12px 16px 2px}
+.a-st b{display:block;font-weight:600;line-height:1.3}
+.a-st span{font-size:13px;color:var(--mut)}
+
+/* B: video on top */
+.B{max-width:980px;margin:0 auto;padding:22px 24px 230px}
+.B .tabs{padding:0;margin-top:22px;position:sticky;top:52px;z-index:6;background:var(--bg)}
+.B .b-body{padding:18px 0 0}
+.B .rd.flow .rh{position:sticky;top:101px;z-index:5;border:1px solid var(--line);border-radius:10px 10px 0 0}
+.B .rd.flow{background:#E7EAF0}
+.chap{list-style:none;margin:8px 0 0;padding:0;display:grid}
+.chap li button{width:100%;display:flex;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.chap li button:hover{color:var(--blue)}
+.about p{margin:0 0 10px;color:var(--ink2);max-width:640px}
+.newtag{font-size:11px;font-weight:600;color:#8A5A00;background:#FFF3D1;border-radius:4px;padding:1px 6px;margin-left:6px}
+
+/* C: step by step */
+.C{display:grid;grid-template-columns:310px minmax(0,1fr);height:calc(100% - 52px)}
+.dev.cn .C{margin-right:350px}
+.c-rail{background:#fff;border-right:1px solid var(--line);padding:22px 16px 20px;overflow:auto}
+.c-rail h2{font-size:20px;line-height:1.25;font-weight:650;margin:0 0 10px;letter-spacing:-.01em}
+.c-prog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut)}
+.steps{list-style:none;margin:16px -6px 16px;padding:0;display:grid;gap:2px}
+.steps li{position:relative}
+.steps li:not(:last-child)::after{content:'';position:absolute;left:22px;top:42px;bottom:-8px;width:1.5px;background:#E1E5EC}
+.step{width:100%;display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:8px;position:relative;z-index:1}
+.step:hover{background:#F4F6FA}
+.step.cur{background:var(--blue-t)}
+.sn{width:26px;height:26px;border-radius:50%;border:1.5px solid #C6CDD8;display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--mut);flex:none;background:#fff;font-variant-numeric:tabular-nums}
+.sn .i{width:14px;height:14px;stroke-width:2.4}
+.sn.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.sn.cur{border-color:var(--blue);color:var(--blue);border-width:2px}
+.step .sx{min-width:0}
+.step b{display:block;font-weight:500;font-size:14px;line-height:1.3}
+.step span{font-size:12px;color:var(--mut)}
+.c-after{border-top:1px solid var(--line);padding-top:14px;font-size:13px;color:var(--mut)}
+.c-after b{display:block;color:var(--ink);font-weight:500;font-size:14px}
+.c-rail .mini{margin:0 0 16px}
+.c-main{overflow:auto;padding:22px 28px 40px;min-width:0}
+.c-main .rd.flow{border-radius:10px}
+.c-main .rd.flow .rh{position:sticky;top:-22px;z-index:5;border-radius:10px 10px 0 0}
+.c-foot{display:flex;align-items:center;gap:16px;margin-top:18px;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:#fff;flex-wrap:wrap}
+.c-foot .nx{flex:1;min-width:200px}
+.c-foot .nx b{display:block;font-weight:600;font-size:17px}
+.c-foot .nx span{font-size:13px;color:var(--mut)}
+.c-notes{position:absolute;top:52px;right:0;bottom:0;width:350px;background:#fff;border-left:1px solid var(--line);z-index:15;display:flex;flex-direction:column}
+.c-nh{display:flex;align-items:center;justify-content:space-between;padding:10px 10px 10px 16px;border-bottom:1px solid var(--line)}
+.c-nh b{font-weight:600}
+.c-nb{flex:1;overflow:auto;padding:16px}
+.mini.cf{display:none}
+
+/* drawer */
+.scrim{position:absolute;inset:0;background:rgba(8,13,31,.38);z-index:40}
+.drawer{position:absolute;top:0;left:0;bottom:0;width:390px;max-width:92%;background:#fff;z-index:41;display:flex;flex-direction:column;box-shadow:8px 0 30px rgba(8,13,31,.2)}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:12px 10px 4px 18px}
+.dh b{font-size:17px;font-weight:650}
+.dsub{font-size:13px;color:var(--mut);padding:0 18px 12px}
+.dctl{padding:0 18px 12px;display:grid;gap:10px}
+.dctl .seg{display:flex}
+.dctl .seg button{flex:1;justify-content:center}
+.dsearch{display:flex;align-items:center;gap:8px;border:1px solid #CCD2DC;border-radius:8px;padding:0 10px;height:38px;color:var(--mut)}
+.dsearch input{border:0;outline:0;flex:1;font-size:14px;background:none;min-width:0}
+.dsearch:focus-within{outline:2px solid var(--blue);outline-offset:-1px;border-color:transparent}
+.dlist{list-style:none;margin:0;padding:4px 10px 20px;overflow:auto;flex:1;border-top:1px solid var(--line)}
+.drow{width:100%;display:flex;gap:12px;align-items:flex-start;padding:10px 8px;border-radius:8px}
+.drow:hover{background:#F4F6FA}
+.drow.cur{background:var(--blue-t)}
+.drow .sx{min-width:0}
+.drow b{display:block;font-weight:500;font-size:14px;line-height:1.3}
+.drow span{font-size:12px;color:var(--mut)}
+.dempty{padding:20px 8px;color:var(--mut);font-size:14px}
+
+.toast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;z-index:60;white-space:nowrap;display:flex;gap:8px;align-items:center;box-shadow:0 6px 20px rgba(8,13,31,.3)}
+.toast[hidden]{display:none}
+
+/* ---------- phone width ---------- */
+@container app (max-width: 760px){
+  .hide-s{display:none!important}
+  .tb{padding:0 10px;gap:8px}
+  .tbb{padding:0 10px}
+  .brand{display:none}
+  .vt{font-size:12px;margin-left:2px}
+  .vb{width:30px;height:32px}
+  .vrow .opt{display:none}
+  .vplay{width:56px;height:56px}
+  .ttl{padding:16px 16px 0}
+  .ttl h1{font-size:21px}
+  .sum{font-size:14px}
+  .next{margin:18px 16px 24px}
+  .next .nx-a{width:100%;justify-content:space-between}
+  .next .btn{flex:1}
+  .pad{padding:14px 16px}
+  .pg.doc{padding:20px 18px 22px}
+  .nact .hint{visibility:hidden}
+
+  .A,.A.sw{display:block;height:auto}
+  .a-main{overflow:visible;padding:0}
+  .A .a-main>.vid{position:sticky;top:52px;z-index:8;border-radius:0}
+  .a-side{border-left:0;border-top:1px solid var(--line);margin-top:20px}
+  .a-body,.a-body.host{overflow:visible;display:block}
+  .A .rd{height:auto}
+  .A .rpages{overflow:visible;padding:12px}
+  .swapbtn{display:none!important}
+
+  .B{padding:0 0 120px}
+  .B .vid{border-radius:0}
+  .B .tabs{padding:0 12px;margin-top:18px}
+  .B .b-body{padding:14px 12px 0}
+  .B .about,.B .chap{padding:0 4px}
+  .B .rd.flow .rh{top:100px}
+  .B .rpages{padding:10px}
+  .mini.float{left:8px;right:8px;bottom:8px;width:auto;border-radius:12px}
+  .dev.show-mini .mini.float{display:flex}
+  .mini.float .mthumb{width:112px;flex:none}
+
+  .C{display:block;height:auto}
+  .dev.cn .C{margin-right:0}
+  .c-rail{border-right:0;border-bottom:1px solid var(--line);padding:16px 16px 14px;overflow:visible}
+  .c-rail h2{font-size:19px}
+  .steps{display:flex;overflow-x:auto;gap:8px;margin:14px -16px 0;padding:0 16px 4px;scrollbar-width:none}
+  .steps li::after{display:none}
+  .step{flex-direction:column;gap:8px;width:136px;min-height:96px;border:1px solid var(--line);background:#fff}
+  .step.cur{border-color:#9DBBF5}
+  .c-rail .mini.cr,.c-after{display:none}
+  .c-main{overflow:visible;padding:16px 12px 120px}
+  .c-main .rd.flow .rh{top:52px}
+  .mini.cf{position:absolute;z-index:30;left:8px;right:8px;bottom:8px;display:flex;border-radius:12px;box-shadow:0 10px 28px rgba(8,13,31,.32)}
+  .mini.cf .mthumb{width:112px;flex:none}
+  .c-notes{z-index:45;top:auto;height:72%;width:auto;left:0;border-left:0;border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(8,13,31,.25)}
+}
+
+@media (max-width:1100px){
+  .today,.verdict{grid-template-columns:1fr}
+  .rules{grid-template-columns:1fr 1fr}
+  .why{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="3.6" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="13.9" y="5" width="3.6" height="14" rx="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4v4h4"/><text x="12.5" y="15" font-size="7" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700" font-family="Hanken Grotesk,sans-serif">10</text></symbol>
+  <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4h-4"/><text x="11.5" y="15" font-size="7" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700" font-family="Hanken Grotesk,sans-serif">10</text></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-3.6L7 20z"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".9" fill="currentColor"/><circle cx="4.5" cy="12" r=".9" fill="currentColor"/><circle cx="4.5" cy="18" r=".9" fill="currentColor"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v10.5L13.5 20H5z"/><path d="M13.5 20v-5.5H19M8.5 9h7M8.5 12.5h4"/></symbol>
+  <symbol id="i-slides" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12.5" rx="1.5"/><path d="M12 16.5V20M8 20h8M7 8.5h6M7 11.5h9"/></symbol>
+  <symbol id="i-guide" viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14.5 3v4.5H19M9 12h7M9 15.5h7M9 8.5h3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+  <symbol id="i-chevl" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></symbol>
+</svg>
+
+<div class="doc">
+  <h1>The topic page, rethought</h1>
+  <p class="lead">Three ways to rebuild the learner's topic page, all clickable. Play the class, open the slides, write a note, then switch to phone width. Every one uses a real Batch 11 topic: Session 9, Amazon S3, with its four files.</p>
+
+  <section class="card today" aria-labelledby="t-h">
+    <div class="stack">
+      <p class="cap">The live page today, top to bottom</p>
+      <ol>
+        <li class="v"><span class="n">1</span>Video</li>
+        <li><span class="n">2</span>Back 10 s · Forward 10 s · Speed · Mark this moment</li>
+        <li><span class="n">3</span>Write a note box</li>
+        <li><span class="n">4</span>Kind, title and summary</li>
+        <li class="bad"><span class="n">5</span>In this topic: video + 4 files</li>
+        <li><span class="n">6</span>Previous · Next topic</li>
+        <li><span class="n">7</span>Topics · My notes buttons</li>
+      </ol>
+      <div class="side">Side panel: Topics tab and My notes tab</div>
+      <p class="arrow"><svg class="i s"><use href="#i-alert"/></svg>Click a file in 5: a new page loads, the file takes the video's place and the class stops.</p>
+    </div>
+    <div class="probs">
+      <h2 class="sec" id="t-h">What goes wrong today</h2>
+      <ol>
+        <li><div><b>Opening a file throws you out of the class.</b><span>Each slide deck or guide loads a new page in the video's place. The recording stops, and "Back to the video" is the only way back to your spot.</span></div></li>
+        <li><div><b>The page reads in an odd order.</b><span>Video, a strip of buttons, a note box, and only then the title. The files come after that, then Previous and Next, then two more buttons.</span></div></li>
+        <li><div><b>Two lists look alike and compete.</b><span>"In this topic" lists this topic's files. The side panel lists the month's topics. Both are rows with ticks.</span></div></li>
+        <li><div><b>Notes are split in two.</b><span>You write a note in a box under the video, but you read your notes in a side tab.</span></div></li>
+        <li><div><b>Every file just says "PDF".</b><span>A slide deck and a step-by-step lab guide look the same, so you can't tell which one to open first.</span></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <div class="rules">
+    <div class="card rule"><b>The class never stops</b>Opening a file never replaces the video or loads a new page.</div>
+    <div class="card rule"><b>This topic here, the course in a drawer</b>Files and notes sit beside the lesson. All 39 topics open from one button.</div>
+    <div class="card rule"><b>Title before tools</b>You see what you're studying first, then the tools for it.</div>
+    <div class="card rule"><b>Controls in the player</b>Skip, speed and bookmark live on the video, like any player.</div>
+    <div class="card rule"><b>One filled button</b>Next topic, or next step. Everything else is a plain link.</div>
+  </div>
+
+  <div class="bar" role="toolbar" aria-label="Mockup controls">
+    <div><span class="lab">Variant</span><span class="seg" id="vseg">
+      <button data-act="v:A"><span class="k">A</span>Side by side <span class="pick">My pick</span></button>
+      <button data-act="v:B"><span class="k">B</span>Video on top</button>
+      <button data-act="v:C"><span class="k">C</span>Step by step</button>
+    </span></div>
+    <div><span class="lab">Screen</span><span class="seg" id="wseg">
+      <button data-act="w:desk">Laptop</button>
+      <button data-act="w:phone">Phone</button>
+    </span></div>
+    <button class="reset" data-act="reset">Start over</button>
+  </div>
+
+  <div class="dev" id="dev"></div>
+
+  <section class="card why" id="why" aria-live="polite"></section>
+
+  <section class="card verdict">
+    <div>
+      <h2 class="sec">My pick: A, which becomes B on a phone</h2>
+      <p>The class recording is the lesson, and the files back it up. Learners watch the trainer, glance at the slide the trainer is on, and jot a note. A puts those three side by side on a laptop. On a phone it falls back to B's layout: the video sticks to the top and the files open under it, so the same rules hold.</p>
+      <p>Pick <b>C</b> instead if you want learners to work through every file in order. Pick <b>B</b> everywhere if you want the simplest build and a page that feels like YouTube.</p>
+    </div>
+    <div>
+      <h2 class="sec">What changes in the build</h2>
+      <ul>
+        <li><b>Files open without leaving the page.</b> Today <code>?item=</code> loads a new page. It becomes a switch inside the page, so the player stays loaded and keeps playing. <code>?item=</code> stays only for links from My notes.</li>
+        <li><b>Fewer blocks.</b> The "In this topic" list, the strip under the video, the phone's Topics and My notes buttons and the side panel's Topics tab all go. They're replaced by one panel for this topic and one drawer for the course.</li>
+        <li><b>Files say what they are.</b> Staff already title files "Slides: …", so the page can show Slides or Guide from the title, with no new field.</li>
+        <li><b>No database changes for A, B or C.</b> They all use the same topics, files, opened marks and notes stamped with a time or a page. Only the chapters in B's About tab would need a new field, and that's optional.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ---------------- data (real Batch 11 topic; durations, chapters and notes are samples) ---------------- */
+const DUR = 6130 // 1:42:10
+const ITEMS = [
+  { id:'s1', type:'slides', label:'Slides', title:'Amazon S3', pages:[
+    { cover:'Amazon S3', sub:'Simple Storage Service · Session 9' },
+    { h:'What S3 is', b:['Object storage: you keep files (objects) in buckets','No disks to size: it grows as you add data','Designed for 99.999999999% durability','Reached over HTTPS, only by whoever you allow'] },
+    { h:'Buckets', b:['A bucket holds objects','Its name is unique across every AWS account','It lives in the one Region you choose','Private by default'] },
+    { h:'Objects', b:['Key: the full path, e.g. reports/2026/may.csv','Value: the bytes, up to 5 TB per object','Metadata: content type, tags, your own fields','A version ID once versioning is on'] },
+    { h:'Storage classes', grid:[['Standard','Used often'],['Intelligent-Tiering','Access you can\u2019t predict'],['Standard-IA','About once a month'],['One Zone-IA','Copies you can rebuild'],['Glacier Instant Retrieval','A few times a year'],['Glacier Deep Archive','Kept for years, hours to restore']] },
+    { h:'Who can get in', b:['Block Public Access: on by default','Bucket policy: rules on the bucket','IAM policy: rules on the user or role','Encryption at rest: SSE-S3 by default'] },
+  ]},
+  { id:'s2', type:'slides', label:'Slides', title:'Amazon S3 in detail', pages:[
+    { cover:'Amazon S3 in detail', sub:'Versioning, lifecycle, websites, cost' },
+    { h:'Versioning', b:['Keeps every version of an object','A delete only adds a delete marker','Once on, it can be suspended, never removed'] },
+    { h:'Lifecycle rules', b:['Move objects to a cheaper class after N days','Expire old versions','Clean up unfinished multipart uploads'] },
+    { h:'Static website hosting', b:['Turn on website hosting for the bucket','Set index.html and error.html','Allow public read with a bucket policy','Put CloudFront in front for HTTPS'] },
+    { h:'What you pay for', b:['Storage: GB per month, by class','Requests: PUT, GET, LIST','Data sent out to the internet','Retrieval fees on IA and Glacier classes'] },
+  ]},
+  { id:'g1', type:'guide', label:'Step-by-step guide', title:'Creating an S3 bucket', pages:[
+    { h:'1. Create the bucket', ol:['Sign in to the AWS console and open S3.','Choose Create bucket.','Name it, for example ceap-batch11-yourname. Use lowercase letters, numbers and hyphens.','Pick the Region closest to you, for example ap-south-1 (Mumbai).'] },
+    { h:'2. Settings', ol:['Object Ownership: keep ACLs disabled.','Block all public access: keep it on.','Bucket Versioning: Enable.','Default encryption: SSE-S3.','Choose Create bucket.'] },
+    { h:'3. Upload and check', ol:['Open the bucket and choose Upload.','Add a file and choose Upload.','Open the object and copy its URL.','Open the URL in a private window. You get AccessDenied, which is what should happen.'] },
+  ]},
+  { id:'g2', type:'guide', label:'Step-by-step guide', title:'S3 bucket policy', pages:[
+    { h:'Allow public read for one folder', t:'Bucket › Permissions › Bucket policy › Edit, then paste:', code:`{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Sid": "PublicReadSite",
+    "Effect": "Allow",
+    "Principal": "*",
+    "Action": "s3:GetObject",
+    "Resource": "arn:aws:s3:::ceap-static-site-demo/site/*"
+  }]
+}` },
+    { h:'Before it works', ol:['Turn off Block Public Access for this bucket only.','Save the policy.','Open an object URL under site/. It loads.','After class: delete the policy and turn Block Public Access back on.'] },
+  ]},
+]
+const CHAPTERS = [[0,'Recap: IAM users and roles'],[380,'What S3 is and when to use it'],[1305,'Buckets, objects and keys'],[2040,'Hands-on: create a bucket'],[3490,'Versioning and storage classes'],[4350,'Hands-on: a bucket policy'],[5460,'Questions']]
+const MONTHS = { m1:'Cloud basics', m2:'FinOps', m4:'Get hired' }
+const MONTH_FULL = { m1:'Month 1: Cloud basics, AWS, Azure and Linux', m2:'Month 2: FinOps and cloud costs', m4:'Month 4: Design, defend, get hired' }
+const T = (m, list) => list.map(([title, min, files]) => ({ m, title, min, files }))
+const TOPICS = [
+  ...T('m1', [['Cloud computing basics and EC2 basics',98,3],['Amazon EC2 hands-on',104,1],['EBS volumes, hands-on',87,3],['Azure fundamentals',112,3],['Azure virtual machines, hands-on',95,2],['AWS auto scaling, part 1',78,1],['AWS auto scaling, hands-on',91,0],['AWS IAM',106,3],['Amazon S3, hands-on',102,4],['S3 hands-on and static website hosting',96,1],['Amazon EFS, part 1',84,3],['Amazon EFS, part 2',58,0],['Amazon VPC',110,2],['Amazon VPC and CloudWatch',101,1],['Azure Well-Architected Framework',88,1],['Azure platform architecture',93,1],['Azure DNS and architecture patterns',85,0],['Azure architecture and platform walkthrough',97,1]]),
+  ...T('m2', [['FinOps session 1',96,1],['FinOps session 2',102,1],['FinOps session 3: RFI and RFP',88,2],['TBM and CMP tool onboarding',94,1],['Guest session by Ashish, part 1',71,0],['Guest session by Ashish, part 2',66,0],['FinOps roles, access and the Economize tool',90,1],['ITAM and ITFM in FinOps',85,1],['Cost optimization levers for AWS',108,2],['FinOps dashboards: review',79,1],['FinOps dashboards: production',97,1],['AWS Cost and Usage Report (CUR) export',83,1],['Cost Explorer and budget alerts',92,1],['FinOps in the organization',87,0],['Planning a yearly FinOps budget',99,1]]),
+  ...T('m4', [['Interview preparation: building your resume',74,2],['Interview questions discussion',96,1],['Interview preparation (26 Sep)',88,0],['Interview preparation (27 Sep)',91,0],['Interview preparation and storytelling (24 Oct)',84,0],['Interview preparation and storytelling (25 Oct)',80,0]]),
+]
+const CUR = 8 // index of the topic on screen (Topic 9 of month 1)
+const START_NOTES = () => [
+  { id:1, t:762, body:'Bucket names are global. If anyone already has the name, you can\u2019t use it.' },
+  { id:2, t:1490, bm:true },
+  { id:3, item:'s1', page:5, body:'Deep Archive is the cheapest but takes hours to get back.' },
+]
+
+/* ---------------- state ---------------- */
+const fresh = () => ({ v:S0.v, w:S0.w, playing:false, t:2052, rate:1, open:null, page:1, tab:'material', swapped:false, drawer:false, month:'m1', q:'', draft:'', stampTo:'time', cNotes:false, opened:new Set(['s1']), notes:START_NOTES(), nid:10, keep:{}, jump:false, scrollTo:null })
+const S0 = { v:'A', w:'desk' }
+let S = fresh()
+
+/* ---------------- helpers ---------------- */
+const $ = (s, r = document) => r.querySelector(s)
+const $$ = (s, r = document) => [...r.querySelectorAll(s)]
+const p2 = n => String(n).padStart(2, '0')
+const fmt = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? `${h}:${p2(m)}:${p2(x)}` : `${m}:${p2(x)}` }
+const hm = min => min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min`
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]))
+const ic = (n, c = '') => `<svg class="i ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`
+const item = id => ITEMS.find(i => i.id === id)
+const pct = () => (S.t / DUR * 100).toFixed(2)
+const phone = () => S.w === 'phone'
+const nextT = TOPICS[CUR + 1]
+const kindIcon = it => it.type === 'slides' ? 'slides' : 'guide'
+
+/* The recording: a drawn screen share of the S3 console, as in the class. */
+const SCREEN = `<svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true" font-family="Hanken Grotesk,sans-serif">
+<rect width="1280" height="720" fill="#F3F4F6"/>
+<rect width="1280" height="44" fill="#DCE0E6"/><circle cx="24" cy="22" r="6" fill="#B9BFC8"/><circle cx="44" cy="22" r="6" fill="#B9BFC8"/><circle cx="64" cy="22" r="6" fill="#B9BFC8"/>
+<rect x="96" y="10" width="520" height="24" rx="12" fill="#fff"/><text x="114" y="27" font-size="13" fill="#5B6475">console › S3 › Buckets</text>
+<rect y="44" width="1280" height="42" fill="#1F2430"/><text x="24" y="71" fill="#fff" font-size="15" font-weight="600">Cloud console</text><text x="1112" y="71" fill="#C9CED8" font-size="13">Mumbai  ▾</text>
+<rect y="86" width="236" height="634" fill="#fff"/><rect x="236" y="86" width="1" height="634" fill="#E3E6EC"/>
+<text x="24" y="124" font-size="16" font-weight="700" fill="#0B1020">Amazon S3</text>
+<rect x="12" y="142" width="212" height="34" rx="6" fill="#EAF1FF"/><text x="24" y="164" font-size="14" fill="#0057FB" font-weight="600">Buckets</text>
+<text x="24" y="204" font-size="14" fill="#3A4254">Access points</text><text x="24" y="240" font-size="14" fill="#3A4254">Storage Lens</text><text x="24" y="276" font-size="14" fill="#3A4254">Batch operations</text><text x="24" y="312" font-size="14" fill="#3A4254">Block Public Access</text>
+<text x="272" y="140" font-size="26" font-weight="700" fill="#0B1020">Buckets (3)</text>
+<rect x="842" y="114" width="90" height="38" rx="19" fill="#fff" stroke="#A9B1BE"/><text x="887" y="138" font-size="14" text-anchor="middle" fill="#3A4254">Empty</text>
+<rect x="942" y="114" width="90" height="38" rx="19" fill="#fff" stroke="#A9B1BE"/><text x="987" y="138" font-size="14" text-anchor="middle" fill="#3A4254">Delete</text>
+<rect x="1042" y="114" width="200" height="38" rx="19" fill="#0057FB"/><text x="1142" y="138" font-size="14" text-anchor="middle" fill="#fff" font-weight="600">Create bucket</text>
+<rect x="272" y="172" width="420" height="36" rx="8" fill="#fff" stroke="#C7CDD7"/><text x="292" y="195" font-size="14" fill="#8A93A6">Find buckets by name</text>
+<rect x="272" y="226" width="970" height="44" fill="#E9ECF1"/>
+<text x="292" y="253" font-size="14" font-weight="600" fill="#3A4254">Name</text><text x="700" y="253" font-size="14" font-weight="600" fill="#3A4254">AWS Region</text><text x="900" y="253" font-size="14" font-weight="600" fill="#3A4254">Access</text><text x="1070" y="253" font-size="14" font-weight="600" fill="#3A4254">Created</text>
+<g font-size="14" fill="#0B1020">
+<rect x="272" y="270" width="970" height="52" fill="#fff"/><text x="292" y="301" fill="#0057FB">ceap-batch11-demo</text><text x="700" y="301">ap-south-1</text><text x="900" y="301">Not public</text><text x="1070" y="301">24 May 2026</text>
+<rect x="272" y="322" width="970" height="1" fill="#E3E6EC"/>
+<rect x="272" y="323" width="970" height="52" fill="#fff"/><text x="292" y="354" fill="#0057FB">ceap-static-site-demo</text><text x="700" y="354">ap-south-1</text><text x="900" y="354">Objects public</text><text x="1070" y="354">24 May 2026</text>
+<rect x="272" y="375" width="970" height="1" fill="#E3E6EC"/>
+<rect x="272" y="376" width="970" height="52" fill="#fff"/><text x="292" y="407" fill="#0057FB">finops-cur-exports</text><text x="700" y="407">us-east-1</text><text x="900" y="407">Not public</text><text x="1070" y="407">2 May 2026</text>
+</g>
+<path d="M1118 146l0 26 7-7 5 11 5-2-5-11 10 0z" fill="#0B1020" stroke="#fff" stroke-width="2"/>
+<rect x="1046" y="452" width="206" height="132" rx="10" fill="#2A303B"/><circle cx="1149" cy="504" r="24" fill="#4A5262"/><path d="M1106 584c4-28 21-42 43-42s39 14 43 42z" fill="#4A5262"/>
+</svg>`
+
+/* ---------------- parts ---------------- */
+function topbar(o = {}) {
+  return `<header class="tb">
+    <span class="brand hide-s"><i>F</i>FinOps Trainings</span>
+    <button class="tbb" data-act="drawer" aria-haspopup="dialog">${ic('list')}<span class="hide-s">All topics</span></button>
+    <div class="crumb"><b>Topic 9</b><span class="hide-s"> of 18 · Month 1: Cloud basics</span></div>
+    <span class="sp"></span>
+    ${o.notesBtn ? `<button class="tbb ${S.cNotes ? 'on' : ''}" data-act="cnotes" aria-expanded="${S.cNotes}">${ic('note')}<span class="hide-s">My notes</span><em class="ct">${S.notes.length}</em></button>` : ''}
+    <div class="cprog hide-s"><span>8 of 39 topics done</span><span class="pbar"><i style="width:20.5%"></i></span></div>
+  </header>`
+}
+
+function marks() {
+  return S.notes.filter(n => n.t != null).map(n => `<i class="vmark" style="left:${(n.t / DUR * 100).toFixed(2)}%"></i>`).join('')
+}
+
+function video() {
+  return `<div class="vid" id="player">
+    <div class="vs">${SCREEN}</div>
+    ${S.playing ? '' : `<button class="vplay" data-act="play" aria-label="Play">${ic('play')}</button>`}
+    <div class="vc">
+      <div class="vbar" data-act="seek" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="${DUR}"><div class="vfill" data-bind="pct" style="width:${pct()}%"></div>${marks()}</div>
+      <div class="vrow">
+        <button class="vb" data-act="play" aria-label="${S.playing ? 'Pause' : 'Play'}">${ic(S.playing ? 'pause' : 'play')}</button>
+        <button class="vb" data-act="back" aria-label="Back 10 seconds" title="Back 10 seconds">${ic('back')}</button>
+        <button class="vb" data-act="fwd" aria-label="Forward 10 seconds" title="Forward 10 seconds">${ic('fwd')}</button>
+        <span class="vt"><span data-bind="t">${fmt(S.t)}</span> / ${fmt(DUR)}</span>
+        <span class="sp"></span>
+        <button class="vb txt" data-act="speed" title="Speed">${S.rate}×</button>
+        <button class="vb" data-act="mark" aria-label="Bookmark this moment" title="Bookmark this moment">${ic('bookmark')}</button>
+        <button class="vb opt" aria-label="Full screen" title="Full screen">${ic('full')}</button>
+      </div>
+    </div>
+  </div>`
+}
+
+function mini(cls, backLabel = 'Back to video') {
+  return `<div class="mini ${cls}" role="region" aria-label="Class recording, still playing">
+    <div class="mthumb">${SCREEN}<div class="mbar"><i data-bind="pct" style="width:${pct()}%"></i></div></div>
+    <div class="mrow2">
+      <button class="vb" data-act="play" aria-label="${S.playing ? 'Pause' : 'Play'}">${ic(S.playing ? 'pause' : 'play')}</button>
+      <div class="minfo"><b>Class recording</b><span data-bind="t">${fmt(S.t)}</span> · ${S.playing ? 'playing' : 'paused'}</div>
+      <button class="lnk" data-act="toVideo">${backLabel}</button>
+    </div>
+  </div>`
+}
+
+function titleBlock() {
+  return `<div class="ttl">
+    <p class="kick">Topic 9 · Class recording · 1 h 42 min</p>
+    <h1>Amazon S3, hands-on</h1>
+    <p class="sum">Create a bucket, upload files, turn on versioning and write a bucket policy.</p>
+    <p class="wl"><span class="pbar"><i data-bind="pct" style="width:${pct()}%"></i></span><span><span data-bind="wp">${Math.round(S.t / DUR * 100)}</span>% watched. It counts as done at 90%.</span></p>
+  </div>`
+}
+
+function upNext() {
+  return `<div class="next">
+    <div class="nx"><p class="kick">Up next · Topic 10</p><b>${nextT.title}</b><span>Class recording · ${hm(nextT.min)} · 1 guide</span></div>
+    <div class="nx-a"><button class="lnk" data-act="prevTopic">${ic('chevl', 's')}Previous</button><button class="btn" data-act="nextTopic">Next topic${ic('chev')}</button></div>
+  </div>`
+}
+
+function matList() {
+  return `<p class="mintro">Opens here. The class keeps playing.</p>
+  <ul class="mlist">${ITEMS.map(it => {
+    const seen = S.opened.has(it.id)
+    return `<li><button class="mrow ${S.open === it.id ? 'cur' : ''}" data-act="open:${it.id}">
+      <span class="mic ${it.type}">${ic(kindIcon(it))}</span>
+      <span class="mtx"><b>${it.title}</b><span>${it.label} · ${it.pages.length} pages${seen ? ' · opened' : ''}</span></span>
+      ${seen ? `<span class="ok" aria-label="Opened">${ic('check', 's')}</span>` : ''}<span class="chev">${ic('chev', 's')}</span>
+    </button></li>`
+  }).join('')}</ul>`
+}
+
+function pageHTML(it, p, n) {
+  if (it.type === 'slides') {
+    if (p.cover) return `<div class="pg slide cover" data-p="${n}"><span class="bar2"></span><p>${p.sub}</p><h3>${p.cover}</h3><span class="pn">${n}</span></div>`
+    const body = p.grid ? `<div class="sg">${p.grid.map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>` : `<ul>${p.b.map(x => `<li>${x}</li>`).join('')}</ul>`
+    return `<div class="pg slide" data-p="${n}"><h3>${p.h}</h3>${body}<span class="pn">${n}</span></div>`
+  }
+  return `<div class="pg doc" data-p="${n}"><h3>${p.h}</h3>${p.t ? `<p>${p.t}</p>` : ''}${p.code ? `<pre>${esc(p.code)}</pre>` : ''}${p.ol ? `<ol>${p.ol.map(x => `<li>${x}</li>`).join('')}</ol>` : ''}<span class="pn">Page ${n} of ${it.pages.length}</span></div>`
+}
+
+function reader(it, { back = true, swap = false, flow = false, backLabel = 'All study material' } = {}) {
+  const n = it.pages.length
+  return `<div class="rd ${flow ? 'flow' : ''}">
+    <div class="rh">
+      ${back || swap ? `<div class="rbk">${back ? `<button class="lnk" data-act="close">${ic('chevl', 's')}${backLabel}</button>` : '<span></span>'}
+        ${swap ? `<button class="btn sm line swapbtn" data-act="swap">${ic('swap', 's')}${S.swapped ? 'Video big' : `${it.type === 'slides' ? 'Slides' : 'Guide'} big`}</button>` : ''}</div>` : ''}
+      <div class="rt"><span class="kind">${it.label}</span><b>${it.title}</b></div>
+      <div class="rpn"><button class="vb lt" data-act="pg:-1" aria-label="Previous page">${ic('chevl')}</button><span><span data-bind="page">${S.page}</span> / ${n}</span><button class="vb lt" data-act="pg:1" aria-label="Next page">${ic('chev')}</button></div>
+    </div>
+    <div class="rpages" ${flow ? '' : 'data-keep="rp"'}>${it.pages.map((p, i) => pageHTML(it, p, i + 1)).join('')}</div>
+  </div>`
+}
+
+function sortedNotes() {
+  return [...S.notes].sort((a, b) => (a.t ?? 1e9) - (b.t ?? 1e9) || (a.page ?? 0) - (b.page ?? 0))
+}
+
+function notesPanel() {
+  const it = S.open && item(S.open)
+  const stamp = it && S.stampTo === 'page' ? 'page' : 'time'
+  return `<div class="nbox">
+    <div class="nhead"><label for="nt">New note</label>
+      <span class="seg sm" role="group" aria-label="Pin the note to">
+        <button class="${stamp === 'time' ? 'on' : ''}" data-act="stamp:time">${ic('play', 's')}at <span data-bind="t">${fmt(S.t)}</span></button>
+        ${it ? `<button class="${stamp === 'page' ? 'on' : ''}" data-act="stamp:page">${ic(kindIcon(it), 's')}page <span data-bind="page">${S.page}</span></button>` : ''}
+      </span>
+    </div>
+    <textarea id="nt" rows="3" placeholder="What do you want to remember?">${esc(S.draft)}</textarea>
+    <div class="nact"><span class="hint">Press <kbd>N</kbd> to pause and write</span><button class="btn sm line" data-act="save">Save note</button></div>
+  </div>
+  <p class="nlh">${S.notes.length} on this topic. Click a time or a page to go there.</p>
+  <ul class="nlist">${sortedNotes().map(n => {
+    const where = n.t != null ? `${ic(n.bm ? 'bookmark' : 'play')}${fmt(n.t)}` : `${ic(kindIcon(item(n.item)))}${item(n.item).title.replace('Amazon ', '')} p. ${n.page}`
+    return `<li><button class="stamp" data-act="jump:${n.id}">${where}</button>${n.bm ? '<p class="m">Bookmark</p>' : `<p>${esc(n.body)}</p>`}</li>`
+  }).join('')}</ul>
+  <p class="nfoot"><button class="lnk">My notes on every topic${ic('chev', 's')}</button></p>`
+}
+
+function tabsHTML(list) {
+  return `<div class="tabs" role="tablist">${list.map(([k, label]) => `<button role="tab" aria-selected="${S.tab === k}" class="${S.tab === k ? 'on' : ''}" data-act="tab:${k}">${label}</button>`).join('')}</div>`
+}
+const T_MAT = () => ['material', `Study material <em class="ct">${ITEMS.length}</em>`]
+const T_NOTES = () => ['notes', `My notes <em class="ct">${S.notes.length}</em>`]
+
+function topicRows() {
+  const q = S.q.trim().toLowerCase()
+  const rows = TOPICS.map((t, i) => ({ ...t, i })).filter(t => q ? t.title.toLowerCase().includes(q) : t.m === S.month)
+  if (!rows.length) return `<li class="dempty">No topic matches "${esc(S.q)}".</li>`
+  return rows.map(t => {
+    const no = TOPICS.filter((x, j) => x.m === t.m && j <= t.i).length
+    const done = t.i < CUR, cur = t.i === CUR
+    return `<li><button class="drow ${cur ? 'cur' : ''}" data-act="topic:${t.i}" ${cur ? 'aria-current="page"' : ''}>
+      <span class="sn ${done ? 'done' : cur ? 'cur' : ''}">${done ? ic('check') : no}</span>
+      <span class="sx"><b>${t.title}</b><span>${cur ? 'You are here · ' : ''}${q ? MONTHS[t.m] + ' · ' : ''}${hm(t.min)}${t.files ? ` · ${t.files} file${t.files > 1 ? 's' : ''}` : ''}</span></span>
+    </button></li>`
+  }).join('')
+}
+
+function drawer() {
+  if (!S.drawer) return ''
+  return `<div class="scrim" data-act="drawer"></div>
+  <aside class="drawer" role="dialog" aria-label="All topics">
+    <div class="dh"><b>All topics</b><button class="vb lt" data-act="drawer" aria-label="Close">${ic('x')}</button></div>
+    <p class="dsub">CEAP · 8 of 39 done</p>
+    <div class="dctl">
+      <span class="seg">${Object.entries(MONTHS).map(([k, v]) => `<button class="${S.month === k ? 'on' : ''}" data-act="month:${k}">${v}</button>`).join('')}</span>
+      <label class="dsearch">${ic('search', 's')}<input data-input="q" placeholder="Search all 39 topics" value="${esc(S.q)}"></label>
+    </div>
+    <ol class="dlist">${topicRows()}</ol>
+  </aside>`
+}
+
+/* ---------------- variant A: side by side ---------------- */
+function A() {
+  const it = S.open && item(S.open)
+  const sw = S.swapped && it && !phone()
+  const tabs = tabsHTML([T_MAT(), T_NOTES()])
+  if (sw) {
+    return topbar() + `<div class="A sw">
+      <main class="a-main">${reader(it, { swap: true, backLabel: 'Close' })}</main>
+      <aside class="a-side">${video()}
+        <div class="a-st"><b>Amazon S3, hands-on</b><span>Topic 9 · <span data-bind="wp">${Math.round(S.t / DUR * 100)}</span>% watched</span></div>
+        ${tabs}<div class="a-body pad" data-keep="ab">${S.tab === 'notes' ? notesPanel() : matList()}</div>
+      </aside></div>`
+  }
+  const body = S.tab === 'notes' ? `<div class="a-body pad" data-keep="ab">${notesPanel()}</div>`
+    : it ? `<div class="a-body host">${reader(it, { swap: true })}</div>`
+    : `<div class="a-body pad" data-keep="ab">${matList()}</div>`
+  return topbar() + `<div class="A">
+    <main class="a-main" data-keep="am">${video()}${titleBlock()}${phone() ? '' : upNext()}</main>
+    <aside class="a-side" id="aside">${tabs}${body}</aside>
+    ${phone() ? upNext() : ''}
+  </div>`
+}
+
+/* ---------------- variant B: video on top ---------------- */
+function B() {
+  const it = S.open && item(S.open)
+  let body
+  if (S.tab === 'notes') body = notesPanel()
+  else if (S.tab === 'about') body = `<div class="about"><p>The trainer builds a bucket live, uploads a file, turns on versioning and opens one folder to the public with a bucket policy. Have the AWS console open and follow along with the guide "Creating an S3 bucket".</p>
+    <p class="kick" style="margin-top:16px">Chapters <span class="newtag">New: staff add these</span></p>
+    <ol class="chap">${CHAPTERS.map(([s, l]) => `<li><button data-act="seekTo:${s}"><span class="stamp">${fmt(s)}</span>${l}</button></li>`).join('')}</ol></div>`
+  else body = it ? reader(it, { flow: true }) : matList()
+  return topbar() + `<div class="B">
+    <div id="bvid">${video()}</div>
+    ${titleBlock()}
+    <div id="btabs">${tabsHTML([T_MAT(), T_NOTES(), ['about', 'About']])}</div>
+    <div class="b-body">${body}</div>
+    ${upNext()}
+  </div>`
+}
+
+/* ---------------- variant C: step by step ---------------- */
+const STEPS = ['video', ...ITEMS.map(i => i.id)]
+function stepInfo(id) {
+  if (id === 'video') return { title: 'Watch the class', meta: `1 h 42 min · ${Math.round(S.t / DUR * 100)}% watched`, done: S.t / DUR >= .9, kind: 'Class recording' }
+  const it = item(id)
+  return { title: it.title, meta: `${it.label} · ${it.pages.length} pages`, done: S.opened.has(id), kind: it.label }
+}
+function C() {
+  const cur = S.open || 'video'
+  const idx = STEPS.indexOf(cur)
+  const doneCount = STEPS.filter(s => stepInfo(s).done).length
+  const steps = STEPS.map((s, i) => {
+    const inf = stepInfo(s), on = s === cur
+    return `<li><button class="step ${on ? 'cur' : ''}" data-act="step:${s}" ${on ? 'aria-current="step"' : ''}>
+      <span class="sn ${inf.done ? 'done' : on ? 'cur' : ''}">${inf.done ? ic('check') : i + 1}</span>
+      <span class="sx"><b>${inf.title}</b><span>${s === 'video' ? `1 h 42 min · <span data-bind="wp">${Math.round(S.t / DUR * 100)}</span>% watched` : inf.meta}</span></span>
+    </button></li>`
+  }).join('')
+  const nxt = STEPS[idx + 1]
+  const foot = nxt
+    ? `<div class="c-foot"><div class="nx"><span>Step ${idx + 1} of ${STEPS.length}</span><b>${stepInfo(cur).title}</b></div><button class="btn" data-act="step:${nxt}">Next: ${stepInfo(nxt).title}${ic('chev')}</button></div>`
+    : `<div class="c-foot"><div class="nx"><span>Last step · then Topic 10</span><b>${nextT.title}</b></div><button class="btn" data-act="nextTopic">Next topic${ic('chev')}</button></div>`
+  const stage = cur === 'video'
+    ? `${video()}<div class="ttl" style="padding-top:16px"><p class="kick">Step 1 · Class recording</p><h1 style="font-size:22px">Watch the class</h1><p class="sum" style="margin:0">Create a bucket, upload files, turn on versioning and write a bucket policy. Notes and bookmarks are under My notes.</p></div>`
+    : reader(item(cur), { back: false, flow: true })
+  return topbar({ notesBtn: true }) + `<div class="C">
+    <nav class="c-rail" data-keep="cr" aria-label="Steps in this topic">
+      <p class="kick">Topic 9 of 18 · Month 1</p>
+      <h2>Amazon S3, hands-on</h2>
+      <div class="c-prog"><span class="pbar"><i style="width:${doneCount / STEPS.length * 100}%"></i></span>${doneCount} of ${STEPS.length} steps done</div>
+      <ol class="steps">${steps}</ol>
+      ${cur !== 'video' ? mini('cr', 'Watch') : ''}
+      <div class="c-after">After this topic<b>Topic 10 · ${nextT.title}</b></div>
+    </nav>
+    <main class="c-main" data-keep="cm">${stage}${foot}</main>
+  </div>`
+}
+/* What C shows over the page, outside the scrolling area: the phone's player bar and the notes panel. */
+function Cfloat() {
+  return `${S.open ? mini('cf', 'Watch') : ''}
+  ${S.cNotes ? `${phone() ? '<div class="scrim" data-act="cnotes"></div>' : ''}<aside class="c-notes" aria-label="My notes"><div class="c-nh"><b>My notes</b><button class="vb lt" data-act="cnotes" aria-label="Close notes">${ic('x')}</button></div><div class="c-nb" data-keep="cnb">${notesPanel()}</div></aside>` : ''}`
+}
+
+/* ---------------- render ---------------- */
+const dev = $('#dev')
+function render(reset) {
+  if (reset) S.keep = {}
+  else $$('[data-keep]', dev).forEach(e => { S.keep[e.dataset.keep] = e.scrollTop })
+  const typing = document.activeElement && document.activeElement.id === 'nt'
+  dev.className = `dev ${phone() ? 'phone' : 'desk'}${S.v === 'C' && S.cNotes ? ' cn' : ''}`
+  const page = S.v === 'A' ? A() : S.v === 'B' ? B() : C()
+  // Floating parts sit on the device, outside the scrolling page. B: a corner player shown while the video is out of view.
+  const float = S.v === 'B' ? mini('float') : S.v === 'C' ? Cfloat() : ''
+  dev.innerHTML = `<div class="scr" data-keep="scr">${page}</div>${float}${drawer()}<div class="toast" id="toast" role="status" hidden></div>`
+  $$('[data-keep]', dev).forEach(e => { if (S.keep[e.dataset.keep] != null) e.scrollTop = S.keep[e.dataset.keep] })
+  if (typing) { const t = $('#nt'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length) } }
+  wire()
+  if (S.jump) { S.jump = false; goPage(S.page, true) }
+  if (S.scrollTo === 'tabs') { S.scrollTo = null; const scr = $('.scr', dev), tb = $('#btabs', dev); if (scr && tb) scr.scrollTop += tb.getBoundingClientRect().top - scr.getBoundingClientRect().top - 52 }
+  if (S.scrollTo === 'top') { S.scrollTo = null; const scr = $('.scr', dev); if (scr) scr.scrollTop = 0; const cm = $('.c-main', dev); if (cm) cm.scrollTop = 0 }
+  $$('#vseg button').forEach(b => b.classList.toggle('on', b.dataset.act === `v:${S.v}`))
+  $$('#wseg button').forEach(b => b.classList.toggle('on', b.dataset.act === `w:${S.w}`))
+  renderWhy()
+}
+
+function bind() {
+  $$('[data-bind="t"]', dev).forEach(e => { e.textContent = fmt(S.t) })
+  $$('[data-bind="pct"]', dev).forEach(e => { e.style.width = pct() + '%' })
+  $$('[data-bind="wp"]', dev).forEach(e => { e.textContent = Math.round(S.t / DUR * 100) })
+  $$('[data-bind="page"]', dev).forEach(e => { e.textContent = S.page })
+}
+
+function scrollRoot(el) {
+  for (let p = el; p && p !== dev; p = p.parentElement) {
+    const o = getComputedStyle(p).overflowY
+    if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight + 1) return p
+  }
+  return $('.scr', dev)
+}
+function stickyPad(root) {
+  // How much of the scroll area's top is covered by sticky bars (top bar, tabs, reader header, the phone's sticky video).
+  let pad = 0
+  $$('.tb, .tabs, .rh, .a-main > .vid', root).forEach(e => {
+    const cs = getComputedStyle(e)
+    if (cs.position === 'sticky') pad = Math.max(pad, (parseFloat(cs.top) || 0) + e.offsetHeight)
+  })
+  return pad
+}
+function goPage(n, instant) {
+  const rp = $('.rpages', dev); if (!rp) return
+  const pg = rp.querySelector(`[data-p="${n}"]`); if (!pg) return
+  const root = scrollRoot(rp)
+  const pad = root.classList.contains('rpages') ? 14 : stickyPad(root) + 12
+  root.scrollTo({ top: root.scrollTop + pg.getBoundingClientRect().top - root.getBoundingClientRect().top - pad, behavior: instant ? 'auto' : 'smooth' })
+}
+
+let io
+function wire() {
+  // Reader: the page number follows the scroll.
+  const rp = $('.rpages', dev)
+  if (rp) {
+    const root = scrollRoot(rp)
+    const on = () => {
+      const line = root.getBoundingClientRect().top + (root.classList.contains('rpages') ? 0 : stickyPad(root)) + 80
+      let cur = 1
+      $$('.pg', rp).forEach(p => { if (p.getBoundingClientRect().top <= line) cur = +p.dataset.p })
+      if (cur !== S.page) { S.page = cur; bind() }
+    }
+    root.addEventListener('scroll', on, { passive: true })
+  }
+  // B: the corner player shows when the big one scrolls away.
+  if (io) io.disconnect()
+  dev.classList.remove('show-mini')
+  const bv = $('#bvid', dev)
+  if (bv) {
+    io = new IntersectionObserver(([e]) => dev.classList.toggle('show-mini', e.intersectionRatio < .35), { root: $('.scr', dev), threshold: [0, .35, 1] })
+    io.observe(bv)
+  }
+}
+
+let toastTimer
+function toast(msg) {
+  const t = $('#toast', dev); if (!t) return
+  t.innerHTML = msg; t.hidden = false
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true }, 2600)
+}
+
+/* ---------------- actions ---------------- */
+function openItem(id) {
+  S.open = id; S.opened.add(id); S.page = 1; S.keep.rp = 0; S.keep.cm = 0
+  if (S.v === 'A') S.tab = 'material'
+  if (S.v === 'B') { S.tab = 'material'; S.scrollTo = 'tabs' }
+  if (S.v === 'C') S.scrollTo = 'top'
+}
+function focusNotes() {
+  S.playing = false
+  if (S.v === 'C') S.cNotes = true
+  else S.tab = 'notes'
+  render()
+  if (S.v === 'B') { const scr = $('.scr', dev), tb = $('#btabs', dev); scr.scrollTop += tb.getBoundingClientRect().top - scr.getBoundingClientRect().top - 52 }
+  const t = $('#nt'); if (t) t.focus()
+}
+function saveNote() {
+  const ta = $('#nt'); const body = S.draft.trim()
+  if (!body) { if (ta) { ta.classList.remove('shake'); void ta.offsetWidth; ta.classList.add('shake'); ta.focus() } return }
+  const it = S.open && item(S.open)
+  const n = it && S.stampTo === 'page' ? { id: ++S.nid, item: S.open, page: S.page, body } : { id: ++S.nid, t: Math.floor(S.t), body }
+  S.notes.push(n); S.draft = ''
+  render(); toast(`${ic('check', 's')}Note saved ${n.t != null ? 'at ' + fmt(n.t) : 'on page ' + n.page}`)
+}
+function jumpNote(id) {
+  const n = S.notes.find(x => x.id === id); if (!n) return
+  if (n.t != null) {
+    S.t = n.t
+    if (S.v === 'C' && S.open) { S.open = null; S.scrollTo = 'top'; render() }
+    else if (S.v === 'B') { bind(); $('.scr', dev).scrollTo({ top: 0, behavior: 'smooth' }) }
+    else bind()
+    toast(`${ic('play', 's')}Jumped to ${fmt(n.t)}`)
+    return
+  }
+  const same = S.open === n.item
+  if (!same) openItem(n.item)
+  S.page = n.page; S.jump = true
+  if (S.v === 'A' && !S.swapped) S.tab = 'material'
+  if (S.v === 'B') S.tab = 'material'
+  if (S.v === 'C' && phone()) S.cNotes = false
+  render()
+}
+
+dev.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return
+  const [a, arg] = b.dataset.act.split(':')
+  switch (a) {
+    case 'play': S.playing = !S.playing; render(); break
+    case 'back': S.t = Math.max(0, S.t - 10); bind(); break
+    case 'fwd': S.t = Math.min(DUR, S.t + 10); bind(); break
+    case 'seek': { const r = b.getBoundingClientRect(); S.t = Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * DUR); bind(); break }
+    case 'seekTo': S.t = +arg; S.playing = true; render(); $('.scr', dev).scrollTo({ top: 0, behavior: 'smooth' }); break
+    case 'speed': { const R = [1, 1.25, 1.5, 2, 0.75]; S.rate = R[(R.indexOf(S.rate) + 1) % R.length]; render(); break }
+    case 'mark': S.notes.push({ id: ++S.nid, t: Math.floor(S.t), bm: true }); render(); toast(`${ic('bookmark', 's')}Bookmarked ${fmt(S.t)}. It's in My notes.`); break
+    case 'open': openItem(arg); render(); break
+    case 'close': S.open = null; S.swapped = false; render(); break
+    case 'swap': S.swapped = !S.swapped; S.keep = {}; render(); if (S.open) { S.jump = false; goPage(S.page, true) } break
+    case 'tab': S.tab = arg; render(); break
+    case 'drawer': S.drawer = !S.drawer; render(); if (S.drawer) { const c = $('.drow.cur', dev), l = $('.dlist', dev); if (c && l) l.scrollTop = c.offsetTop - l.clientHeight / 2 } break
+    case 'month': S.month = arg; S.q = ''; render(); break
+    case 'topic': S.drawer = false; render(); toast(+arg === CUR ? 'You are on this topic.' : `This would open "${TOPICS[+arg].title}".`); break
+    case 'pg': { const it = item(S.open); if (!it) break; S.page = Math.max(1, Math.min(it.pages.length, S.page + +arg)); bind(); goPage(S.page); break }
+    case 'stamp': S.stampTo = arg; render(); break
+    case 'save': saveNote(); break
+    case 'jump': jumpNote(+arg); break
+    case 'toVideo':
+      if (S.v === 'C') { S.open = null; S.scrollTo = 'top'; render() }
+      else $('.scr', dev).scrollTo({ top: 0, behavior: 'smooth' })
+      break
+    case 'cnotes': S.cNotes = !S.cNotes; render(); break
+    case 'step': if (arg === 'video') { S.open = null; S.scrollTo = 'top' } else openItem(arg); render(); break
+    case 'nextTopic': toast(`This would open Topic 10: ${nextT.title}.`); break
+    case 'prevTopic': toast(`This would open Topic 8: ${TOPICS[CUR - 1].title}.`); break
+  }
+})
+document.querySelector('.bar').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return
+  const [a, arg] = b.dataset.act.split(':')
+  if (a === 'v') { S0.v = arg; const keepT = S.t, keepNotes = S.notes, keepOpened = S.opened, nid = S.nid; S = fresh(); Object.assign(S, { t: keepT, notes: keepNotes, opened: keepOpened, nid }); render(true) }
+  if (a === 'w') { S0.w = arg; S.w = arg; S.swapped = false; S.drawer = false; render(true) }
+  if (a === 'reset') { S = fresh(); render(true) }
+})
+dev.addEventListener('input', e => {
+  if (e.target.id === 'nt') S.draft = e.target.value
+  if (e.target.dataset.input === 'q') { S.q = e.target.value; $('.dlist', dev).innerHTML = topicRows() }
+})
+document.addEventListener('keydown', e => {
+  const t = e.target
+  const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')
+  if (t && t.id === 'nt' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); saveNote(); return }
+  if (e.key === 'Escape') { if (S.drawer) { S.drawer = false; render() } else if (S.cNotes && phone()) { S.cNotes = false; render() } return }
+  if (typing || e.ctrlKey || e.metaKey || e.altKey) return
+  if (e.key.toLowerCase() === 'n') { e.preventDefault(); focusNotes() }
+})
+setInterval(() => { if (S.playing) { S.t = Math.min(DUR, S.t + S.rate); bind() } }, 1000)
+
+/* ---------------- notes under the device ---------------- */
+const WHY = {
+  A: { name: 'A · Side by side', line: 'The class stays on the left. This topic\u2019s slides, guides and your notes open in the panel on the right.',
+    try: ['Press play, then open \u201cAmazon S3\u201d on the right. The class keeps playing.', 'Press \u201cSlides big\u201d. The slides take the big side, and the class moves into the panel with your notes under it.', 'Press N (or open My notes) and save a note. It\u2019s pinned to the minute, or to the slide page if you pick that.'],
+    good: 'Laptops. Learners follow the trainer\u2019s slides while the recording plays, and take notes without stopping.',
+    watch: 'On a 13-inch laptop the panel is narrow, so slides read best after \u201cSlides big\u201d.',
+    phone: 'The video sticks to the top. Study material and notes become tabs under it, and files open right there.' },
+  B: { name: 'B · Video on top', line: 'Like YouTube: the video, then the title, then tabs for study material, notes and chapters. Files open under the tabs.',
+    try: ['Press play, then open a file in Study material. As you scroll, the class shrinks into a corner player and keeps going.', 'Press \u201cBack to video\u201d in the corner player.', 'Open the About tab and click a chapter.'],
+    good: 'Phones, and anyone who has used YouTube or Udemy. It\u2019s the simplest of the three to build.',
+    watch: 'On a laptop the slides sit under the video, not beside it. The corner player covers part of the page.',
+    phone: 'Same layout. The corner player becomes a bar at the bottom.' },
+  C: { name: 'C · Step by step', line: 'Each topic is a short list of steps: watch the class, read the slides, follow the guides. One button walks you through them.',
+    try: ['Press \u201cNext: Amazon S3\u201d. The class keeps playing in the small player on the left.', 'Go through the steps. Each one ticks when you open it.', 'Open My notes from the top bar.'],
+    good: 'New learners who want to be told what\u2019s next, and owners who want every file opened.',
+    watch: 'It needs more structure. If staff add files in a careless order, the steps read wrong, and topics with many files make long lists.',
+    phone: 'The steps become a row of cards you swipe. The class plays in a bar at the bottom.' },
+}
+function renderWhy() {
+  const w = WHY[S.v]
+  $('#why').innerHTML = `<p class="lead2"><b>${w.name}.</b> ${w.line}</p>
+    <div><h3>Try this</h3><ol>${w.try.map(x => `<li>${x}</li>`).join('')}</ol></div>
+    <div><h3>Good for</h3><p>${w.good}</p></div>
+    <div><h3>Watch out for</h3><p>${w.watch}</p></div>
+    <div><h3>On a phone</h3><p>${w.phone}</p></div>`
+}
+
+render(true)
+</script>
+</body>
+</html>

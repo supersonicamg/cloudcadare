@@ -17,7 +17,11 @@ import { Ic, V11Frame, Wa, initialsOf, type IconName } from './v11'
  */
 export type LearnerTab = 'home' | 'lessons' | 'live' | 'notes'
 /** A focus screen (a lesson, a quiz): a slim white bar with the way back, where you are, and how far along. */
-export interface Focus { backHref: string; backLabel: string; where?: string; progress?: { pct: number; label: string } }
+export interface Focus {
+  backHref: string; backLabel: string; where?: string; progress?: { pct: number; label: string }
+  /** Takes the place of the back link: the topic workspace puts its "All topics" button here. */
+  lead?: ReactNode
+}
 type Shell = Awaited<ReturnType<typeof getShell>>
 
 export async function LearnerShell({ a, shell, active, focus, children }: { a: Access; shell: Shell; active: LearnerTab | null; wide?: boolean; focus?: Focus; children: ReactNode }) {
@@ -47,7 +51,7 @@ export async function LearnerShell({ a, shell, active, focus, children }: { a: A
           <AutoHide>
             <header className="fbar">
               <div className="fbar-in">
-                <Link href={focus.backHref} className="fback"><Ic n="back" />{focus.backLabel}</Link>
+                {focus.lead ?? <Link href={focus.backHref} className="fback"><Ic n="back" />{focus.backLabel}</Link>}
                 <p className="fwhere">{focus.where}</p>
                 {focus.progress && (
                   <p className="fprog">

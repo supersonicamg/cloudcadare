@@ -13,7 +13,7 @@ export type IconName =
   | 'home' | 'book' | 'live' | 'note' | 'play' | 'pause' | 'check' | 'x' | 'lock' | 'clock' | 'cal' | 'search' | 'video' | 'doc'
   | 'image' | 'quiz' | 'lab' | 'read' | 'chev' | 'down-c' | 'back' | 'bookmark' | 'hl' | 'pen' | 'user' | 'pass' | 'receipt'
   | 'shield' | 'key' | 'laptop' | 'phone' | 'down' | 'up' | 'info' | 'ext' | 'copy' | 'mail' | 'chart' | 'medal' | 'out'
-  | 'gear' | 'full' | 'vol' | 'list' | 'wa'
+  | 'gear' | 'full' | 'vol' | 'list' | 'wa' | 'slides' | 'swap'
 
 /** A 24px line icon from the v11 sprite. `s` makes it 16px. */
 export function Ic({ n, s, className }: { n: IconName; s?: boolean; className?: string }) {

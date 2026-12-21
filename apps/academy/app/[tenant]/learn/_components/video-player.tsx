@@ -47,9 +47,16 @@ export function VideoPlayer({ playback, lessonId, startAt, completed, title, tra
   const register = stage?.register
   const setDuration = stage?.setDuration
 
+  // A new render of the server page hands us a new `playback` object (and a fresh signed address) for the same video.
+  // The effects below must not restart the video for that, so they key on which stream it is, and read the rest from here.
+  const kind = playback.kind
+  const streamKey = playback.kind === 'youtube' ? `yt:${playback.videoId}` : `${playback.kind}:${playback.src.split('?')[0]}`
+  const latest = useRef({ playback, startAt })
+  useEffect(() => { latest.current = { playback, startAt } })
+
   useEffect(() => {
     const v = videoRef.current
-    if (!v || playback.kind === 'youtube' || !register) return
+    if (!v || kind === 'youtube' || !register) return
     register({ time: () => v.currentTime, duration: () => (Number.isFinite(v.duration) ? v.duration : 0), seek: (s) => { v.currentTime = s; void v.play().catch(() => {}) }, pause: () => v.pause(),
       skip: (d) => { v.currentTime = Math.max(0, Math.min(Number.isFinite(v.duration) ? v.duration : Infinity, v.currentTime + d)) },
       setRate: (r) => { v.playbackRate = r },
@@ -58,7 +65,7 @@ export function VideoPlayer({ playback, lessonId, startAt, completed, title, tra
     v.addEventListener('loadedmetadata', meta)
     meta()
     return () => { v.removeEventListener('loadedmetadata', meta); register(null) }
-  }, [playback, register, setDuration])
+  }, [kind, streamKey, register, setDuration])
 
   // Switching to another browser tab (or minimising the window) pauses the video. Picture-in-picture is left alone
   // because the learner chose to keep watching it.
@@ -73,6 +80,7 @@ export function VideoPlayer({ playback, lessonId, startAt, completed, title, tra
   // HTML5 video: a direct file or an HLS stream (Safari plays HLS natively; everything else uses hls.js).
   useEffect(() => {
     const v = videoRef.current
+    const { playback, startAt } = latest.current
     if (!v || playback.kind === 'youtube') return
     let hls: { destroy(): void } | undefined
     let cancelled = false
@@ -118,10 +126,11 @@ export function VideoPlayer({ playback, lessonId, startAt, completed, title, tra
       v.load()
       pauseRef.current = null
     }
-  }, [playback, startAt, tracker])
+  }, [streamKey, tracker])
 
   // YouTube: the IFrame API reports state and position, which is how we get watch percentage.
   useEffect(() => {
+    const { playback, startAt } = latest.current
     if (playback.kind !== 'youtube' || !ytRef.current) return
     let player: YTPlayer | undefined
     let poll: ReturnType<typeof setInterval> | undefined
@@ -165,7 +174,7 @@ export function VideoPlayer({ playback, lessonId, startAt, completed, title, tra
       try { player?.pauseVideo() } catch { /* not ready yet */ }
       player?.destroy()
     }
-  }, [playback, startAt, tracker, register, setDuration])
+  }, [streamKey, tracker, register, setDuration])
 
   if (playback.kind === 'youtube') {
     return <div ref={ytRef} className={framed ? undefined : 'aspect-video w-full overflow-hidden rounded-[18px] bg-deep [&_iframe]:size-full'} aria-label={title} />

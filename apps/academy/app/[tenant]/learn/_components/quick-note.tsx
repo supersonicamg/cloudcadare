@@ -11,7 +11,7 @@ import { useStage } from './stage'
  * Reading and deleting notes happens in the side panel ("My notes").
  */
 export function QuickNote() {
-  const { mode, time, setBox, page, add, lessonId, resourceId, enabled } = useStage()
+  const { mode, time, setBox, page, add, lessonId, enabled } = useStage()
   const [text, setText] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -19,7 +19,7 @@ export function QuickNote() {
   const [now, setNow] = useState(0)
   // The moment the box was opened: the note keeps it even if the video keeps playing while the learner types.
   const [stamp, setStamp] = useState<number | null>(null)
-  const draftKey = `notes-draft:${lessonId}${resourceId ? `:${resourceId}` : ''}`
+  const draftKey = `notes-draft:${lessonId}`
 
   // A draft survives a reload or a closed tab: it is kept in this browser while typing.
   useEffect(() => { const d = localStorage.getItem(draftKey); const t = setTimeout(() => { if (d) setText(d) }, 0); return () => clearTimeout(t) }, [draftKey])

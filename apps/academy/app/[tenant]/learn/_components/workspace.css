@@ -1,0 +1,170 @@
+/*
+ * The topic workspace (plan/mockups/topic-v21.html, variant A "Side by side"), in the v11 tokens the learner area uses.
+ * One grid and three pieces that never change parents: left (the video, the title and the forward card), side (the tabs and
+ * their lists) and reader (the open file). A swap only moves them on the grid, so the video keeps playing.
+ *   Laptop: the page is exactly one screen high; the left column and the panel scroll on their own.
+ *   Phone (the stage is narrower than 900px): one column, the page scrolls, the video sticks to the top.
+ */
+.v11 .ws [hidden] { display: none !important; }
+.v11 .ws { display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: minmax(0, 1fr); height: calc(100dvh - 64px); min-height: 520px; overflow: hidden; background: #fff; }
+.v11 .ws[data-side="none"] { grid-template-columns: minmax(0, 1fr); }
+
+/* ---------- the left column: video, title, forward card ---------- */
+.v11 .ws-left { grid-area: 1 / 1; display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: auto; overscroll-behavior: contain; }
+/* The video is as wide as the column allows, but never so tall that the title is pushed off the screen. */
+.v11 .ws-lead { flex: none; align-self: center; width: min(100%, calc((100dvh - 64px - 250px) * 16 / 9 + 48px)); padding: 20px 24px 0; min-width: 0; }
+.v11 .ws .player { border-radius: 3px; margin-inline: 0; }
+.v11 .ws .marks { margin-top: 2px; }
+.v11 .ws .marks > .t-label { display: none; }
+.v11 .ws .vtools { margin-top: 6px; }
+.v11 .ws .vtools .btn-sm, .v11 .ws .vtools select { min-height: 40px; }
+.v11 .ws-lead .now-on { margin-bottom: 10px; }
+.v11 .ws-below { flex: none; min-width: 0; padding: 4px 24px 12px; }
+.v11 .ws[data-lead="none"] .ws-below { padding-top: 24px; }
+.v11 .ws-below .stitle { margin-top: 16px; gap: 6px; }
+.v11 .ws[data-lead="none"] .ws-below .stitle { margin-top: 0; }
+.v11 .ws-below .stitle .t-title { font-size: clamp(22px, 2.1cqi, 28px); line-height: 1.2; letter-spacing: -.02em; }
+.v11 .ws-below .stitle .t-lead { font-size: var(--t-body); max-width: 60ch; }
+.v11 .ws-below .lcontent { margin-top: 20px; }
+.v11 .ws-wl { display: flex; align-items: center; gap: 10px; }
+.v11 .ws-wl .bar { width: 110px; flex: none; }
+.v11 .ws-wl .bar > i { display: block; height: 100%; background: var(--acc); border-radius: 2px; transition: width .6s linear; }
+/* "Up next": the forward card, at the foot of the column. One filled button. */
+.v11 .ws-next { flex: none; margin-top: auto; padding: 8px 24px 20px; min-width: 0; }
+.v11 .ws-acts { margin-top: 0; padding: 14px 16px; border: 1px solid var(--rule); border-radius: 3px; background: #fff; align-items: center; }
+.v11 .ws-acts .lft { gap: 1px; min-width: 0; flex: 1 1 220px; }
+.v11 .ws-acts .lft .t-card { overflow-wrap: anywhere; }
+.v11 .ws-go { display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap; }
+
+/* ---------- the side panel ---------- */
+.v11 .ws-side { grid-area: 1 / 2; display: flex; flex-direction: column; min-height: 0; min-width: 0; border-left: 1px solid var(--rule); background: #fff; }
+.v11 .ws-side .tabs { padding: 0 12px; flex: none; }
+.v11 .ws-side .tabs button { min-height: 52px; }
+.v11 .ws-pane { flex: 1; min-height: 0; overflow: auto; padding: 14px 16px 24px; overscroll-behavior: contain; }
+.v11 .ws-mintro { margin-bottom: 10px; }
+.v11 .ws-ml { display: grid; gap: 8px; }
+.v11 .ws-mrow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 3px; background: #fff; text-align: left; cursor: pointer; color: var(--ink); }
+.v11 .ws-mrow:hover { border-color: var(--muted); }
+.v11 .ws-mrow.cur { background: var(--paper); box-shadow: inset 3px 0 0 var(--ink); }
+.v11 .ws-mi { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 3px; background: var(--tile); color: var(--ink); flex: none; }
+.v11 .ws-mi.slides { background: var(--ink); color: #fff; }
+.v11 .ws-mrow .tx { display: grid; gap: 1px; min-width: 0; flex: 1; }
+.v11 .ws-mrow .tx b { font-weight: 600; font-size: var(--t-small); line-height: 1.35; overflow-wrap: anywhere; }
+.v11 .ws-mrow .tx span { font-size: var(--t-label); color: var(--muted); }
+.v11 .ws-mrow .ok { color: var(--ink); display: inline-flex; }
+.v11 .ws-mrow .chev { color: var(--muted); display: inline-flex; }
+
+/* ---------- the open file ---------- */
+.v11 .ws-reader { grid-area: 1 / 2; margin-top: 53px; z-index: 2; display: flex; flex-direction: column; min-height: 0; min-width: 0; border-left: 1px solid var(--rule); background: var(--tile); }
+.v11 .ws-reader[data-off] { visibility: hidden; pointer-events: none; }
+.v11 .ws-rh { flex: none; display: grid; gap: 4px; padding: 6px 12px 10px 14px; background: #fff; border-bottom: 1px solid var(--rule); }
+.v11 .ws-rb { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.v11 .ws-rb .link { min-height: 40px; }
+.v11 .ws-swap { min-height: 40px; padding: 0 12px; font-size: 14px; }
+.v11 .ws-rt { display: grid; gap: 0; min-width: 0; }
+.v11 .ws-rt b { font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.v11 .ws-rv { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.v11 .ws-rv > .lcontent, .v11 .ws-rv > .callout { margin: 16px; }
+.v11 .ws-rv .prose { font-size: 16px; line-height: 1.65; }
+.v11 .ws-rv .pdfr, .v11 .ws-rv .imgv { height: 100%; display: flex; flex-direction: column; border: 0; border-radius: 0; }
+.v11 .ws-rv .pdfr-scroll { flex: 1; min-height: 0; height: auto; }
+.v11 .ws-rv .imgv-scroll { flex: 1; min-height: 0; max-height: none; }
+.v11 .ws-rv .tbar { padding: 2px 8px; }
+
+/* The big side: the open file takes the left column and the video moves into the panel. */
+@container stage (min-width: 901px) {
+  .v11 .ws[data-swap] { grid-template-rows: auto minmax(0, 1fr); }
+  .v11 .ws[data-swap] .ws-reader { grid-area: 1 / 1 / -1 / 2; margin-top: 0; border-left: 0; }
+  .v11 .ws[data-swap] .ws-left { grid-area: 1 / 2; overflow: visible; border-left: 1px solid var(--rule); }
+  .v11 .ws[data-swap] .ws-lead { align-self: stretch; width: auto; padding: 0; }
+  .v11 .ws[data-swap] .ws-lead .player { border-radius: 0; }
+  .v11 .ws[data-swap] .ws-lead .vtools, .v11 .ws[data-swap] .ws-lead .marks { padding-inline: 12px; }
+  .v11 .ws[data-swap] .ws-below { padding: 10px 16px 10px; }
+  .v11 .ws[data-swap] .ws-below .stitle { margin-top: 0; }
+  .v11 .ws[data-swap] .ws-below .stitle .t-title { font-size: 17px; line-height: 1.3; letter-spacing: -.01em; }
+  .v11 .ws[data-swap] .ws-below .kick, .v11 .ws[data-swap] .ws-below .t-lead { display: none; }
+  .v11 .ws[data-swap] .ws-next { display: none; }
+  .v11 .ws[data-swap] .ws-side { grid-area: 2 / 2; }
+}
+
+/* ---------- notes ---------- */
+.v11 .ws-n { display: grid; gap: 14px; }
+.v11 .ws-nbox { display: grid; gap: 10px; padding: 14px; border-radius: 3px; background: var(--paper); }
+.v11 .ws-nh { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.v11 .ws-nh label { font-size: var(--t-small); font-weight: 600; color: var(--ink); }
+.v11 .ws-chip, .v11 .ws-seg button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; border-radius: 3px; font-size: var(--t-label); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); }
+.v11 .ws-chip { background: #fff; box-shadow: inset 0 0 0 1px var(--rule); }
+.v11 .ws-seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: 3px; background: #fff; box-shadow: inset 0 0 0 1px var(--rule); }
+.v11 .ws-seg button { border: 0; background: none; cursor: pointer; font-weight: 400; color: var(--muted); }
+.v11 .ws-seg button[aria-pressed="true"] { background: var(--ink); color: #fff; font-weight: 600; }
+.v11 .ws-nbox textarea { width: 100%; resize: vertical; min-height: 84px; }
+.v11 .ws-na { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+.v11 .ws-na .btn { margin-left: auto; }
+.v11 .ws-nl-h { margin-bottom: -6px; }
+.v11 .ws-nl li { display: grid; grid-template-columns: 76px minmax(0, 1fr) 36px; gap: 8px; align-items: start; padding: 12px 0; border-top: 1px solid var(--rule); }
+.v11 .ws-stamp { display: inline-flex; align-items: center; justify-content: flex-start; gap: 6px; min-height: 32px; padding: 0 8px; border: 0; border-radius: 3px; background: var(--tile); color: var(--ink); font-size: var(--t-label); font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; white-space: nowrap; }
+.v11 button.ws-stamp:hover { background: var(--rule); }
+.v11 .ws-stamp.plain { cursor: default; justify-content: center; }
+.v11 .ws-nb { display: grid; gap: 2px; min-width: 0; padding-top: 3px; }
+.v11 .ws-nb p { font-size: var(--t-small); color: var(--body); white-space: pre-line; overflow-wrap: anywhere; }
+.v11 .ws-nb mark { background: #BDEEFF; color: var(--ink); padding: 0 3px; border-radius: 1px; }
+.v11 .ws-ic { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 3px; background: none; color: var(--muted); cursor: pointer; }
+.v11 .ws-ic:hover { background: var(--paper); color: var(--ink); }
+.v11 .ws-nempty b { color: var(--ink); font-weight: 600; }
+.v11 .ws-nf { padding-top: 4px; }
+
+/* ---------- all topics (drawer) ---------- */
+.v11 .ws-dr-btn { background: none; border: 0; padding: 0 4px; cursor: pointer; color: var(--ink); }
+.v11 .ws-dr { position: fixed; inset: 0 auto 0 0; margin: 0; padding: 0; width: min(420px, 92vw); max-width: none; height: 100dvh; max-height: none; border: 0; background: #fff; color: var(--ink); box-shadow: 8px 0 32px rgba(8, 13, 31, .22); }
+.v11 .ws-dr::backdrop { background: rgba(8, 13, 31, .45); }
+.v11 .ws-dr[open] { display: flex; }
+.v11 .ws-dr-in { display: flex; flex-direction: column; width: 100%; min-height: 0; }
+.v11 .ws-dr-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 10px 8px 20px; }
+.v11 .ws-dr-c { display: grid; gap: 10px; padding: 0 16px 12px; }
+.v11 .ws-dr-c .tabs { margin: 0 -4px; overflow-x: auto; }
+.v11 .ws-search { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--muted); border-radius: 3px; background: #fff; color: var(--muted); }
+.v11 .ws-search:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.v11 .ws-search input { flex: 1; min-width: 0; height: 40px; border: 0; outline: 0; background: none; font-size: var(--t-small); color: var(--ink); }
+.v11 .ws-dr-l { flex: 1; min-height: 0; overflow: auto; border-top: 1px solid var(--rule); padding: 6px 8px; position: relative; }
+.v11 .ws-dr-none { padding: 16px 12px; }
+.v11 .ws-dr-row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 10px; border-radius: 3px; text-decoration: none; color: var(--ink); }
+.v11 a.ws-dr-row:hover { background: var(--paper); }
+.v11 .ws-dr-row.cur { background: var(--paper); box-shadow: inset 3px 0 0 var(--ink); }
+.v11 .ws-dr-row.locked { color: var(--muted); }
+.v11 .ws-dr-row .tx { display: grid; gap: 1px; min-width: 0; }
+.v11 .ws-dr-row .tx b { font-weight: 600; font-size: var(--t-small); line-height: 1.35; }
+.v11 .ws-dr-row.locked .tx b { font-weight: 400; }
+.v11 .ws-dr-row .tx span { font-size: var(--t-label); color: var(--muted); }
+.v11 .ws-dr-f { flex: none; padding: 8px 20px 14px; border-top: 1px solid var(--rule); }
+
+/* ---------- phone and tablet: one column, the page scrolls ---------- */
+@container stage (max-width: 900px) {
+  .v11 .ws { display: flex; flex-direction: column; height: auto; min-height: 0; overflow: visible; }
+  .v11 .ws-left { display: contents; }
+  /* Only the picture sticks to the top; the buttons under it scroll away, so the video never takes more than a third of the screen. */
+  .v11 .ws-lead { display: contents; }
+  .v11 .ws-lead > * { order: 1; }
+  .v11 .ws-lead .player { position: sticky; top: 0; z-index: 6; border-radius: 0; background: #000; }
+  .v11 .ws-lead .now-on, .v11 .ws-lead .marks, .v11 .ws-lead .vtools { padding-inline: 16px; }
+  .v11 .ws-lead .vtools { padding-bottom: 8px; }
+  .v11 .ws-lead .now-on { padding-top: 10px; }
+  .v11 .ws-below { order: 2; padding: 4px 16px 4px; }
+  .v11 .ws[data-lead="none"] .ws-below { padding-top: 16px; }
+  .v11 .ws-side { order: 3; border-left: 0; border-top: 1px solid var(--rule); margin-top: 16px; }
+  .v11 .ws-side .tabs { padding: 0 8px; }
+  .v11 .ws-pane { overflow: visible; padding: 14px 16px 20px; }
+  .v11 .ws-reader { order: 4; margin-top: 0; border-left: 0; }
+  .v11 .ws-reader[data-off] { display: none; }
+  .v11 .ws-rv { overflow: visible; }
+  .v11 .ws-rv .pdfr, .v11 .ws-rv .imgv { height: auto; }
+  .v11 .ws-rv .pdfr-scroll { flex: none; height: clamp(420px, 70dvh, 760px); }
+  .v11 .ws-rv .imgv-scroll { max-height: 74dvh; }
+  .v11 .ws-swap { display: none; }
+  .v11 .ws-next { order: 5; margin-top: 0; padding: 8px 16px 24px; }
+  .v11 .ws-acts { flex-direction: column; align-items: stretch; }
+  .v11 .ws-acts .btn { width: 100%; }
+  .v11 .ws-go { flex-direction: column-reverse; align-items: stretch; }
+  .v11 .ws-go .link { justify-content: center; }
+  .v11 .ws .vtools .resumed { margin-left: 0; }
+  .v11 .ws-dr-btn { padding: 0; }
+}

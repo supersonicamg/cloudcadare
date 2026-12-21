@@ -78,7 +78,9 @@ Copy `scripts/batch-onboarding/plans/batch-11.mjs` to `plans/batch-12.mjs` (and 
 - **Study file titles.** `Slides: Amazon S3`, `Creating an S3 bucket`, `FinOps: interview questions and answers`. Word, PowerPoint and Excel files are turned into PDF so they open on screen; PDFs and pictures stay. They are **not** downloadable by default.
 - **The same document twice** (a `.pptx` and a PDF of it with the same name): add only the PDF and list the other in `SKIP`.
 - **Files with no matching video**: put them in `BATCH_FILES` (one "Batch files" topic at the end of the first month). A topic with no video and no clear subject is better than a wrong match.
-- **Every file must be placed once**, in `TOPICS`, `BATCH_FILES` or `SKIP`. The script stops and lists any that are not, or any that are named twice. Files you leave out on purpose are printed.
+- **Real client data stays out.** Open the odd files (unnamed `png-*.png`, spreadsheets, "Customer ... report" decks, anything marked CONFIDENTIAL) before placing them. Dashboard screenshots, Trusted Advisor exports and cost reports of real customers go in `SKIP`, and you tell the user why at the plan gate (Batch 12 held back 11 files this way).
+- **Videos with no subject in the name** (Teams `Meeting Recording` files): title them by date only, e.g. `Class recording (5 Sep)`, and tell the user.
+- **Every file must be placed once**, in `TOPICS`, `BATCH_FILES` or `SKIP` (`SKIP` also takes a duplicate video). The script stops and lists any that are not, or any that are named twice. Files you leave out on purpose are printed.
 - The plan only describes **what the user sees**. It does not delete or change anything in SharePoint.
 
 ### Step 4. Dry run and the user's approval (**gate 1**)

@@ -98,7 +98,7 @@ const planned = new Set(), problems = []
 const use = (n, sub) => { const f = files.get(n); if (!f) problems.push(`not in folder: ${n}`); else if (f.sub !== sub) problems.push(`wrong folder: ${n}`); if (planned.has(n)) problems.push(`planned twice: ${n}`); planned.add(n) }
 for (const [, , v, docs] of TOPICS) { if (v) use(v, 'Videos'); for (const [n] of docs) use(n, 'Study Materials') }
 for (const [n] of BATCH_FILES.files) use(n, 'Study Materials')
-for (const n of SKIP) use(n, 'Study Materials')
+for (const n of SKIP) use(n, files.get(n)?.sub) // SKIP may hold a study file or a duplicate video
 for (const n of files.keys()) if (!planned.has(n)) console.log('  (left out on purpose) ' + n)
 if (problems.length) { console.log('PROBLEMS:\n' + problems.join('\n')); process.exit(1) }
 

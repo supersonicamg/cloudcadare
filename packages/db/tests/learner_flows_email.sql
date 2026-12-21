@@ -17,11 +17,16 @@ begin
   insert into public.tenant_members (tenant_id, user_id, display_name, email) values (t, u2, 'B', 'sql-b@example.com') returning id into m2;
   if (select email_verified_at from public.tenant_members where id = m1) is not null then raise exception 'a new member must start unconfirmed'; end if;
 
-  -- issue: a code, then throttled for 60 seconds
+  -- issue: a code, then throttled for 10 seconds
   r := public.issue_email_code(m1);
   if r ->> 'status' <> 'issued' or (r ->> 'code') !~ '^[0-9]{6}$' then raise exception 'issue failed: %', r; end if;
   c1 := r ->> 'code';
-  if public.issue_email_code(m1) ->> 'status' <> 'too_soon' then raise exception 'second code within 60 s must be refused'; end if;
+  if public.issue_email_code(m1) ->> 'status' <> 'too_soon' then raise exception 'second code within 10 s must be refused'; end if;
+  -- after the wait, "send again" mails the SAME code (a late first mail must still work) and gives it a fresh 10 minutes
+  update public.email_verifications set last_sent_at = now() - interval '11 seconds', expires_at = now() + interval '1 minute' where member_id = m1;
+  r := public.issue_email_code(m1);
+  if r ->> 'status' <> 'issued' or r ->> 'code' <> c1 then raise exception 'resend must reuse the valid code: %', r; end if;
+  if (select expires_at from public.email_verifications where member_id = m1 and used_at is null) < now() + interval '9 minutes' then raise exception 'resend must renew the 10 minutes'; end if;
   raise notice 'ok: issue + throttle';
 
   -- verify as user 1: another member cannot use this code; wrong code counts; right code confirms once

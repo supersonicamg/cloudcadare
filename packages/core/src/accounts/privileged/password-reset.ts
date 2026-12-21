@@ -1,8 +1,8 @@
 import 'server-only'
 import { getPlane } from '@educore/auth'
 import { createPrivilegedDb } from '@educore/auth/privileged'
-import { emailSenderFromEnv } from '@educore/integrations/email'
-import { safeDisplayName } from '../../notifications/render'
+import { codeEmail, safeDisplayName } from '../../notifications/render'
+import { sendCodeMail } from './code-mail'
 
 // "Forgot password" (migration 39). The code is created inside the database by a service-role-only function and
 // never reaches the browser: it goes by email, and the person types it back with their new password.
@@ -20,20 +20,12 @@ export async function sendPasswordResetCode({ email, tenantId, planeId }: Where)
   const { data: brand } = await d.from('tenant_branding').select('display_name').eq('tenant_id', tenantId).maybeSingle()
   const name = safeDisplayName(brand?.display_name ?? 'Your academy')
   const address = process.env.EMAIL_FROM_ADDRESS || `noreply@${process.env.BASE_DOMAIN ?? 'localhost'}`
-  const sender = emailSenderFromEnv()
-  try {
-    if (!sender) throw new Error('email_not_configured')
-    await sender.send({
-      from: `${name} <${address}>`,
-      to: email,
-      subject: `${r.code} is your ${name} password code`,
-      text: `Hi ${(r.name ?? '').split(' ')[0] || 'there'},\n\nYour code to set a new password is ${r.code}.\n\nIt works for 10 minutes. If you did not ask for this, ignore this email: your password has not changed.`,
-    })
-  } catch (e) {
-    if (process.env.NODE_ENV === 'production') throw e
-    // Development only: no mail server is reachable, so print the code where the developer can read it.
-    console.info(`[dev] password code for ${email}: ${r.code}`)
-  }
+  const mail = codeEmail({ academy: name, name: r.name ?? null, code: r.code, purpose: 'reset' })
+  const sent = await sendCodeMail({ d, tenantId, memberId: null, eventKey: 'password.reset', message: { from: `${name} <${address}>`, to: email, ...mail } })
+  if (sent) return
+  if (process.env.NODE_ENV === 'production') throw new Error('password code could not be sent (see message_deliveries)')
+  // Development only: no mail server is reachable, so print the code where the developer can read it.
+  console.info(`[dev] password code for ${email}: ${r.code}`)
 }
 
 export type ResetResult = 'done' | 'refused' | 'weak_password' | 'failed'

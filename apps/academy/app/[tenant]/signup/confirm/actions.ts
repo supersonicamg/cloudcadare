@@ -43,9 +43,9 @@ export async function resendCode(_prev: ConfirmState, _form: FormData): Promise<
     const a = await requireMemberAction()
     const r = await sendEmailCode({ memberId: a.memberId, tenantId: a.bundle.tenant.id, planeId: a.bundle.tenant.planeId })
     switch (r.status) {
-      case 'sent': return { resent: true, retryIn: 60 }
+      case 'sent': return { resent: true, retryIn: 10 }
       case 'too_soon': return { retryIn: r.retryIn }
-      case 'too_many': return { error: 'You have asked for several codes. Wait an hour, or message us on WhatsApp.', help: true }
+      case 'too_many': return { error: 'You have asked for many codes. Please wait a little, or message us on WhatsApp.', help: true }
       case 'already_verified': return { done: '/dashboard' }
       default: return { error: 'We could not send the email. Message us on WhatsApp and we will help.', help: true }
     }

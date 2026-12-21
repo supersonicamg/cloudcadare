@@ -21,9 +21,9 @@ export function ConfirmForm({ next, helpHref }: { next: string; helpHref: string
   const [digits, setDigits] = useState(blank)
   const boxes = useRef<Array<HTMLInputElement | null>>([])
   // Countdown: a tick counter and the tick at which "send again" opens. The code was sent a moment ago, so the
-  // first resend opens after a minute; the server enforces the same rule.
+  // first resend opens after a few seconds; the server enforces the same rule.
   const [tick, setTick] = useState(0)
-  const [opensAt, setOpensAt] = useState(60)
+  const [opensAt, setOpensAt] = useState(10)
   const [seen, setSeen] = useState(again)
   if (seen !== again) {
     setSeen(again)
@@ -100,9 +100,9 @@ export function ConfirmForm({ next, helpHref }: { next: string; helpHref: string
       <AuthFoot>
       <form action={resend}>
         <p role="status">
-          {again.resent ? 'A new code is on its way. ' : 'No email after 2 minutes? Look in spam first, or '}
+          {again.resent ? 'Sent again. If two emails arrive, use the newest. ' : 'No email yet? Check your spam or junk folder, or '}
           <button type="submit" disabled={wait > 0 || resending} aria-busy={resending} className="link link-s">
-            {wait > 0 ? <span>send again in <span className="tnum">{Math.floor(wait / 60)}:{String(wait % 60).padStart(2, '0')}</span></span> : resending ? 'Sending…' : 'send a new code'}
+            {wait > 0 ? <span>send again in <span className="tnum">{Math.floor(wait / 60)}:{String(wait % 60).padStart(2, '0')}</span></span> : resending ? 'Sending…' : 'send it again'}
           </button>
         </p>
       </form>

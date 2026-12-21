@@ -126,3 +126,37 @@ export function inviteEmail(v: {
     html,
   }
 }
+
+/**
+ * The mail that carries a 6-digit code (email confirmation, password reset). Text and HTML both: a plain-text-only mail
+ * with a bare number in the subject is what spam filters distrust most. No images (blocked by default, and each one is
+ * another thing a filter can dislike); tables and inline styles because mail clients ignore most CSS.
+ */
+export function codeEmail(v: { academy: string; name: string | null; code: string; purpose: 'confirm' | 'reset' }) {
+  const first = v.name?.trim().split(/\s+/)[0] || 'there'
+  const reset = v.purpose === 'reset'
+  const subject = `Your ${v.academy} ${reset ? 'password code' : 'code'}: ${v.code}`.replace(/[\r\n]+/g, ' ').slice(0, 200)
+  const lead = reset ? 'Use this code to set a new password.' : 'Use this code to confirm your email.'
+  const ignore = reset
+    ? 'If you did not ask for this, ignore this email: your password has not changed.'
+    : 'If you did not create an account, ignore this email.'
+  const text = `Hi ${first},\n\n${lead}\n\nYour ${v.academy} code is ${v.code}\n\nIt works for 10 minutes. Never share it with anyone.\n${ignore}\n\n${v.academy}`
+  const e = escapeHtml
+  const font = "Figtree,'Segoe UI',Helvetica,Arial,sans-serif"
+  const html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${e(subject)}</title></head>
+<body style="margin:0;padding:0;background:#F4F6FA">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#F4F6FA">${e(`Your code is ${v.code}. It works for 10 minutes.`)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F4F6FA"><tr><td align="center" style="padding:16px 8px 32px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px">
+<tr><td style="background:#0C1226;border-radius:20px 20px 0 0;padding:22px 24px;font:600 16px/1.3 ${font};color:#ffffff">${e(v.academy)}</td></tr>
+<tr><td style="background:#ffffff;border:1px solid #DFE3EC;border-top:0;border-radius:0 0 20px 20px;padding:28px 24px">
+<div style="font:600 18px/1.4 ${font};color:#0C1226">Hi ${e(first)},</div>
+<div style="font:400 16px/1.5 ${font};color:#3B4257;padding-top:6px">${e(lead)}</div>
+<div style="margin-top:20px;border:2px dashed #0057FB;border-radius:14px;padding:16px;text-align:center;font:700 36px/1.2 'Courier New',Courier,monospace;letter-spacing:8px;color:#0C1226">${e(v.code)}</div>
+<div style="font:400 14px/1.5 ${font};color:#5D6479;padding-top:16px">It works for 10 minutes. Never share it with anyone.</div>
+<div style="font:400 14px/1.5 ${font};color:#5D6479;padding-top:8px">${e(ignore)}</div>
+</td></tr></table></td></tr></table>
+</body></html>`
+  return { subject, text, html }
+}

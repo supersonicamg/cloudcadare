@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { assertHeaderSafe, emailSenderFromEnv, microsoft365, resend, smtpDev } from './index'
+import { assertHeaderSafe, emailSenderFromEnv, emailSendersFromEnv, microsoft365, resend, smtpDev } from './index'
 
 describe('email senders', () => {
   it('posts a Resend message with the bearer key and returns its id', async () => {
@@ -51,5 +51,16 @@ describe('email senders', () => {
     expect(emailSenderFromEnv({ RESEND_API_KEY: 'k', NODE_ENV: 'production' })?.name).toBe('resend')
     expect(emailSenderFromEnv({ NODE_ENV: 'development' })?.name).toBe('smtp-dev')
     expect(emailSenderFromEnv({ NODE_ENV: 'production' })).toBeNull()
+  })
+})
+
+describe('emailSendersFromEnv', () => {
+  it('lists Microsoft 365 first, then Resend', () => {
+    const list = emailSendersFromEnv({ AZURE_TENANT_ID: 't', AZURE_CLIENT_ID: 'c', AZURE_CLIENT_SECRET: 's', RESEND_API_KEY: 'k', NODE_ENV: 'production' })
+    expect(list.map((s) => s.name)).toEqual(['microsoft365', 'resend'])
+  })
+  it('is empty in production with nothing configured, and uses the sink in development', () => {
+    expect(emailSendersFromEnv({ NODE_ENV: 'production' })).toEqual([])
+    expect(emailSendersFromEnv({ NODE_ENV: 'development' }).map((s) => s.name)).toEqual(['smtp-dev'])
   })
 })

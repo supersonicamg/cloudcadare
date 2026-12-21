@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { inviteEmail, inviteFacts, renderTemplate, safeDisplayName, textToHtml } from './render'
+import { codeEmail, inviteEmail, inviteFacts, renderTemplate, safeDisplayName, textToHtml } from './render'
 
 describe('renderTemplate', () => {
   it('fills known variables and blanks unknown ones', () => {
@@ -74,5 +74,21 @@ describe('inviteFacts', () => {
     const t = inviteFacts({ delivery: 'live', lessons: 21 }).map((f) => f.title)
     expect(t).toEqual(['Nothing to pay', 'No end date', 'Live classes', '21 lessons'])
     expect(inviteFacts({ delivery: 'unknown', lessons: 0 })).toHaveLength(2)
+  })
+})
+
+describe('codeEmail', () => {
+  it('carries the code in text, html and subject, and escapes the academy name', () => {
+    const m = codeEmail({ academy: 'Cloud <b>Cadre', name: 'Asha Rao', code: '483920', purpose: 'confirm' })
+    expect(m.subject).toBe('Your Cloud <b>Cadre code: 483920')
+    expect(m.text).toContain('Hi Asha,')
+    expect(m.text).toContain('483920')
+    expect(m.html).toContain('>483920</div>')
+    expect(m.html).toContain('Cloud &lt;b&gt;Cadre')
+    expect(m.html).not.toContain('<b>Cadre')
+  })
+  it('says what the code is for', () => {
+    expect(codeEmail({ academy: 'A', name: null, code: '111111', purpose: 'reset' }).text).toContain('set a new password')
+    expect(codeEmail({ academy: 'A', name: null, code: '111111', purpose: 'confirm' }).text).toContain('Hi there,')
   })
 })

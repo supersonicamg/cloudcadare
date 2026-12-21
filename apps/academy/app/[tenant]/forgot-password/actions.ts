@@ -36,8 +36,10 @@ export async function setNewPassword(_prev: ResetState, form: FormData): Promise
 
   const result = await resetPassword({ email, code, password, tenantId: tenant.tenant.id, planeId: tenant.tenant.planeId })
   if (result === 'refused') return { error: 'That code is not right, or it has run out. Use the newest email, or send a new code.', field: 'code' }
-  if (result === 'weak_password') return { error: 'Choose a stronger password, then send a new code.', field: 'password' }
-  if (result === 'failed') return { error: 'We could not change your password. Send a new code and try again.' }
+  // The code is not used up by these, so the person only changes the password and presses the button again.
+  if (result === 'weak_password') return { error: 'Choose a stronger password: longer, with a mix of letters and numbers.', field: 'password' }
+  if (result === 'same_password') return { error: 'That is your old password. Choose a new one.', field: 'password' }
+  if (result === 'failed') return { error: 'We could not change your password. Try again in a moment. Your code still works.' }
 
   // Log them in with the new password, and log out every other device.
   const ua = (await headers()).get('user-agent')?.slice(0, 300)

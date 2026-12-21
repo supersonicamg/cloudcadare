@@ -12,12 +12,12 @@ export function ForgotForm() {
   const set = useAuthForm(setNewPassword)
   const email = ask.state.sentTo
 
-  // "Send a new code" opens after a minute, the same limit the server keeps.
-  const [wait, setWait] = useState(60)
+  // "Send again" opens after a few seconds, the same limit the server keeps.
+  const [wait, setWait] = useState(10)
   const [seen, setSeen] = useState(ask.state)
   if (seen !== ask.state) {
     setSeen(ask.state)
-    if (ask.state.sentTo) setWait(60)
+    if (ask.state.sentTo) setWait(10)
   }
   useEffect(() => {
     const t = setInterval(() => setWait((n) => Math.max(0, n - 1)), 1000)
@@ -47,7 +47,7 @@ export function ForgotForm() {
         <div>
           <h1 className="t-title">Choose a new password</h1>
           <p className="t-lead" style={{ marginTop: 8 }}>
-            If <b>{email}</b> has an account, we sent it a code.{' '}
+            If <b>{email}</b> has an account, we sent it a code. Use the same email you signed up with.{' '}
             {/* A full load, so the page starts again at the email step. */}
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a className="link" style={{ minHeight: 0, fontSize: 'inherit' }} href="/forgot-password">Change email</a>
@@ -67,9 +67,9 @@ export function ForgotForm() {
           <input type="hidden" name="email" value={email} />
           <FormError state={ask.state} />
           <p role="status">
-            No email? Check spam, or{' '}
+            No email yet? Check your spam or junk folder, or{' '}
             <button type="submit" disabled={wait > 0 || ask.pending} className="link link-s">
-              {wait > 0 ? <span>send again in <span className="tnum">{wait}s</span></span> : ask.pending ? 'Sending…' : 'send a new code'}
+              {wait > 0 ? <span>send again in <span className="tnum">{wait}s</span></span> : ask.pending ? 'Sending…' : 'send it again'}
             </button>
           </p>
         </form>

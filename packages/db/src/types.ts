@@ -2971,6 +2971,12 @@ isOneToOne: false
 "use_password_reset":
 { Args: { "p_code": string,"p_email": string,"p_tenant_id": string }; Returns: Json
                            },
+"check_password_reset":
+{ Args: { "p_code": string,"p_email": string,"p_tenant_id": string }; Returns: Json
+                           },
+"finish_password_reset":
+{ Args: { "p_reset_id": string }; Returns: undefined
+                           },
 "issue_email_code":
 { Args: { "p_member_id": string }; Returns: Json
                            },

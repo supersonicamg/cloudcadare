@@ -22,7 +22,7 @@ begin
   if r ->> 'status' <> 'issued' or (r ->> 'code') !~ '^[0-9]{6}$' then raise exception 'issue failed: %', r; end if;
   c1 := r ->> 'code';
   bad := case when c1 = '000000' then '111111' else '000000' end;
-  if public.issue_password_reset(t, 'sql-r1@example.com') ->> 'status' <> 'too_soon' then raise exception 'second code within 60 s must be refused'; end if;
+  if public.issue_password_reset(t, 'sql-r1@example.com') ->> 'status' <> 'too_soon' then raise exception 'second code within 10 s must be refused'; end if;
   raise notice 'ok: issue, unknown address, throttle';
 
   if public.use_password_reset(t, 'sql-r2@example.com', c1) ->> 'status' <> 'refused' then raise exception 'a code must not work for another address'; end if;
@@ -40,6 +40,23 @@ begin
   update public.password_resets set attempts = 0, expires_at = now() - interval '1 second' where member_id = m2;
   if public.use_password_reset(t, 'sql-r2@example.com', c1) ->> 'status' <> 'refused' then raise exception 'expired code accepted'; end if;
   raise notice 'ok: lock after five tries, expiry';
+
+  -- check + finish (migration 43): a wrong try counts, the right code is NOT used up until finish, and a resend reuses the code
+  update public.password_resets set used_at = null, attempts = 0, expires_at = now() - interval '1 second' where member_id = m2;
+  update public.password_resets set last_sent_at = now() - interval '11 seconds' where member_id = m2;
+  c1 := public.issue_password_reset(t, 'sql-r2@example.com') ->> 'code';
+  update public.password_resets set last_sent_at = now() - interval '11 seconds' where member_id = m2 and used_at is null;
+  if public.issue_password_reset(t, 'sql-r2@example.com') ->> 'code' <> c1 then raise exception 'resend must reuse the valid code'; end if;
+  bad := case when c1 = '000000' then '111111' else '000000' end;
+  if public.check_password_reset(t, 'sql-r2@example.com', bad) ->> 'status' <> 'refused' then raise exception 'check accepted a wrong code'; end if;
+  r := public.check_password_reset(t, 'sql-r2@example.com', c1);
+  if r ->> 'status' <> 'ok' or (r ->> 'user_id')::uuid <> u2 then raise exception 'check refused the right code: %', r; end if;
+  r := public.check_password_reset(t, 'sql-r2@example.com', c1);
+  if r ->> 'status' <> 'ok' then raise exception 'a checked code must still work (the password may have been refused): %', r; end if;
+  perform public.finish_password_reset((r ->> 'reset_id')::uuid);
+  if public.check_password_reset(t, 'sql-r2@example.com', c1) ->> 'status' <> 'refused' then raise exception 'a finished code must not work again'; end if;
+  if (select email_verified_at from public.tenant_members where id = m2) is null then raise exception 'finish must confirm the email'; end if;
+  raise notice 'ok: resend reuses, check does not consume, finish does';
 
   set local role authenticated;
   begin

@@ -28,17 +28,25 @@ export async function sendPasswordResetCode({ email, tenantId, planeId }: Where)
   console.info(`[dev] password code for ${email}: ${r.code}`)
 }
 
-export type ResetResult = 'done' | 'refused' | 'weak_password' | 'failed'
+export type ResetResult = 'done' | 'refused' | 'weak_password' | 'same_password' | 'failed'
 
-/** Checks the code and, only if it is right, sets the new password. */
+/**
+ * Checks the code and, only if it is right, sets the new password. The code is used up only AFTER the auth service has
+ * accepted the password, so a password it refuses (too weak, same as the old one) does not cost a new code.
+ */
 export async function resetPassword({ email, code, password, tenantId, planeId }: Where & { code: string; password: string }): Promise<ResetResult> {
   const d = createPrivilegedDb(getPlane(planeId ?? null))
-  const { data, error } = await d.rpc('use_password_reset', { p_tenant_id: tenantId, p_email: email, p_code: code })
-  if (error) throw new Error(`use_password_reset failed: ${error.message}`)
-  const r = data as { status: string; user_id?: string }
-  if (r.status !== 'ok' || !r.user_id) return 'refused'
+  const { data, error } = await d.rpc('check_password_reset', { p_tenant_id: tenantId, p_email: email, p_code: code })
+  if (error) throw new Error(`check_password_reset failed: ${error.message}`)
+  const r = data as { status: string; user_id?: string; reset_id?: string }
+  if (r.status !== 'ok' || !r.user_id || !r.reset_id) return 'refused'
   const { error: update } = await d.auth.admin.updateUserById(r.user_id, { password })
-  if (!update) return 'done'
-  console.error('password update failed:', update.message)
-  return update.code === 'weak_password' ? 'weak_password' : 'failed'
+  if (update) {
+    console.error('password update failed:', update.code, update.message)
+    if (update.code === 'weak_password') return 'weak_password'
+    return update.code === 'same_password' ? 'same_password' : 'failed'
+  }
+  const { error: finish } = await d.rpc('finish_password_reset', { p_reset_id: r.reset_id })
+  if (finish) console.error('password changed, but the code could not be closed:', finish.message) // still valid for 10 minutes; not worth failing now
+  return 'done'
 }

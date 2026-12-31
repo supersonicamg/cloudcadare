@@ -2,10 +2,10 @@ import { folderError, readBatchFolder, recordingsTarget, sharePointFor, type Fol
 import { parseFolderLink, type PlannedSession } from '@educore/core/media/library'
 import { can, requireAccess } from '@/lib/dal'
 import { Msg } from '../../_components/ui'
-import { FolderForm, LinkFolderForm, type FolderSession } from './folder-form'
+import { AutoAddForm, FolderForm, LinkFolderForm, type FolderSession } from './folder-form'
 
 // "Add from SharePoint" (plan/20 §5): the folder is linked once; the app sorts it into sessions; nothing reaches
-// students without one press.
+// students without one press, unless staff switch on automatic adding for the batch.
 
 const toRow = (s: PlannedSession): FolderSession => ({
   key: s.key, number: s.number, title: s.title, isNew: s.lessonId === null,
@@ -27,6 +27,8 @@ export async function FolderPanel({ batchId, courseId, close }: { batchId: strin
   ])
   const raw = String((batch.data?.settings as { folder?: unknown } | null)?.folder ?? '')
   const link = raw ? parseFolderLink(raw) : null
+  const auto = (batch.data?.settings as { auto?: unknown } | null)?.auto
+  const mode = auto === 'show' || auto === 'hidden' ? auto : 'off'
   if (!link) return <div className="sect"><LinkFolderForm batchId={batchId} current={raw} /></div>
   if (!sections.data?.length) return <div className="sect"><p>Add a month to the course first: new sessions go under a month.</p></div>
 
@@ -49,6 +51,7 @@ export async function FolderPanel({ batchId, courseId, close }: { batchId: strin
           <summary>Change the folder</summary>
           <LinkFolderForm batchId={batchId} current={raw} />
         </details>
+        <AutoAddForm batchId={batchId} courseId={courseId} current={mode} />
         {plan.skipped.length > 0 && (
           <details className="fold">
             <summary>{plan.skipped.length} left out</summary>

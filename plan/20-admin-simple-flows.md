@@ -247,7 +247,7 @@ Each step works on its own. Step 0 is worth doing even if the design changes.
 1. **Folder:** each batch has its own SharePoint folder, named like `CEAP-Batch5`. If the team will not keep to that, the panel opens on folder browsing instead.
 2. **Moving batch:** the student sees only the new batch's recordings, as today.
 3. **Access end:** one date per batch, filled in as 6 months after the batch ends, which is the rule for invited people today. A student given their own date keeps it when the batch date changes.
-4. **New files:** never shown to students by themselves.
+4. **New files:** never shown to students by themselves, unless staff switch a batch to add new videos by itself (added 2026-12-31: off by default, shown or hidden).
 
 ## 11. To check on the live site first
 

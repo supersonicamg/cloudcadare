@@ -6,7 +6,7 @@ import { humanSize } from '@educore/core/media/files'
 import { useKeepForm } from '@/lib/use-keep-form'
 import { Field, Msg } from '../../_components/ui'
 import { Ico } from '../../_components/icons'
-import { importFolder, linkFolder, peekVideo, type Imported } from '../actions'
+import { importFolder, linkFolder, peekVideo, setAutoAdd, type Imported } from '../actions'
 
 export function LinkFolderForm({ batchId, current }: { batchId: string; current: string }) {
   const [s, onSubmit, pending] = useKeepForm(linkFolder.bind(null, batchId))
@@ -17,6 +17,31 @@ export function LinkFolderForm({ batchId, current }: { batchId: string; current:
       </Field>
       {s.error && <Msg tone="bad">{s.error}</Msg>}
       <div><button className="btn sm" disabled={pending} aria-busy={pending}>{pending ? 'Saving…' : 'Look in this folder'}</button></div>
+    </form>
+  )
+}
+
+const AUTO = [
+  ['off', 'No, I add them here'],
+  ['show', 'Yes, and students see them as soon as they are ready'],
+  ['hidden', 'Yes, but keep them hidden until I show them'],
+] as const
+
+/** The batch's switch for adding new videos by itself. */
+export function AutoAddForm({ batchId, courseId, current }: { batchId: string; courseId: string; current: 'off' | 'show' | 'hidden' }) {
+  const [s, onSubmit, pending] = useKeepForm(setAutoAdd.bind(null, batchId, courseId))
+  return (
+    <form onSubmit={onSubmit} className="form" style={{ gap: 8 }}>
+      <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'grid', gap: 6 }}>
+        <legend className="small" style={{ padding: 0, marginBottom: 6 }}>Add new videos from this folder by itself?</legend>
+        {AUTO.map(([value, label]) => (
+          <label key={value} className="chk"><input type="radio" name="auto" value={value} defaultChecked={current === value} /> <span>{label}</span></label>
+        ))}
+      </fieldset>
+      <p className="small">Only videos that arrive from now on, with the study files that come with them. Everything else waits for you here.</p>
+      {s.error && <Msg tone="bad">{s.error}</Msg>}
+      {s.message && <Msg tone="ok">{s.message}</Msg>}
+      <div><button className="btn btn-line sm" disabled={pending} aria-busy={pending}>{pending ? 'Saving…' : 'Save'}</button></div>
     </form>
   )
 }

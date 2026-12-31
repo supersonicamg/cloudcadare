@@ -1,7 +1,7 @@
 // Adding a batch's videos and study files from a SharePoint folder (plan/20 §5). Pure rules: read the folder link the
 // admin pasted, and sort the files into sessions. No network here.
 
-import { isRecording, recordingKey } from './recordings'
+import { SETTLE_MS, isRecording, recordingKey } from './recordings'
 
 export type FolderLink = { siteUrl: string; folder: string } | { shareUrl: string }
 
@@ -38,6 +38,7 @@ export interface LibraryFile {
   mimeType: string | null
   size: number
   createdAt: string
+  modifiedAt?: string
   /** The folder inside the linked one, such as "Videos". Empty at its top. */
   folder: string
 }
@@ -89,17 +90,48 @@ export function classDate(f: Pick<LibraryFile, 'name' | 'createdAt'>): string {
   return f.createdAt
 }
 
-/** How the session is named for students: "Session 4: Azure fundamentals". */
-export function sessionTitle(name: string): string {
+const PREFIXED = /\b(session|class|lecture|day)\s*[-_#:.]+\s*(?=\d)/i
+
+/**
+ * How the session is named for students: "Session 4: Azure fundamentals". A series of its own keeps its name
+ * ("FinOps Session 2"), and a Teams recording that names no session is known by its date only.
+ */
+export function sessionTitle(name: string, createdAt?: string): string {
   const n = sessionNumber(name), rest = cleanName(name)
-  if (n === null) return rest || 'Class recording'
-  return rest ? `Session ${n}: ${rest}`.slice(0, 160) : `Session ${n}`
+  if (n !== null && /\b(session|class|lecture|day)\s*[-_#:. ]*\d/i.test(rest)) return rest.replace(PREFIXED, '$1 ').slice(0, 160)
+  if (n !== null) return rest ? `Session ${n}: ${rest}`.slice(0, 160) : `Session ${n}`
+  if (createdAt && /meeting recording( \d+)?\.[A-Za-z0-9]+$/i.test(name)) {
+    return `Class recording (${new Date(classDate({ name, createdAt })).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })})`
+  }
+  return rest || 'Class recording'
 }
 
 // Words too common in this subject to say which session a file belongs to.
 const NOISE = new Set(['session', 'class', 'lecture', 'the', 'and', 'for', 'with', 'using', 'into', 'from', 'azure', 'aws', 'cloud', 'basics', 'basic', 'overview', 'introduction', 'intro', 'guide', 'notes', 'slides', 'project', 'setup', 'fundamentals', 'services', 'service', 'recording', 'meeting', 'docx', 'pdf', 'pptx'])
 const words = (s: string) => new Set(cleanName(s).toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 2 && !NOISE.has(w) && !/^\d+$/.test(w)))
 const overlap = (a: Set<string>, b: Set<string>) => [...a].filter((w) => b.has(w)).length
+
+/** The month whose title shares a subject word with the video ("FinOps Session 2" -> "FinOps and cloud costs"). */
+export function pickMonth(name: string, months: { id: string; title: string }[], fallback: string): string {
+  const mine = words(name)
+  const scored = months.map((m) => ({ id: m.id, score: overlap(mine, words(m.title)) })).sort((a, b) => b.score - a.score)
+  return scored[0] && scored[0].score > (scored[1]?.score ?? 0) ? scored[0].id : fallback
+}
+
+/**
+ * What the scheduler may add by itself: files that were not in the folder when the switch was set (so nothing that
+ * staff held back), that have stopped changing, and each video once.
+ */
+export function arrivals(files: LibraryFile[], seen: ReadonlySet<string>, now: number): LibraryFile[] {
+  const sizes = new Set<number>()
+  return files.filter((f) => {
+    if (seen.has(recordingKey(f)) || Date.parse(f.modifiedAt ?? f.createdAt) > now - SETTLE_MS) return false
+    if (!isRecording(f)) return true
+    if (f.size <= 0 || sizes.has(f.size)) return false
+    sizes.add(f.size)
+    return true
+  })
+}
 
 /** A session the batch already has. */
 export interface ExistingSession {
@@ -109,6 +141,8 @@ export interface ExistingSession {
   /** SharePoint keys ("drive:item") and file names already stored under it. */
   keys: string[]
   names: string[]
+  /** Byte sizes of its videos: the same recording under another name is not added twice. */
+  sizes?: number[]
 }
 
 export interface PlannedSession {
@@ -136,6 +170,7 @@ export interface Plan {
 export function planImport(files: LibraryFile[], existing: ExistingSession[]): Plan {
   const taken = new Set(existing.flatMap((s) => s.keys))
   const takenNames = new Set(existing.flatMap((s) => s.names.map((n) => n.toLowerCase())))
+  const takenSizes = new Set(existing.flatMap((s) => s.sizes ?? []))
   const plan: Plan = { sessions: [], loose: [], already: [], skipped: [] }
 
   // A Word or PowerPoint file next to a PDF of the same name is the same document twice.
@@ -144,7 +179,7 @@ export function planImport(files: LibraryFile[], existing: ExistingSession[]): P
   const videos: LibraryFile[] = []
   const study: LibraryFile[] = []
   for (const f of files) {
-    if (taken.has(recordingKey(f)) || takenNames.has(f.name.toLowerCase())) { plan.already.push(f); continue }
+    if (taken.has(recordingKey(f)) || takenNames.has(f.name.toLowerCase()) || (isRecording(f) && takenSizes.has(f.size))) { plan.already.push(f); continue }
     const kind = fileKind(f)
     if (kind === 'unsupported') { plan.skipped.push({ file: f, why: 'unsupported' }); continue }
     if (kind === 'office' && pdfs.has(f.name.replace(/\.[^.]+$/, '').trim().toLowerCase())) { plan.skipped.push({ file: f, why: 'has_pdf' }); continue }
@@ -154,7 +189,7 @@ export function planImport(files: LibraryFile[], existing: ExistingSession[]): P
   const order = (a: LibraryFile, b: LibraryFile) =>
     (sessionNumber(a.name) ?? 1e6) - (sessionNumber(b.name) ?? 1e6) || classDate(a).localeCompare(classDate(b)) || a.name.localeCompare(b.name)
   const fresh: PlannedSession[] = videos.sort(order).map((v) => ({
-    key: `new:${v.itemId}`, lessonId: null, number: sessionNumber(v.name), title: sessionTitle(v.name), date: classDate(v), video: v, files: [],
+    key: `new:${v.itemId}`, lessonId: null, number: sessionNumber(v.name), title: sessionTitle(v.name, v.createdAt), date: classDate(v), video: v, files: [],
   }))
   const old: PlannedSession[] = existing.map((s) => ({ key: `old:${s.lessonId}`, lessonId: s.lessonId, number: s.number, title: s.title, date: null, video: null, files: [] }))
   const all = [...fresh, ...old]

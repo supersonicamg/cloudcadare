@@ -44,7 +44,7 @@ interface Meta { source?: string; item?: string; name?: string; lesson?: string 
 export type SessionInBatch = ExistingSession & { type: string }
 
 /** What the batch already has, including files still being copied. */
-async function loadExisting(db: Db, t: BatchTarget): Promise<SessionInBatch[]> {
+export async function loadExisting(db: Db, t: BatchTarget): Promise<SessionInBatch[]> {
   const tenantId = t.tenant.id
   const lessons = await db.from('lessons').select('id, title, type, media_asset_id')
     .eq('tenant_id', tenantId).eq('course_id', t.courseId).eq('batch_id', t.batchId).is('deleted_at', null).limit(1000)
@@ -62,12 +62,12 @@ async function loadExisting(db: Db, t: BatchTarget): Promise<SessionInBatch[]> {
   for (const r of resources.data) if (r.media_asset_id) owner.set(r.media_asset_id, r.lesson_id)
   const assetIds = [...owner.keys()]
   const assets = assetIds.length
-    ? await db.from('media_assets').select('id, title, metadata, status').eq('tenant_id', tenantId).in('id', assetIds)
+    ? await db.from('media_assets').select('id, title, metadata, status, kind, size_bytes').eq('tenant_id', tenantId).in('id', assetIds)
     : { data: [], error: null }
   if (assets.error) throw new Error(assets.error.message)
 
   const out = new Map<string, SessionInBatch>(lessons.data.map((l) => [l.id, {
-    lessonId: l.id, title: l.title, type: l.type, number: sessionNumber(l.title), keys: [], names: [],
+    lessonId: l.id, title: l.title, type: l.type, number: sessionNumber(l.title), keys: [], names: [], sizes: [],
   }]))
   const note = (lessonId: string, meta: Meta, title: string | null) => {
     const s = out.get(lessonId)
@@ -77,7 +77,10 @@ async function loadExisting(db: Db, t: BatchTarget): Promise<SessionInBatch[]> {
     if (name) s.names.push(name)
     if (s.number === null && meta.name) s.number = sessionNumber(meta.name)
   }
-  for (const a of assets.data) note(owner.get(a.id)!, (a.metadata ?? {}) as Meta, a.title)
+  for (const a of assets.data) {
+    note(owner.get(a.id)!, (a.metadata ?? {}) as Meta, a.title)
+    if (a.kind === 'video' && a.size_bytes) out.get(owner.get(a.id)!)?.sizes?.push(a.size_bytes)
+  }
   for (const a of pending.data ?? []) { const m = (a.metadata ?? {}) as Meta; note(String(m.lesson), m, null) }
   return [...out.values()]
 }
@@ -119,6 +122,10 @@ export interface Choices {
   sectionId: string
   /** Show each new video to students as soon as it is ready. */
   show: boolean
+  /** A month of its own for a session, when the title of another month fits it better. */
+  monthFor?: (videoName: string) => string
+  /** Look only at these files (by key). The scheduler passes the new arrivals, so nothing older can tag along. */
+  only?: ReadonlySet<string>
 }
 
 export interface ImportStarted {
@@ -132,7 +139,7 @@ export interface ImportStarted {
 const BATCH_FILES = 'Batch files'
 
 export async function importFromFolder(
-  t: BatchTarget, link: FolderLink, choices: Choices, memberId: string,
+  t: BatchTarget, link: FolderLink, choices: Choices, memberId: string | null,
   allow: { documents: boolean; downloads: boolean },
 ): Promise<ImportStarted | { error: string }> {
   const db = admin()
@@ -146,16 +153,33 @@ export async function importFromFolder(
 
   const sharepoint = await sharePointClient(recordingsAzure())
   const [{ files }, existing] = await Promise.all([sharepoint.listFolder(link), loadExisting(db, t)])
-  const plan = planImport(files, existing)
+  const plan = planImport(choices.only ? files.filter((f) => choices.only!.has(recordingKey(f))) : files, existing)
 
   const wanted = new Set(choices.sessions)
   const chosen = plan.sessions.filter((s) => wanted.has(s.key))
   const loose = plan.loose.filter((f) => choices.loose[f.itemId])
   if (!chosen.length && !loose.length) return { error: 'Tick at least one session or file.' }
 
-  const last = await db.from('lessons').select('position').eq('tenant_id', tenantId).eq('section_id', choices.sectionId).is('deleted_at', null)
-    .order('position', { ascending: false }).limit(1).maybeSingle()
-  let position = last.data?.position ?? 0
+  const positions = new Map<string, number>()
+  const nextPosition = async (sectionId: string) => {
+    let at = positions.get(sectionId)
+    if (at === undefined) {
+      const last = await db.from('lessons').select('position').eq('tenant_id', tenantId).eq('section_id', sectionId).is('deleted_at', null)
+        .order('position', { ascending: false }).limit(1).maybeSingle()
+      at = last.data?.position ?? 0
+    }
+    positions.set(sectionId, at + 1)
+    return at + 1
+  }
+
+  // A video the academy already holds (same number of bytes: a class shared by two batches) is used again.
+  const sizes = chosen.flatMap((s) => (s.video ? [s.video.size] : []))
+  const held = sizes.length
+    ? await db.from('media_assets').select('id, size_bytes, duration_seconds').eq('tenant_id', tenantId).eq('kind', 'video').eq('provider', 'mux')
+      .eq('status', 'ready').is('deleted_at', null).in('size_bytes', sizes)
+    : { data: [], error: null }
+  if (held.error) throw new Error(held.error.message)
+  let sessions = 0
 
   const videos: { mediaId: string; file: LibraryFile; title: string }[] = []
   const copies: { mediaId: string; file: LibraryFile; lessonId: string; path: string; asPdf: boolean }[] = []
@@ -165,21 +189,29 @@ export async function importFromFolder(
   for (const s of chosen) {
     if (!s.video) continue
     const f = s.video
-    const metadata = { signed: true, source: 'sharepoint', item: recordingKey(f), name: f.name, show: choices.show }
-    const media = await db.from('media_assets').insert({
-      tenant_id: tenantId, kind: 'video', provider: 'mux', title: s.title, status: 'uploading', size_bytes: f.size, uploaded_by: memberId, metadata,
-    }).select('id').single()
-    if (media.error) throw new Error(media.error.message)
+    const twin = held.data.find((a) => a.size_bytes === f.size)
+    let mediaId = twin?.id
+    if (!mediaId) {
+      const metadata = { signed: true, source: 'sharepoint', item: recordingKey(f), name: f.name, show: choices.show }
+      const media = await db.from('media_assets').insert({
+        tenant_id: tenantId, kind: 'video', provider: 'mux', title: s.title, status: 'uploading', size_bytes: f.size, uploaded_by: memberId, metadata,
+      }).select('id').single()
+      if (media.error) throw new Error(media.error.message)
+      mediaId = media.data.id
+    }
+    const sectionId = choices.monthFor?.(f.name) ?? choices.sectionId
     const lesson = await db.from('lessons').insert({
-      tenant_id: tenantId, course_id: t.courseId, section_id: choices.sectionId, type: 'live', title: s.title.slice(0, 160), position: ++position,
-      media_asset_id: media.data.id, batch_id: t.batchId, is_published: false, published_at: s.date, completion_rule: { type: 'watch_pct', pct: 90 },
+      tenant_id: tenantId, course_id: t.courseId, section_id: sectionId, type: 'live', title: s.title.slice(0, 160), position: await nextPosition(sectionId),
+      media_asset_id: mediaId, batch_id: t.batchId, is_published: Boolean(twin) && choices.show, published_at: s.date,
+      duration_seconds: twin?.duration_seconds ?? null, completion_rule: { type: 'watch_pct', pct: 90 },
     }).select('id').single()
     if (lesson.error) {
-      await db.from('media_assets').delete().eq('tenant_id', tenantId).eq('id', media.data.id)
+      if (!twin) await db.from('media_assets').delete().eq('tenant_id', tenantId).eq('id', mediaId)
       throw new Error(lesson.error.message)
     }
     lessonOf.set(s.key, lesson.data.id)
-    videos.push({ mediaId: media.data.id, file: f, title: s.title })
+    sessions++
+    if (!twin) videos.push({ mediaId, file: f, title: s.title })
   }
 
   /** The one lesson that holds files belonging to the batch as a whole. */
@@ -187,7 +219,7 @@ export async function importFromFolder(
     const found = existing.find((s) => s.type === 'article' && s.title === BATCH_FILES)
     if (found) return found.lessonId
     const made = await db.from('lessons').insert({
-      tenant_id: tenantId, course_id: t.courseId, section_id: choices.sectionId, type: 'article', title: BATCH_FILES, position: ++position,
+      tenant_id: tenantId, course_id: t.courseId, section_id: choices.sectionId, type: 'article', title: BATCH_FILES, position: await nextPosition(choices.sectionId),
       batch_id: t.batchId, is_published: choices.show, published_at: new Date().toISOString(), is_mandatory: false,
       body: { format: 'markdown', text: 'Study files for your batch.' },
     }).select('id').single()
@@ -264,7 +296,7 @@ export async function importFromFolder(
     }
   }
 
-  return { sessions: videos.length, files: copies.length, keys: files.map(recordingKey), finish }
+  return { sessions, files: copies.length, keys: files.map(recordingKey), finish }
 }
 
 /** Takes away a copy that failed, so that the folder panel offers the file again. A shown session is never removed. */

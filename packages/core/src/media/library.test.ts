@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { classDate, cleanName, fileKind, parseFolderLink, planImport, sessionNumber, type LibraryFile } from './library'
+import { arrivals, classDate, cleanName, fileKind, parseFolderLink, pickMonth, planImport, sessionNumber, sessionTitle, type LibraryFile } from './library'
 
 const site = 'https://contoso.sharepoint.com/sites/Website-Content'
 
@@ -65,5 +65,39 @@ describe('planImport', () => {
     const p = planImport(files, [{ lessonId: 'L2', title: 'Deployment models', number: 2, keys: ['d:Session 1 - Basics of Cloud Computing.mp4'], names: ['Session 2 - Cloud Deployment and Service Models.mp4'] }])
     expect(p.already).toHaveLength(2)
     expect(p.sessions.map((s) => s.key)).toEqual(['old:L2', 'new:Session 8 - Azure Blob Storage.mp4'])
+  })
+})
+
+describe('adding by itself', () => {
+  const at = '2026-12-31T10:00:00Z'
+  const now = Date.parse('2026-12-31T12:00:00Z')
+
+  it('takes only arrivals: not what was there, not a file still changing, and one copy of a video', () => {
+    const files = [
+      f('held-back-cost-report.xlsx'),
+      f('FinOps Session - 1.mp4'),
+      f('FinOps Session - 1 copy.mp4'),
+      { ...f('still-uploading.mp4'), size: 2000, modifiedAt: '2026-12-31T11:55:00Z' },
+      { ...f('notes.pdf'), modifiedAt: at },
+    ]
+    expect(arrivals(files, new Set(['d:held-back-cost-report.xlsx']), now).map((x) => x.name)).toEqual(['FinOps Session - 1.mp4', 'notes.pdf'])
+  })
+
+  it('does not add the same recording again under another name', () => {
+    const p = planImport([f('Copy of class.mp4')], [{ lessonId: 'L1', title: 'Class', number: null, keys: [], names: [], sizes: [1000] }])
+    expect(p.sessions).toEqual([])
+    expect(p.already).toHaveLength(1)
+  })
+
+  it('names a series of its own and a bare Teams recording so students can tell them apart', () => {
+    expect(sessionTitle('FinOps Session - 2.mp4')).toBe('FinOps Session 2')
+    expect(sessionTitle('Session 4 - Azure.mp4')).toBe('Session 4: Azure')
+    expect(sessionTitle('Batch 1 and 2 Combined-20261220_114446-Meeting Recording.mp4', at)).toBe('Class recording (20 Dec)')
+  })
+
+  it('puts a video under the month that shares its subject', () => {
+    const months = [{ id: 'a', title: 'Cloud basics: AWS, Azure and Linux' }, { id: 'b', title: 'FinOps and cloud costs' }]
+    expect(pickMonth('FinOps Session - 1.mp4', months, 'a')).toBe('b')
+    expect(pickMonth('Session 13 - AWS Lambda.mp4', months, 'a')).toBe('a')
   })
 })

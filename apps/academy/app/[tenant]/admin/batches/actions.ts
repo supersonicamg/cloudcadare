@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { revalidatePath, updateTag } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { after } from 'next/server'
-import { folderError, finishVideos, folderFileUrl, importFromFolder, discardFailedCopy, sharePointFor } from '@educore/core/media'
+import { folderError, finishVideos, folderFileUrl, importFromFolder, discardFailedCopy, readBatchFolder, sharePointFor } from '@educore/core/media'
 import { parseFolderLink } from '@educore/core/media/library'
 import { queueListInvites } from '@educore/core/notifications'
 import { isEnabled } from '@educore/features'
@@ -255,6 +255,7 @@ export async function linkFolder(batchId: string, _s: KeepState, form: FormData)
     if (!had.data) return { error: 'That batch was not found.' }
     const settings = { ...(had.data.settings as Record<string, unknown>) }
     delete settings.seen
+    delete settings.auto
     if (raw) settings.folder = raw; else delete settings.folder
     const { error } = await a.db.from('batches').update({ settings: settings as never }).eq('id', batchId)
     if (error) return { error: 'Could not save. Try again.' }
@@ -278,6 +279,32 @@ async function folderTarget(batchId: string, courseId: string) {
   const folder = typeof settings.folder === 'string' ? parseFolderLink(settings.folder) : null
   if (!link.data || !folder || !sharePointFor(a.bundle.tenant.slug).ready) return null
   return { a, folder, settings, target: { tenant: { id: a.bundle.tenant.id, slug: a.bundle.tenant.slug }, courseId: ids.course, batchId: ids.batch } }
+}
+
+/** Whether the scheduler adds new videos of this batch's folder by itself, and whether students see them. */
+export async function setAutoAdd(batchId: string, courseId: string, _s: KeepState, form: FormData): Promise<KeepState> {
+  const mode = z.enum(['off', 'show', 'hidden']).safeParse(form.get('auto'))
+  if (!mode.success) return { error: 'Choose one.' }
+  try {
+    const t = await folderTarget(batchId, courseId)
+    if (!t) return { error: 'That folder is not linked any more.' }
+    const settings = { ...t.settings }
+    if (mode.data === 'off') delete settings.auto
+    else {
+      // Switching on: what is in the folder now stays a person's choice. Only later arrivals are added by themselves.
+      if (!settings.auto) {
+        const { keys } = await readBatchFolder(t.target, t.folder)
+        settings.seen = [...new Set([...(Array.isArray(settings.seen) ? settings.seen : []), ...keys])]
+      }
+      settings.auto = mode.data
+    }
+    const { data, error } = await t.a.db.from('batches').update({ settings: settings as never }).eq('id', t.target.batchId).select('id')
+    if (error || !data.length) return { error: 'Could not save. Try again.' }
+    changed(t.a)
+    return { saved: true, message: 'Saved.' }
+  } catch (e) {
+    return { error: folderError(e) }
+  }
 }
 
 /** A short-lived address to watch one video before adding it: some old recordings showed private screens. */

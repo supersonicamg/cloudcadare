@@ -98,7 +98,7 @@ export async function sharePointClient(azure: Azure, fetcher: Fetch = fetch) {
         const at = queue.shift()!
         for (const i of await all<DriveItem>(`/drives/${driveId}/items/${at.id}/children?${SELECT}`)) {
           if (i.folder) queue.push({ id: i.id, folder: at.folder ? `${at.folder}/${i.name}` : i.name })
-          else if (i.file) files.push({ driveId, itemId: i.id, name: i.name, mimeType: i.file.mimeType ?? null, size: i.size ?? 0, createdAt: i.createdDateTime, folder: at.folder })
+          else if (i.file) files.push({ driveId, itemId: i.id, name: i.name, mimeType: i.file.mimeType ?? null, size: i.size ?? 0, createdAt: i.createdDateTime, modifiedAt: i.lastModifiedDateTime, folder: at.folder })
         }
       }
       return { name, files }

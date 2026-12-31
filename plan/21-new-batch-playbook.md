@@ -27,7 +27,7 @@ Three gates need the user's word: the plan (4), the test (6 to 7), and "send to 
 | Videos | Mux (account env `finops-training`), keys `MUX_*` in `.env.local`. Signed playback, basic 1080p. Storage is about **$0.003 per minute per month**; the free credit is $20 a month. About 120 hours were stored after Batch 11, so check the Mux bill before a big import |
 | Email | Sent by the app's own email worker (outbox) from the user's Microsoft 365 mail. Invite = personal link `https://finopstrainings.com/join/<token>`, works 14 days, one per person |
 | Who sees what | Migration 40: a topic or file with a `batch_id` is seen **only** by students of that batch. Staff see all. So topics added for one batch never show to another |
-| Batches today | `CEAP Batch 4` (3 real students and test accounts), `Batch 10` (content loaded 2026-12-31 from CEAP-Batch10: 35 topics, 35 files; no students yet), `Batch 11` (**done**, 10 real students invited), `Batch 12` and `Batch 13` (empty, each has about 11 addresses on the invite list that were **never mailed**), `Batch xyz` and `Oct 2026 batch` are test leftovers |
+| Batches today | `CEAP Batch 4` (3 real students and test accounts), `Batch 10` (**done**, CEAP-Batch10: 35 topics, 35 files; 16 students invited 2026-12-31), `Batch 11` (**done**, 10 real students invited), `Batch 12` and `Batch 13` (empty, each has about 11 addresses on the invite list that were **never mailed**), `Batch xyz` and `Oct 2026 batch` are test leftovers |
 
 ## 2. Step by step
 

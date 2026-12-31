@@ -115,7 +115,7 @@ const classDate = (f) => {
   return m ? new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}+05:30`).toISOString() : f.createdAt
 }
 
-console.log(`\n${BATCH_NAME}: ${TOPICS.length} topics + 1 batch-files topic\n`)
+console.log(`\n${BATCH_NAME}: ${TOPICS.length} topics${BATCH_FILES.files.length ? ' + 1 batch-files topic' : ''}\n`)
 let reused = 0, fresh = 0, docsN = 0, newBytes = 0
 for (const [title, month, v, docs] of TOPICS) {
   const f = files.get(v), a = bySize.get(f.size)
@@ -192,7 +192,7 @@ for (const [title, month, v, docs] of TOPICS) {
   process.stdout.write(`\n${++n}. ${title} `)
   await addDocs(lesson.id, docs)
 }
-{
+if (BATCH_FILES.files.length) {
   const lesson = must(await db.from('lessons').insert({
     tenant_id: TENANT, course_id: COURSE, section_id: MONTHS[BATCH_FILES.month], type: 'article', title: 'Batch files', position: ++lastPos[BATCH_FILES.month], batch_id: BATCH,
     is_published: true, published_at: new Date().toISOString(), is_mandatory: false, body: { format: 'markdown', text: 'Study files for your batch.' },
